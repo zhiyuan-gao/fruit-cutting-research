@@ -1,0 +1,13 @@
+Warp 1.18.0 initialized:
+   CUDA Toolkit 13.4, Driver 13.1
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA GeForce RTX 4070" (12 GiB, sm_89, mempool enabled)
+   Kernel cache:
+     /workspace/.cache/warp/1.18.0
+Module reference_cut 18c7952 load on device 'cuda:0' took 0.60 ms  (cached)
+Module reference_friction 5cee927 load on device 'cuda:0' took 0.21 ms  (cached)
+Module peel_connectivity 092f4ce load on device 'cuda:0' took 0.19 ms  (cached)
+{'physical_s': 0.09999999999999999, 'wall_s': 3.53626638406422, 'min_J': 0.7633823752403259, 'finite': True, 'contact_overflow': False, 'entries': 0, 'inside_particle_steps': 0, 'broken_total': 0, 'components': 1, 'mean_force_N': [0.047552902255028895, 3.931290724168252, 0.22406706784185662], 'mean_torque_Nm': [0.14267170847845265, -0.001437487724870948, -0.006584884470887118], 'work_J': 0.018164305644182477, 'peak_force_N': 39.290992736816406, 'contact_steps': 3090}
+Episode stopped at the 150 s budget; no trajectory published.
+There was an error running python

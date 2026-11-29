@@ -1,0 +1,35 @@
+{
+  "seed": 3,
+  "force_feedback": true,
+  "reset": {
+    "fruit": "apple",
+    "lane_mm": -0.49722099942765074,
+    "height_offset_mm": -0.21055159472312024,
+    "pitch_offset_deg": 1.2050978608255876
+  },
+  "policy": "fixed",
+  "steps": 28,
+  "terminated": true,
+  "truncated": false,
+  "min_J": 0.43175753951072693,
+  "knife_entries": 7,
+  "inside_particle_steps": 11990,
+  "max_displacement_mm": 1364.776372136089,
+  "reward": 0.5852687458526874,
+  "scores": {
+    "target_skin_removed_fraction": 0.5932315859323158,
+    "target_columns_cleared_fraction": 0.5422222222222223,
+    "detached_pulp_mm3": 2.859936,
+    "detached_pulp_fraction": 0.004055424129773572,
+    "target_skin_volume_mm3": 359.16029599999996,
+    "longest_strip_mm": 19.84
+  },
+  "elapsed_sim_s": 0.12114399999999999,
+  "diagnostics": {
+    "min_J": 0.43175753951072693,
+    "knife_entries": 7,
+    "inside_particle_steps": 11990,
+    "peak_force_N": 140.906180604361,
+    "signed_tool_work_J": 0.3662353145984236
+  }
+}

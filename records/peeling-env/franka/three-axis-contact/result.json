@@ -1,0 +1,23 @@
+{
+  "case": "peel",
+  "controller": "impedance",
+  "action_mode": "measured_surface_delta",
+  "control_hz": 10.0,
+  "wrench_coupling_delay_steps": 1,
+  "robot_step_s": 0.001,
+  "coupling_step_s": 0.002,
+  "joint_sample_step_s": 0.002,
+  "mpm_step_s": 4e-06,
+  "wall_s": 226.0146927239839,
+  "ticks": 900,
+  "force_peak_N": 0.9619328730571879,
+  "min_J": 0.9825795292854309,
+  "min_board_clearance_mm": 54.28315081526192,
+  "cut_bonds": 0,
+  "component_sizes": [
+    14783
+  ],
+  "columns": "time|target_xyz_m[3]|actual_xyz_m[3]|mpm_force_N[3]|moment_at_blade_Nm[3]|min_J|hand_frame_wrench[6]|q_arm[7]|applied_world_force_N[3]|board_clearance_m|target_quat_xyzw[4]|actual_quat_xyzw[4]",
+  "wall_time_s": 237.967654663953,
+  "wall_limit_s": 600
+}

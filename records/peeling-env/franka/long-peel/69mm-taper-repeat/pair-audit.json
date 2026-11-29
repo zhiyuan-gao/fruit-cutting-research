@@ -1,0 +1,47 @@
+{
+  "method": "Independent separating-axis tests of the logged advected bond triangles against the actual sharp edge, in blade coordinates. A positive separating gap greater than 1 nm excludes contact. An unexcluded candidate alone does not establish a cut.",
+  "pairs": [
+    {
+      "points": [
+        8393,
+        8394
+      ],
+      "recorded_break_tick": 0,
+      "final_length_mm": 1.3483043824832346,
+      "total_steps": 280500,
+      "forward_steps": 280500,
+      "box_candidates": 0,
+      "unexcluded_forward_steps": 0,
+      "unexcluded_other_steps": 0,
+      "first_unexcluded_s": null
+    },
+    {
+      "points": [
+        11033,
+        11034
+      ],
+      "recorded_break_tick": 0,
+      "final_length_mm": 1.1664797872032657,
+      "total_steps": 280500,
+      "forward_steps": 280500,
+      "box_candidates": 0,
+      "unexcluded_forward_steps": 0,
+      "unexcluded_other_steps": 0,
+      "first_unexcluded_s": null
+    },
+    {
+      "points": [
+        12010,
+        12011
+      ],
+      "recorded_break_tick": 0,
+      "final_length_mm": 1.2145098145270925,
+      "total_steps": 280500,
+      "forward_steps": 280500,
+      "box_candidates": 0,
+      "unexcluded_forward_steps": 0,
+      "unexcluded_other_steps": 0,
+      "first_unexcluded_s": null
+    }
+  ]
+}

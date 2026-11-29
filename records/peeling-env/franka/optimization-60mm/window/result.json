@@ -1,0 +1,354 @@
+{
+  "feedback_entry": false,
+  "entry_depth_mm": 7.1,
+  "hold_entry_depth": false,
+  "start_mm": 14.0,
+  "end_mm": -46.0,
+  "pitch_deg": 20.0,
+  "tangent_window_mm": 6,
+  "blade_station_mm": -60.0,
+  "working_depth_mm": 3.25,
+  "entry_padding_mm": 22.0,
+  "draw_exit": false,
+  "end_score": false,
+  "tip_section": false,
+  "follow_cross_slope": false,
+  "particle_count": 32846,
+  "trace_columns": "time_s xyz_m[3] quat_xyzw[4] flesh_depth_m nearby_recent_pulp_bonds interface_plane[3] mpm_force_N[3] mpm_moment_Nm[3] min_J broken_bonds",
+  "stop": "Invalid MPM interval 313500, min J = -0.7419333457946777",
+  "valid_duration_s": 1.252,
+  "entry": {
+    "time_s": 0.268,
+    "z_m": 0.004535664335664337,
+    "undeformed_depth_m": 0.006464335664335664,
+    "flesh_depth_mm": 1.177783095340584,
+    "nearby_recent_pulp_bonds": 3
+  },
+  "min_entry_flesh_mm": 1.0,
+  "recent_cut_window_ms": 20,
+  "neighborhood_radius_mm": 2,
+  "cut_bonds": 1530,
+  "detached": [
+    {
+      "skin_points": 1,
+      "flesh_points": 0,
+      "axial_span_mm": 1.0
+    },
+    {
+      "skin_points": 1,
+      "flesh_points": 0,
+      "axial_span_mm": 1.0
+    },
+    {
+      "skin_points": 1,
+      "flesh_points": 0,
+      "axial_span_mm": 1.0
+    },
+    {
+      "skin_points": 1,
+      "flesh_points": 0,
+      "axial_span_mm": 1.0
+    }
+  ],
+  "peel_flesh_range_mm": [
+    1.476374594774768,
+    3.673850105826337
+  ],
+  "missing_peel_depth_samples": 0,
+  "wall_s": 259.499850993976,
+  "grouped_transfer": false,
+  "window_halfwidth_mm": 18.0,
+  "active_particle_counts_by_tick": [
+    [
+      0,
+      15251
+    ],
+    [
+      5000,
+      15691
+    ],
+    [
+      10000,
+      16043
+    ],
+    [
+      14500,
+      16395
+    ],
+    [
+      24000,
+      16747
+    ],
+    [
+      29000,
+      17098
+    ],
+    [
+      32064,
+      17098
+    ],
+    [
+      36500,
+      17449
+    ],
+    [
+      47000,
+      17801
+    ],
+    [
+      51000,
+      18152
+    ],
+    [
+      59500,
+      18503
+    ],
+    [
+      65000,
+      18854
+    ],
+    [
+      71872,
+      19205
+    ],
+    [
+      77000,
+      19558
+    ],
+    [
+      83000,
+      19910
+    ],
+    [
+      83200,
+      19910
+    ],
+    [
+      88000,
+      20263
+    ],
+    [
+      92000,
+      20614
+    ],
+    [
+      97500,
+      20966
+    ],
+    [
+      103500,
+      21316
+    ],
+    [
+      105500,
+      21314
+    ],
+    [
+      110000,
+      21659
+    ],
+    [
+      112500,
+      21972
+    ],
+    [
+      117000,
+      22116
+    ],
+    [
+      122000,
+      22163
+    ],
+    [
+      127000,
+      22367
+    ],
+    [
+      132000,
+      22623
+    ],
+    [
+      137000,
+      22714
+    ],
+    [
+      142000,
+      22884
+    ],
+    [
+      147000,
+      23037
+    ],
+    [
+      152000,
+      23240
+    ],
+    [
+      157000,
+      23254
+    ],
+    [
+      161500,
+      23367
+    ],
+    [
+      166000,
+      23153
+    ],
+    [
+      170500,
+      23267
+    ],
+    [
+      175000,
+      23381
+    ],
+    [
+      179500,
+      23535
+    ],
+    [
+      184500,
+      23541
+    ],
+    [
+      189500,
+      23652
+    ],
+    [
+      194500,
+      23720
+    ],
+    [
+      199500,
+      23843
+    ],
+    [
+      204500,
+      24048
+    ],
+    [
+      209500,
+      24165
+    ],
+    [
+      214500,
+      24211
+    ],
+    [
+      219500,
+      24452
+    ],
+    [
+      224500,
+      24574
+    ],
+    [
+      229500,
+      24675
+    ],
+    [
+      234500,
+      24903
+    ],
+    [
+      239500,
+      25029
+    ],
+    [
+      244500,
+      25225
+    ],
+    [
+      249500,
+      25379
+    ],
+    [
+      254500,
+      25629
+    ],
+    [
+      259500,
+      25816
+    ],
+    [
+      264500,
+      26053
+    ],
+    [
+      269500,
+      25927
+    ],
+    [
+      274500,
+      25692
+    ],
+    [
+      279000,
+      25512
+    ],
+    [
+      282500,
+      25412
+    ],
+    [
+      286000,
+      25361
+    ],
+    [
+      289000,
+      25295
+    ],
+    [
+      292500,
+      25271
+    ],
+    [
+      295500,
+      25240
+    ],
+    [
+      298500,
+      25150
+    ],
+    [
+      301000,
+      25111
+    ],
+    [
+      302500,
+      25076
+    ],
+    [
+      304000,
+      25064
+    ],
+    [
+      306000,
+      25052
+    ],
+    [
+      308000,
+      25049
+    ],
+    [
+      310000,
+      25044
+    ],
+    [
+      311488,
+      25028
+    ],
+    [
+      313280,
+      25002
+    ]
+  ],
+  "planned_axial_mm": 60.0,
+  "executed_axial_mm": 58.4,
+  "reached_endpoint": false,
+  "endpoint_distance_mm": 1.6497282128912516,
+  "peel_nonpositive_flesh_depth_samples": 0,
+  "peel_no_pulp_impulse_samples": 0,
+  "pulp_contact_sampling": "Number of pulp points with nonzero blade impulse on the last MPM substep of each 2 ms sample"
+}

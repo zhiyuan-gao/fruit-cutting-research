@@ -1,0 +1,17 @@
+{
+  "frames": 252,
+  "cases": {
+    "air": 84,
+    "shallow": 84,
+    "deep": 84
+  },
+  "views": [
+    "Closeup",
+    "Section"
+  ],
+  "maximum_visible_detached_nodes": {
+    "air": 0,
+    "shallow": 1,
+    "deep": 2
+  }
+}

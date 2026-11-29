@@ -1,0 +1,499 @@
+{
+  "culinarycut": {
+    "run": {
+      "feed_m_s": 0.05,
+      "dt_us": 5.0,
+      "grid_mm": 4.166666666666667,
+      "spacing_mm": 2.0,
+      "particles": 1954,
+      "outer_layer_markers": 600,
+      "substeps": 164800,
+      "substeps_with_grid_knife_contact": 127900,
+      "end_ms": 824.0000000000001,
+      "all_points_max_rise_from_start_mm": 0.3380998969078064,
+      "all_points_max_rise_from_prior_low_mm": 0.7551759481430054,
+      "outer_points_max_rise_from_start_mm": 0.3380998969078064,
+      "outer_points_max_rise_from_prior_low_mm": 0.7551759481430054,
+      "end_max_outer_rise_from_start_mm": 0.3378167748451233,
+      "final_min_J": 0.999295532148788,
+      "max_final_damage": 0.0,
+      "geometric_components": {
+        "reference_radius_mm": 2.5,
+        "max_sampled_components": 1,
+        "final_components": 1
+      },
+      "phase_end_s": [
+        0.56,
+        0.8200000000000001,
+        0.8240000000000001
+      ],
+      "mean_stroke_force_N": [
+        0.0001303981895639406,
+        -0.010523281957532141,
+        0.07625511072636493
+      ],
+      "peak_stroke_force_N": 18.80399677372146,
+      "wall_intervals": [
+        {
+          "start_s": 0.0,
+          "end_s": 0.1,
+          "wall_s": 8.003193122916855
+        },
+        {
+          "start_s": 0.1,
+          "end_s": 0.2,
+          "wall_s": 5.337802832014859
+        },
+        {
+          "start_s": 0.2,
+          "end_s": 0.30000000000000004,
+          "wall_s": 5.360760921961628
+        },
+        {
+          "start_s": 0.30000000000000004,
+          "end_s": 0.4,
+          "wall_s": 5.340597748057917
+        },
+        {
+          "start_s": 0.4,
+          "end_s": 0.5,
+          "wall_s": 5.263492041034624
+        },
+        {
+          "start_s": 0.5,
+          "end_s": 0.56,
+          "wall_s": 3.1969647969817743
+        },
+        {
+          "start_s": 0.56,
+          "end_s": 0.6000000000000001,
+          "wall_s": 2.130515138967894
+        },
+        {
+          "start_s": 0.6000000000000001,
+          "end_s": 0.7000000000000001,
+          "wall_s": 5.327984952949919
+        },
+        {
+          "start_s": 0.7000000000000001,
+          "end_s": 0.8,
+          "wall_s": 5.343635728000663
+        },
+        {
+          "start_s": 0.8,
+          "end_s": 0.8200000000000001,
+          "wall_s": 1.0810201530111954
+        },
+        {
+          "start_s": 0.8200000000000001,
+          "end_s": 0.8240000000000001,
+          "wall_s": 0.20822015299927443
+        }
+      ],
+      "control_hz": 10,
+      "scope": "28 mm nominal stroke and withdrawal",
+      "force_channel": "negative upstream grid knife impulse divided by elapsed time",
+      "wall_time_s": 51.88347116007935,
+      "wall_limit_s": 600.0
+    },
+    "forward_force": {
+      "mean_vector_N": [
+        0.0001303981895639404,
+        -0.010523281957532169,
+        0.0762551107263649
+      ],
+      "mean_vector_norm_N": 0.07697790838114359,
+      "largest_window_norm_N": 0.8829698702481903
+    },
+    "geometrically_connected_sizes_final": [
+      1954
+    ],
+    "final_sample_s": 0.8240000000000001,
+    "end_displacement_by_component": [
+      {
+        "points": 1954,
+        "max_mm": 0.6902149319648743
+      }
+    ],
+    "target_peel_pieces": []
+  },
+  "tlmpm": {
+    "run": {
+      "solver": "3D reference-grid TLMPM / MUSL",
+      "setting": "coarser-grid",
+      "cached_neighbors_and_poll_graph": false,
+      "scope": "full 28 mm nominal local stroke and withdrawal",
+      "phase_end_s": [
+        0.5599999999999999,
+        0.82,
+        0.824
+      ],
+      "scores": {
+        "target_skin_removed_fraction": 0.025836758661186142,
+        "target_columns_cleared_fraction": 0.0,
+        "initial_target_skin_column_coverage": 1.0,
+        "detached_pulp_mm3": 0.0,
+        "detached_pulp_fraction": 0.0,
+        "target_skin_volume_mm3": 405.87258399999996,
+        "longest_strip_mm": 4.959999999999999
+      },
+      "particle_spacing_m": 0.00062,
+      "tissue_profile": "literature-v2",
+      "grid_m": 0.002108,
+      "dt_s": 4e-06,
+      "requested_dt_s": 4e-06,
+      "default_cfl_limit_s": 3.561403771522874e-06,
+      "step_courant": 0.22463052529927435,
+      "experimental_cfl_factor": 0.6,
+      "first_fault_replay": false,
+      "stop_reason": null,
+      "cfl_limit_s": 1.0684211314568621e-05,
+      "particles": 58260,
+      "skin_particles": 19077,
+      "sampled_span_mm": [
+        40.919999999999995,
+        11.780000000000001,
+        39.68
+      ],
+      "feed_m_s": 0.05,
+      "control_hz": 10,
+      "intervals": [
+        {
+          "physical_s": 0.09999999999999999,
+          "wall_s": 41.031928478041664,
+          "min_J": 0.798698365688324,
+          "finite": true,
+          "contact_overflow": false,
+          "entries": 0,
+          "inside_particle_steps": 0,
+          "broken_total": 0,
+          "components": 1,
+          "mean_force_N": [
+            0.009396048528955411,
+            5.245958765927767,
+            0.4833149051481951
+          ],
+          "mean_torque_Nm": [
+            0.17465400319281382,
+            0.0002113689778307954,
+            -0.001767454946900416
+          ],
+          "work_J": 0.025240086592092426,
+          "peak_force_N": 40.31710433959961,
+          "contact_steps": 7825
+        },
+        {
+          "physical_s": 0.19999999999999998,
+          "wall_s": 42.10559558903333,
+          "min_J": 0.73011314868927,
+          "finite": true,
+          "contact_overflow": false,
+          "entries": 0,
+          "inside_particle_steps": 0,
+          "broken_total": 0,
+          "components": 1,
+          "mean_force_N": [
+            -0.5946831508372056,
+            81.2110377053833,
+            5.741110527489596
+          ],
+          "mean_torque_Nm": [
+            2.676484129576683,
+            0.0017702020912715125,
+            0.199164827150777
+          ],
+          "work_J": 0.05827078233770697,
+          "peak_force_N": 95.92265319824219,
+          "contact_steps": 25000
+        },
+        {
+          "physical_s": 0.3,
+          "wall_s": 42.817119645071216,
+          "min_J": 0.7449782490730286,
+          "finite": true,
+          "contact_overflow": false,
+          "entries": 0,
+          "inside_particle_steps": 0,
+          "broken_total": 0,
+          "components": 1,
+          "mean_force_N": [
+            -0.6909381078391293,
+            87.73278853149414,
+            4.127831762202382
+          ],
+          "mean_torque_Nm": [
+            2.68009181640625,
+            0.0033827714329793344,
+            0.18665802447676658
+          ],
+          "work_J": 0.005003291641167085,
+          "peak_force_N": 96.34505462646484,
+          "contact_steps": 25000
+        },
+        {
+          "physical_s": 0.39999999999999997,
+          "wall_s": 43.39994338201359,
+          "min_J": 0.7567374110221863,
+          "finite": true,
+          "contact_overflow": false,
+          "entries": 0,
+          "inside_particle_steps": 0,
+          "broken_total": 27,
+          "components": 2,
+          "mean_force_N": [
+            -0.19824409657435782,
+            82.86533450012207,
+            0.5244887516225258
+          ],
+          "mean_torque_Nm": [
+            2.3876762735557557,
+            0.0034051052797926967,
+            0.11844068943232298
+          ],
+          "work_J": -0.004164251578686995,
+          "peak_force_N": 92.81208801269531,
+          "contact_steps": 25000
+        },
+        {
+          "physical_s": 0.5,
+          "wall_s": 43.73655980906915,
+          "min_J": 0.7809852957725525,
+          "finite": true,
+          "contact_overflow": false,
+          "entries": 0,
+          "inside_particle_steps": 0,
+          "broken_total": 73,
+          "components": 3,
+          "mean_force_N": [
+            -0.23798902171019032,
+            40.43307739097344,
+            -0.280997218547357
+          ],
+          "mean_torque_Nm": [
+            1.099105554226466,
+            0.008804184689137417,
+            0.03236251270089267
+          ],
+          "work_J": -0.03857019954545885,
+          "peak_force_N": 85.59083557128906,
+          "contact_steps": 19853
+        },
+        {
+          "physical_s": 0.5599999999999999,
+          "wall_s": 26.249339872039855,
+          "min_J": 0.9272816181182861,
+          "finite": true,
+          "contact_overflow": false,
+          "entries": 0,
+          "inside_particle_steps": 0,
+          "broken_total": 73,
+          "components": 3,
+          "mean_force_N": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "mean_torque_Nm": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "work_J": 0.0,
+          "peak_force_N": 0.0,
+          "contact_steps": 0
+        },
+        {
+          "physical_s": 0.6,
+          "wall_s": 17.70151831198018,
+          "min_J": 0.9301797151565552,
+          "finite": true,
+          "contact_overflow": false,
+          "entries": 0,
+          "inside_particle_steps": 0,
+          "broken_total": 73,
+          "components": 3,
+          "mean_force_N": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "mean_torque_Nm": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "work_J": 0.0,
+          "peak_force_N": 0.0,
+          "contact_steps": 0
+        },
+        {
+          "physical_s": 0.7,
+          "wall_s": 44.18532334303018,
+          "min_J": 0.9275097846984863,
+          "finite": true,
+          "contact_overflow": false,
+          "entries": 0,
+          "inside_particle_steps": 0,
+          "broken_total": 73,
+          "components": 3,
+          "mean_force_N": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "mean_torque_Nm": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "work_J": 0.0,
+          "peak_force_N": 0.0,
+          "contact_steps": 0
+        },
+        {
+          "physical_s": 0.7999999999999999,
+          "wall_s": 41.43960259202868,
+          "min_J": 0.9305016994476318,
+          "finite": true,
+          "contact_overflow": false,
+          "entries": 0,
+          "inside_particle_steps": 0,
+          "broken_total": 73,
+          "components": 3,
+          "mean_force_N": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "mean_torque_Nm": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "work_J": 0.0,
+          "peak_force_N": 0.0,
+          "contact_steps": 0
+        },
+        {
+          "physical_s": 0.82,
+          "wall_s": 8.212454981985502,
+          "min_J": 0.930573046207428,
+          "finite": true,
+          "contact_overflow": false,
+          "entries": 0,
+          "inside_particle_steps": 0,
+          "broken_total": 73,
+          "components": 3,
+          "mean_force_N": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "mean_torque_Nm": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "work_J": 0.0,
+          "peak_force_N": 0.0,
+          "contact_steps": 0
+        },
+        {
+          "physical_s": 0.824,
+          "wall_s": 1.6479718260234222,
+          "min_J": 0.9305759072303772,
+          "finite": true,
+          "contact_overflow": false,
+          "entries": 0,
+          "inside_particle_steps": 0,
+          "broken_total": 73,
+          "components": 3,
+          "mean_force_N": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "mean_torque_Nm": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "work_J": 0.0,
+          "peak_force_N": 0.0,
+          "contact_steps": 0
+        }
+      ],
+      "full_length_episode": false,
+      "wall_time_s": 356.26130925898906,
+      "wall_limit_s": 600.0
+    },
+    "forward_force": {
+      "mean_vector_N": [
+        -0.3057961290789656,
+        53.122892167512596,
+        1.8920979818822496
+      ],
+      "mean_vector_norm_N": 53.157456845552474,
+      "largest_window_norm_N": 90.21692924898542
+    },
+    "geometrically_connected_sizes_final": [
+      58204,
+      52,
+      2,
+      1,
+      1
+    ],
+    "final_sample_s": 0.824,
+    "end_displacement_by_component": [
+      {
+        "points": 58204,
+        "max_mm": 0.4218868315219879
+      },
+      {
+        "points": 55,
+        "max_mm": 226.7386474609375
+      },
+      {
+        "points": 1,
+        "max_mm": 5340.87158203125
+      }
+    ],
+    "target_peel_pieces": [
+      {
+        "points": 55,
+        "skin_points": 55,
+        "length_mm": 4.960000038146973,
+        "width_mm": 4.960000038146973,
+        "median_thickness_mm": 0.62
+      }
+    ]
+  },
+  "archived_default_tlmpm": {
+    "scores": {
+      "target_skin_removed_fraction": 0.13740458015267176,
+      "target_columns_cleared_fraction": 0.0,
+      "initial_target_skin_column_coverage": 1.0,
+      "detached_pulp_mm3": 0.0,
+      "detached_pulp_fraction": 0.0,
+      "target_skin_volume_mm3": 405.87258399999996,
+      "longest_strip_mm": 17.359999999999996
+    },
+    "min_J": 0.4908106029033661,
+    "knife_entries": 0,
+    "wall_time_s": null,
+    "forward_force": {
+      "mean_vector_N": [
+        0.08491945622732505,
+        48.995595541423974,
+        2.85204926963063
+      ],
+      "mean_vector_norm_N": 49.07860815884301,
+      "largest_window_norm_N": 91.6487282179993
+    }
+  },
+  "pose_comparison": {
+    "max_tip_error_mm": 1.662898947884191e-14,
+    "max_angle_error_deg": 1.5902773407317584e-15,
+    "compared_pose_count": 166
+  }
+}

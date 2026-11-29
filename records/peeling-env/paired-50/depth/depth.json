@@ -1,0 +1,135 @@
+[
+  {
+    "depth_mm": 1.5,
+    "center_surface_depth_mm": 1.5072319930599754,
+    "depth_below_initial_top_center_mm": -0.11551302876315628,
+    "layers_above_tip_midpoint_initial": 0,
+    "depth_below_tracked_top_center_mm": -0.1531309505923799,
+    "mid_s": 0.28,
+    "tip_y_mid_mm": -1.5384860614315459,
+    "max_outer_rise_mm": 0.3380998969078064,
+    "final_component_sizes": [
+      1954
+    ],
+    "detached_outer_points": 0,
+    "detached_inner_points": 0,
+    "closest_detached_center_to_body_center_mm": null,
+    "max_sampled_components": 1,
+    "detached_target_peel": [],
+    "detached_target_peel_at_end_of_stroke": [],
+    "max_damage": 0.0,
+    "min_J_final": 0.999295532148788,
+    "wall_s": 51.88347116007935
+  },
+  {
+    "depth_mm": 3.8,
+    "center_surface_depth_mm": 3.807231993059972,
+    "depth_below_initial_top_center_mm": 2.1844869712368404,
+    "layers_above_tip_midpoint_initial": 2,
+    "depth_below_tracked_top_center_mm": 2.190469847060815,
+    "mid_s": 0.28,
+    "tip_y_mid_mm": -3.8384860614315426,
+    "max_outer_rise_mm": 23.58466339111328,
+    "final_component_sizes": [
+      1893,
+      20,
+      11,
+      10,
+      10,
+      9,
+      1
+    ],
+    "detached_outer_points": 61,
+    "detached_inner_points": 0,
+    "closest_detached_center_to_body_center_mm": 15.311066896628908,
+    "max_sampled_components": 7,
+    "detached_target_peel": [
+      {
+        "points": 20,
+        "skin_points": 20,
+        "length_mm": 4.000000476837158,
+        "width_mm": 20.0,
+        "median_thickness_mm": 2.0
+      },
+      {
+        "points": 9,
+        "skin_points": 9,
+        "length_mm": 2.0,
+        "width_mm": 18.000001907348633,
+        "median_thickness_mm": 2.0
+      }
+    ],
+    "detached_target_peel_at_end_of_stroke": [
+      {
+        "points": 50,
+        "skin_points": 50,
+        "length_mm": 10.0,
+        "width_mm": 22.0,
+        "median_thickness_mm": 2.0
+      }
+    ],
+    "max_damage": 0.0,
+    "min_J_final": 0.9969336835443013,
+    "wall_s": 52.337174051092006
+  },
+  {
+    "depth_mm": 6.0,
+    "center_surface_depth_mm": 6.00723199305998,
+    "depth_below_initial_top_center_mm": 4.384486971236848,
+    "layers_above_tip_midpoint_initial": 3,
+    "depth_below_tracked_top_center_mm": 4.385492859222078,
+    "mid_s": 0.28,
+    "tip_y_mid_mm": -6.03848606143155,
+    "max_outer_rise_mm": 25.274307250976562,
+    "final_component_sizes": [
+      1812,
+      93,
+      29,
+      3,
+      3,
+      3,
+      2,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "detached_outer_points": 114,
+    "detached_inner_points": 28,
+    "closest_detached_center_to_body_center_mm": 10.354437622638603,
+    "max_sampled_components": 16,
+    "detached_target_peel": [
+      {
+        "points": 93,
+        "skin_points": 65,
+        "length_mm": 10.000000953674316,
+        "width_mm": 26.0,
+        "median_thickness_mm": 4.0
+      },
+      {
+        "points": 1,
+        "skin_points": 1,
+        "length_mm": 2.0,
+        "width_mm": 2.0,
+        "median_thickness_mm": 2.0
+      }
+    ],
+    "detached_target_peel_at_end_of_stroke": [
+      {
+        "points": 138,
+        "skin_points": 110,
+        "length_mm": 15.999999046325684,
+        "width_mm": 26.0,
+        "median_thickness_mm": 4.0
+      }
+    ],
+    "max_damage": 0.0,
+    "min_J_final": 0.9932276898222433,
+    "wall_s": 51.9339086599648
+  }
+]

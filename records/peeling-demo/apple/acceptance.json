@@ -1,0 +1,12 @@
+{
+  "single_stroke_checks_passed": false,
+  "checks": {
+    "air_stays_intact_and_clear": true,
+    "all_material_volumes_positive": false,
+    "no_knife_entries_or_interior_centers": false,
+    "main_strip_detached_and_clear_of_crop": false,
+    "shallow_predominantly_skin": true,
+    "deeper_cut_removes_more_pulp": false,
+    "withdrawn_strip_impulse_independent": true
+  }
+}

@@ -1,0 +1,78 @@
+{
+  "solver": "3D reference-grid TLMPM / MUSL",
+  "setting": "coarser-grid",
+  "cached_neighbors_and_poll_graph": false,
+  "scope": "fixed local patch, first two control intervals of archive path",
+  "particle_spacing_m": 0.00062,
+  "tissue_profile": "literature-v2",
+  "grid_m": 0.002108,
+  "dt_s": 4e-06,
+  "requested_dt_s": 4e-06,
+  "default_cfl_limit_s": 3.561403771522874e-06,
+  "step_courant": 0.22463052529927435,
+  "experimental_cfl_factor": 0.6,
+  "stop_reason": null,
+  "cfl_limit_s": 1.0684211314568621e-05,
+  "particles": 5931,
+  "skin_particles": 2817,
+  "sampled_span_mm": [
+    15.5,
+    6.2,
+    15.5
+  ],
+  "feed_m_s": 0.05,
+  "control_hz": 10,
+  "intervals": [
+    {
+      "physical_s": 0.09999999999999999,
+      "wall_s": 8.093788602971472,
+      "min_J": 0.7600132822990417,
+      "finite": true,
+      "contact_overflow": false,
+      "entries": 0,
+      "inside_particle_steps": 0,
+      "broken_total": 0,
+      "components": 1,
+      "mean_force_N": [
+        0.09200796423154818,
+        3.969045701020155,
+        0.37962142008017863
+      ],
+      "mean_torque_Nm": [
+        0.14335210483598698,
+        -0.002798373611469788,
+        -0.0064577247265512235
+      ],
+      "work_J": 0.019109466359846117,
+      "peak_force_N": 35.992340087890625,
+      "contact_steps": 7725
+    },
+    {
+      "physical_s": 0.19999999999999998,
+      "wall_s": 9.175910657038912,
+      "min_J": 0.5469536185264587,
+      "finite": true,
+      "contact_overflow": false,
+      "entries": 0,
+      "inside_particle_steps": 0,
+      "broken_total": 84,
+      "components": 1,
+      "mean_force_N": [
+        -0.03185278468296441,
+        78.5446333833313,
+        1.8142295875081582
+      ],
+      "mean_torque_Nm": [
+        2.729753844137192,
+        0.001164098359553209,
+        0.07595815351827102
+      ],
+      "work_J": 0.03866705711774182,
+      "peak_force_N": 103.5398178100586,
+      "contact_steps": 25000
+    }
+  ],
+  "full_length_episode": false,
+  "wall_time_s": 19.856377315940335,
+  "wall_limit_s": 150
+}

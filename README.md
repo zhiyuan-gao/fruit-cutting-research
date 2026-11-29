@@ -6,6 +6,18 @@ Generate eight fruits with separate anatomical meshes and simulate their soft ti
 
 **[Download the eight USDZ models for Isaac Sim](https://github.com/zhiyuan-gao/fruit-cutting-research/releases/download/v0.1.0/fruit-models-usdz-v0.1.0.zip)**. Extract the ZIP and open any fruit's USDZ directly in Isaac Sim. All textures are embedded. These are the reference samples generated with seed 2026 and index 0.
 
+## Peeling with MPM and a Franka arm
+
+The Gymnasium environment covers cucumber, apple and avocado. The Isaac Sim environment adds a single Franka Panda, a fixed knife mount and a supported cucumber, with fixed-view and wrist-view RGB-D cameras. [Three-fruit environment](records/peeling-env/README.md) · [Franka controls and sensors](records/peeling-env/franka/README.md)
+
+| Inspect | What the record contains |
+| --- | --- |
+| [15 peeling episodes](demo/peeling-episodes.html) · [Three fruits at 50 mm/s](demo/peeling-50mm-s.html) | Download either HTML file and open it locally for offline playback. The 15 episodes use the earlier material profile. |
+| [Complete 60 mm cucumber sample](records/peeling-env/franka/resolution-material-probe/full-60mm-2mm-4us/README.md) | Prescribed tool poses, force and moment, material snapshots and connectivity. The 4,282-point run produced a 46 mm detached peel with flesh in 116 s on an RTX 4070. |
+| [60 mm Franka replay](records/peeling-env/franka/preplanned/60mm/nominal.mp4) · [Four optimization runs](records/peeling-env/franka/optimization-60mm/comparison.mp4) | The Franka replay uses the 1 mm reference run. The comparison includes runs stopped by local element inversion. |
+| [Two-view RGB-D frame and calibration](records/peeling-env/franka/whole-ik-peel/rgbd-frame.npz) · [Actions, seven joint torques and wrist wrench](records/peeling-env/franka/three-axis-contact/telemetry.npz) | Robot observation examples from two separate trials. Each file has its own timestamps. |
+| [Settings reported by other papers (中文)](records/peeling-env/paper-settings.md) · [Particle counts, force and timings (中文)](records/peeling-env/franka/speed-study.md) | Source configurations, local measurements and whole-cucumber runtime projections. |
+
 ## Cutting physics experiments
 
 | Experiment | Watch | Inspect the measurements |
@@ -84,6 +96,18 @@ scripts/cut_physics/run_trials.sh
 ```
 
 The single-run command writes the centered cut's force, torque and energy traces. The suite runs the sampling and timestep comparisons, the native CulinaryCut controls, and the cut-piece manipulation tests. It also regenerates the report, figure and coupon USD replay. To compare the published curves directly, use `full80.csv` (centered), `offset80.csv` (0.5 mm lateral shift) and `native-full.csv` (centered CulinaryCut control). All three use 0.05 m/s. The two reference-grid runs use a fixed effective cutting resistance of 80 J/m². Each CSV row ends one averaging window. Times are seconds, depth is millimetres, and the three force and three moment columns give world-frame knife reactions in N and N·m about the wrist reference point. [Published traces](records/coupon-wrench) · [Solver and trial settings](cut_physics_trial.py)
+
+### Single-cut BladeMaster reproduction
+
+The current research entry point adds the paper's MUSL momentum transfer and persistent contact friction to the reference-grid coupon. It runs intact indentation, through-cutting and post-cut manipulation. A single trial writes results to its own directory. The full study also measures variation across 20 particle layouts. [Method and scope](CUTTING_PHYSICS_PLAN.md#blademaster-单刀复现) · [Force curves](records/blademaster-coupon/forces.png)
+
+```bash
+./python.sh cut_physics_trial.py full --blademaster --sample-seed 11 --out outputs/blademaster-single
+./python.sh scripts/cut_physics/piece_probe.py outputs/blademaster-single
+./python.sh scripts/cut_physics/blademaster_check.py
+./python.sh scripts/cut_physics/blademaster_study.py
+./python.sh scripts/cut_physics/blademaster_study.py --report
+```
 
 ## Model contents
 

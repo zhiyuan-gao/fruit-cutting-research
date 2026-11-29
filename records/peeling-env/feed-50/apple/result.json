@@ -1,0 +1,629 @@
+{
+  "seed": 0,
+  "force_feedback": true,
+  "reset": {
+    "fruit": "apple",
+    "feed_m_s": 0.05,
+    "lane_mm": 0.0,
+    "height_offset_mm": 0.0,
+    "pitch_offset_deg": 0.0,
+    "material_profile": "literature-v2",
+    "blade_friction": [
+      0.03,
+      0.03
+    ],
+    "blade_damping_ratio": 0.0,
+    "numerics": {
+      "dt_s": 1e-06,
+      "requested_s": 1e-06,
+      "cfl_limit_s": 1.4243670156337744e-06,
+      "grid_m": 0.001054,
+      "wave_speed_m_s": {
+        "Peel": 147.9955641251663,
+        "Pulp": 89.96327624617841
+      },
+      "cfl_enforced": true,
+      "normal_scale": 0.0625,
+      "gamma_k": 0.0625,
+      "topology_poll_ticks": 256
+    }
+  },
+  "material": {
+    "outer_layer_mm": 0.2185,
+    "Peel": {
+      "density_kg_m3": 850,
+      "E_MPa": 11.6,
+      "nu": 0.35
+    },
+    "Pulp": {
+      "density_kg_m3": 852.7,
+      "E_MPa": 4.3,
+      "nu": 0.35
+    },
+    "basis": "Fuji reference assembled across studies. Midpoint of 0.213\u20130.224 mm scraped peel. Red Fuji tensile peel and compressive cortex moduli from Ji et al. Table 1. Both Poisson ratios are that paper's modeling assumptions. Flesh density from Lee et al. Table 1. Peel density is an uncalibrated asset value.",
+    "sources": [
+      "https://doi.org/10.1080/10942912.2022.2107006",
+      "https://doi.org/10.3969/j.issn.1002-6819.2015.05.003",
+      "https://doi.org/10.5307/JBE.2012.37.1.028"
+    ],
+    "mechanical_tests": {
+      "requested_step_s": 1e-06,
+      "stress_references": {
+        "Peel": {
+          "mode": "tension",
+          "endpoint": "rupture",
+          "nominal_MPa": 0.46,
+          "rate_mm_min": 25
+        },
+        "Pulp": {
+          "mode": "compression",
+          "endpoint": "rupture",
+          "nominal_MPa": 0.31,
+          "rate_mm_min": 25
+        }
+      },
+      "source": "https://doi.org/10.3969/j.issn.1002-6819.2015.05.003"
+    }
+  },
+  "stress_samples": [
+    {
+      "time_s": 0.02,
+      "tissues": {
+        "Peel": {
+          "valid_points": 2796,
+          "excluded_points": 0,
+          "exceeded_points": 0,
+          "ever_exceeded_points": 0,
+          "max_von_mises_MPa": 0.0003791556916512505
+        },
+        "Pulp": {
+          "valid_points": 88287,
+          "excluded_points": 0,
+          "exceeded_points": 0,
+          "ever_exceeded_points": 0,
+          "max_von_mises_MPa": 0.0002910931043366871
+        }
+      }
+    },
+    {
+      "time_s": 0.04,
+      "tissues": {
+        "Peel": {
+          "valid_points": 2796,
+          "excluded_points": 0,
+          "exceeded_points": 0,
+          "ever_exceeded_points": 0,
+          "max_von_mises_MPa": 0.0005089669394535686
+        },
+        "Pulp": {
+          "valid_points": 88287,
+          "excluded_points": 0,
+          "exceeded_points": 0,
+          "ever_exceeded_points": 0,
+          "max_von_mises_MPa": 0.00032695797092720225
+        }
+      }
+    },
+    {
+      "time_s": 0.06,
+      "tissues": {
+        "Peel": {
+          "valid_points": 2796,
+          "excluded_points": 0,
+          "exceeded_points": 0,
+          "ever_exceeded_points": 0,
+          "max_von_mises_MPa": 0.0005693240618759816
+        },
+        "Pulp": {
+          "valid_points": 88287,
+          "excluded_points": 0,
+          "exceeded_points": 0,
+          "ever_exceeded_points": 0,
+          "max_von_mises_MPa": 0.00043527710808100473
+        }
+      }
+    },
+    {
+      "time_s": 0.08,
+      "tissues": {
+        "Peel": {
+          "valid_points": 2796,
+          "excluded_points": 0,
+          "exceeded_points": 0,
+          "ever_exceeded_points": 0,
+          "max_von_mises_MPa": 0.28855446003859037
+        },
+        "Pulp": {
+          "valid_points": 88287,
+          "excluded_points": 0,
+          "exceeded_points": 0,
+          "ever_exceeded_points": 0,
+          "max_von_mises_MPa": 0.16619093936702348
+        }
+      }
+    },
+    {
+      "time_s": 0.09999999999999999,
+      "tissues": {
+        "Peel": {
+          "valid_points": 2796,
+          "excluded_points": 0,
+          "exceeded_points": 133,
+          "ever_exceeded_points": 133,
+          "max_von_mises_MPa": 2.028519826556093
+        },
+        "Pulp": {
+          "valid_points": 88287,
+          "excluded_points": 0,
+          "exceeded_points": 1037,
+          "ever_exceeded_points": 1037,
+          "max_von_mises_MPa": 1.1799150667680487
+        }
+      }
+    },
+    {
+      "time_s": 0.12,
+      "tissues": {
+        "Peel": {
+          "valid_points": 2796,
+          "excluded_points": 0,
+          "exceeded_points": 151,
+          "ever_exceeded_points": 214,
+          "max_von_mises_MPa": 1.7008735603344145
+        },
+        "Pulp": {
+          "valid_points": 88287,
+          "excluded_points": 0,
+          "exceeded_points": 2636,
+          "ever_exceeded_points": 2686,
+          "max_von_mises_MPa": 1.3844289949836082
+        }
+      }
+    },
+    {
+      "time_s": 0.13999999999999999,
+      "tissues": {
+        "Peel": {
+          "valid_points": 2796,
+          "excluded_points": 0,
+          "exceeded_points": 138,
+          "ever_exceeded_points": 253,
+          "max_von_mises_MPa": 1.6380027625813052
+        },
+        "Pulp": {
+          "valid_points": 88287,
+          "excluded_points": 0,
+          "exceeded_points": 2265,
+          "ever_exceeded_points": 2826,
+          "max_von_mises_MPa": 1.495879722450538
+        }
+      }
+    },
+    {
+      "time_s": 0.16,
+      "tissues": {
+        "Peel": {
+          "valid_points": 2796,
+          "excluded_points": 0,
+          "exceeded_points": 156,
+          "ever_exceeded_points": 278,
+          "max_von_mises_MPa": 1.9228152552756328
+        },
+        "Pulp": {
+          "valid_points": 88287,
+          "excluded_points": 0,
+          "exceeded_points": 1458,
+          "ever_exceeded_points": 3036,
+          "max_von_mises_MPa": 1.5569110484438857
+        }
+      }
+    },
+    {
+      "time_s": 0.18,
+      "tissues": {
+        "Peel": {
+          "valid_points": 2796,
+          "excluded_points": 0,
+          "exceeded_points": 248,
+          "ever_exceeded_points": 362,
+          "max_von_mises_MPa": 2.068971039794239
+        },
+        "Pulp": {
+          "valid_points": 88287,
+          "excluded_points": 0,
+          "exceeded_points": 1077,
+          "ever_exceeded_points": 3330,
+          "max_von_mises_MPa": 1.4667161216730875
+        }
+      }
+    },
+    {
+      "time_s": 0.19999999999999998,
+      "tissues": {
+        "Peel": {
+          "valid_points": 2796,
+          "excluded_points": 0,
+          "exceeded_points": 141,
+          "ever_exceeded_points": 375,
+          "max_von_mises_MPa": 1.5258933710477594
+        },
+        "Pulp": {
+          "valid_points": 88287,
+          "excluded_points": 0,
+          "exceeded_points": 792,
+          "ever_exceeded_points": 3458,
+          "max_von_mises_MPa": 1.3696861702108971
+        }
+      }
+    },
+    {
+      "time_s": 0.22,
+      "tissues": {
+        "Peel": {
+          "valid_points": 2796,
+          "excluded_points": 0,
+          "exceeded_points": 222,
+          "ever_exceeded_points": 420,
+          "max_von_mises_MPa": 1.7225480996718665
+        },
+        "Pulp": {
+          "valid_points": 88287,
+          "excluded_points": 0,
+          "exceeded_points": 1009,
+          "ever_exceeded_points": 3803,
+          "max_von_mises_MPa": 1.3346008110445908
+        }
+      }
+    },
+    {
+      "time_s": 0.24,
+      "tissues": {
+        "Peel": {
+          "valid_points": 2796,
+          "excluded_points": 0,
+          "exceeded_points": 178,
+          "ever_exceeded_points": 435,
+          "max_von_mises_MPa": 2.158689987683143
+        },
+        "Pulp": {
+          "valid_points": 88287,
+          "excluded_points": 0,
+          "exceeded_points": 966,
+          "ever_exceeded_points": 4049,
+          "max_von_mises_MPa": 1.617826710655449
+        }
+      }
+    },
+    {
+      "time_s": 0.26,
+      "tissues": {
+        "Peel": {
+          "valid_points": 2796,
+          "excluded_points": 0,
+          "exceeded_points": 208,
+          "ever_exceeded_points": 468,
+          "max_von_mises_MPa": 1.735451910911727
+        },
+        "Pulp": {
+          "valid_points": 88287,
+          "excluded_points": 0,
+          "exceeded_points": 1110,
+          "ever_exceeded_points": 4296,
+          "max_von_mises_MPa": 1.6938286630971209
+        }
+      }
+    },
+    {
+      "time_s": 0.27999999999999997,
+      "tissues": {
+        "Peel": {
+          "valid_points": 2796,
+          "excluded_points": 0,
+          "exceeded_points": 176,
+          "ever_exceeded_points": 477,
+          "max_von_mises_MPa": 1.627611834803363
+        },
+        "Pulp": {
+          "valid_points": 88287,
+          "excluded_points": 0,
+          "exceeded_points": 1128,
+          "ever_exceeded_points": 4464,
+          "max_von_mises_MPa": 2.045431986966343
+        }
+      }
+    },
+    {
+      "time_s": 0.3,
+      "tissues": {
+        "Peel": {
+          "valid_points": 2796,
+          "excluded_points": 0,
+          "exceeded_points": 238,
+          "ever_exceeded_points": 491,
+          "max_von_mises_MPa": 1.8174561747122995
+        },
+        "Pulp": {
+          "valid_points": 88287,
+          "excluded_points": 0,
+          "exceeded_points": 1326,
+          "ever_exceeded_points": 4684,
+          "max_von_mises_MPa": 2.2456710863537936
+        }
+      }
+    },
+    {
+      "time_s": 0.32,
+      "tissues": {
+        "Peel": {
+          "valid_points": 2796,
+          "excluded_points": 0,
+          "exceeded_points": 296,
+          "ever_exceeded_points": 513,
+          "max_von_mises_MPa": 1.891550471856908
+        },
+        "Pulp": {
+          "valid_points": 88287,
+          "excluded_points": 0,
+          "exceeded_points": 1567,
+          "ever_exceeded_points": 4893,
+          "max_von_mises_MPa": 2.325628447057606
+        }
+      }
+    },
+    {
+      "time_s": 0.33999999999999997,
+      "tissues": {
+        "Peel": {
+          "valid_points": 2796,
+          "excluded_points": 0,
+          "exceeded_points": 271,
+          "ever_exceeded_points": 528,
+          "max_von_mises_MPa": 2.156206698451168
+        },
+        "Pulp": {
+          "valid_points": 88287,
+          "excluded_points": 0,
+          "exceeded_points": 1718,
+          "ever_exceeded_points": 5152,
+          "max_von_mises_MPa": 2.381438662690476
+        }
+      }
+    },
+    {
+      "time_s": 0.36,
+      "tissues": {
+        "Peel": {
+          "valid_points": 2796,
+          "excluded_points": 0,
+          "exceeded_points": 323,
+          "ever_exceeded_points": 556,
+          "max_von_mises_MPa": 2.3879867321953587
+        },
+        "Pulp": {
+          "valid_points": 88287,
+          "excluded_points": 0,
+          "exceeded_points": 1990,
+          "ever_exceeded_points": 5478,
+          "max_von_mises_MPa": 2.2870340302469065
+        }
+      }
+    },
+    {
+      "time_s": 0.38,
+      "tissues": {
+        "Peel": {
+          "valid_points": 2796,
+          "excluded_points": 0,
+          "exceeded_points": 367,
+          "ever_exceeded_points": 605,
+          "max_von_mises_MPa": 2.502609781309625
+        },
+        "Pulp": {
+          "valid_points": 88287,
+          "excluded_points": 0,
+          "exceeded_points": 2007,
+          "ever_exceeded_points": 5728,
+          "max_von_mises_MPa": 2.376015884977977
+        }
+      }
+    },
+    {
+      "time_s": 0.39999999999999997,
+      "tissues": {
+        "Peel": {
+          "valid_points": 2796,
+          "excluded_points": 0,
+          "exceeded_points": 342,
+          "ever_exceeded_points": 627,
+          "max_von_mises_MPa": 2.6403257724196068
+        },
+        "Pulp": {
+          "valid_points": 88287,
+          "excluded_points": 0,
+          "exceeded_points": 2141,
+          "ever_exceeded_points": 5975,
+          "max_von_mises_MPa": 2.42078190985112
+        }
+      }
+    },
+    {
+      "time_s": 0.42,
+      "tissues": {
+        "Peel": {
+          "valid_points": 2796,
+          "excluded_points": 0,
+          "exceeded_points": 374,
+          "ever_exceeded_points": 656,
+          "max_von_mises_MPa": 2.8602728962513195
+        },
+        "Pulp": {
+          "valid_points": 88287,
+          "excluded_points": 0,
+          "exceeded_points": 2460,
+          "ever_exceeded_points": 6359,
+          "max_von_mises_MPa": 2.31511615118343
+        }
+      }
+    },
+    {
+      "time_s": 0.44,
+      "tissues": {
+        "Peel": {
+          "valid_points": 2796,
+          "excluded_points": 0,
+          "exceeded_points": 357,
+          "ever_exceeded_points": 673,
+          "max_von_mises_MPa": 2.9795058126437484
+        },
+        "Pulp": {
+          "valid_points": 88287,
+          "excluded_points": 0,
+          "exceeded_points": 2308,
+          "ever_exceeded_points": 6563,
+          "max_von_mises_MPa": 2.430440945087704
+        }
+      }
+    },
+    {
+      "time_s": 0.45999999999999996,
+      "tissues": {
+        "Peel": {
+          "valid_points": 2796,
+          "excluded_points": 0,
+          "exceeded_points": 356,
+          "ever_exceeded_points": 696,
+          "max_von_mises_MPa": 3.326739444067753
+        },
+        "Pulp": {
+          "valid_points": 88287,
+          "excluded_points": 0,
+          "exceeded_points": 2534,
+          "ever_exceeded_points": 6807,
+          "max_von_mises_MPa": 2.4361409528368188
+        }
+      }
+    },
+    {
+      "time_s": 0.48,
+      "tissues": {
+        "Peel": {
+          "valid_points": 2796,
+          "excluded_points": 0,
+          "exceeded_points": 403,
+          "ever_exceeded_points": 725,
+          "max_von_mises_MPa": 3.73341768411189
+        },
+        "Pulp": {
+          "valid_points": 88287,
+          "excluded_points": 0,
+          "exceeded_points": 2827,
+          "ever_exceeded_points": 7074,
+          "max_von_mises_MPa": 2.765516179740764
+        }
+      }
+    },
+    {
+      "time_s": 0.5,
+      "tissues": {
+        "Peel": {
+          "valid_points": 2796,
+          "excluded_points": 0,
+          "exceeded_points": 418,
+          "ever_exceeded_points": 742,
+          "max_von_mises_MPa": 4.260239197451337
+        },
+        "Pulp": {
+          "valid_points": 88287,
+          "excluded_points": 0,
+          "exceeded_points": 2939,
+          "ever_exceeded_points": 7234,
+          "max_von_mises_MPa": 3.9196140805850668
+        }
+      }
+    },
+    {
+      "time_s": 0.52,
+      "tissues": {
+        "Peel": {
+          "valid_points": 2796,
+          "excluded_points": 0,
+          "exceeded_points": 433,
+          "ever_exceeded_points": 755,
+          "max_von_mises_MPa": 6.057433311242672
+        },
+        "Pulp": {
+          "valid_points": 88287,
+          "excluded_points": 0,
+          "exceeded_points": 3163,
+          "ever_exceeded_points": 7412,
+          "max_von_mises_MPa": 5.024557150364387
+        }
+      }
+    },
+    {
+      "time_s": 0.5399999999999999,
+      "tissues": {
+        "Peel": {
+          "valid_points": 2796,
+          "excluded_points": 0,
+          "exceeded_points": 333,
+          "ever_exceeded_points": 759,
+          "max_von_mises_MPa": 5.1382742321012795
+        },
+        "Pulp": {
+          "valid_points": 88287,
+          "excluded_points": 0,
+          "exceeded_points": 2820,
+          "ever_exceeded_points": 7465,
+          "max_von_mises_MPa": 5.00561415303489
+        }
+      }
+    },
+    {
+      "time_s": 0.824,
+      "tissues": {
+        "Peel": {
+          "valid_points": 2796,
+          "excluded_points": 0,
+          "exceeded_points": 312,
+          "ever_exceeded_points": 760,
+          "max_von_mises_MPa": 5.019577039786515
+        },
+        "Pulp": {
+          "valid_points": 88287,
+          "excluded_points": 0,
+          "exceeded_points": 2760,
+          "ever_exceeded_points": 7478,
+          "max_von_mises_MPa": 4.954237452013542
+        }
+      }
+    }
+  ],
+  "policy": "fixed",
+  "steps": 28,
+  "terminated": true,
+  "truncated": false,
+  "min_J": 0.25502464175224304,
+  "knife_entries": 0,
+  "inside_particle_steps": 0,
+  "max_displacement_mm": 433.4968469881534,
+  "reward": -13.891156462585032,
+  "scores": {
+    "target_skin_removed_fraction": 0.38095238095238093,
+    "target_columns_cleared_fraction": 0.38095238095238093,
+    "initial_target_skin_column_coverage": 0.362962962962963,
+    "detached_pulp_mm3": 500.012144,
+    "detached_pulp_fraction": 0.8269609775325187,
+    "target_skin_volume_mm3": 35.034216,
+    "longest_strip_mm": 18.599999999999998
+  },
+  "elapsed_sim_s": 0.824,
+  "diagnostics": {
+    "min_J": 0.25502464175224304,
+    "knife_entries": 0,
+    "inside_particle_steps": 0,
+    "peak_force_N": 93.64505240228027,
+    "signed_tool_work_J": 0.12379862806650058,
+    "blade_dashpot_predictor_work_J": 0.0
+  }
+}

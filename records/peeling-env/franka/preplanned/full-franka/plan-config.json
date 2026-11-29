@@ -1,0 +1,22 @@
+{
+  "start_mm": 139.5,
+  "end_mm": -159.95999999999998,
+  "pitch_deg": 20.0,
+  "speed_m_s": 0.05,
+  "entry_depth_mm": 7.1,
+  "working_depth_mm": 3.25,
+  "blade_station_mm": -60.0,
+  "tangent_window_mm": 6.0,
+  "entry_padding_mm": 22.0,
+  "front_extent_m": 0.166,
+  "back_extent_m": 0.162,
+  "tip_section": false,
+  "draw_exit": false,
+  "follow_cross_slope": false,
+  "step_s": 0.002,
+  "retiming": {
+    "joint_speed_fraction": 0.85,
+    "original_duration_s": 6.074,
+    "retimed_duration_s": 7.184
+  }
+}

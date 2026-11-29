@@ -1,0 +1,52 @@
+{
+  "feedback_entry": false,
+  "entry_depth_mm": 7.1,
+  "hold_entry_depth": false,
+  "start_mm": 14.0,
+  "end_mm": -46.0,
+  "pitch_deg": 20.0,
+  "tangent_window_mm": 6,
+  "blade_station_mm": -60.0,
+  "working_depth_mm": 3.25,
+  "entry_padding_mm": 22.0,
+  "draw_exit": false,
+  "end_score": false,
+  "tip_section": false,
+  "follow_cross_slope": false,
+  "particle_count": 7378,
+  "trace_columns": "time_s xyz_m[3] quat_xyzw[4] flesh_depth_m nearby_recent_pulp_bonds interface_plane[3] mpm_force_N[3] mpm_moment_Nm[3] min_J broken_bonds",
+  "stop": "finished",
+  "valid_duration_s": 1.284,
+  "entry": {
+    "time_s": 0.29,
+    "z_m": 0.0037000000000000006,
+    "undeformed_depth_m": 0.00728,
+    "flesh_depth_mm": 1.1921597199103882,
+    "nearby_recent_pulp_bonds": 1
+  },
+  "min_entry_flesh_mm": 1.0,
+  "recent_cut_window_ms": 20,
+  "neighborhood_radius_mm": 2,
+  "cut_bonds": 543,
+  "detached": [
+    {
+      "skin_points": 5,
+      "flesh_points": 0,
+      "axial_span_mm": 2.6
+    }
+  ],
+  "peel_flesh_range_mm": [
+    0.9375083758893985,
+    2.9506074457637457
+  ],
+  "missing_peel_depth_samples": 0,
+  "wall_s": 124.25682111701462,
+  "grouped_transfer": true,
+  "planned_axial_mm": 60.0,
+  "executed_axial_mm": 60.0,
+  "reached_endpoint": true,
+  "endpoint_distance_mm": 0.0,
+  "peel_nonpositive_flesh_depth_samples": 0,
+  "peel_no_pulp_impulse_samples": 0,
+  "pulp_contact_sampling": "Number of pulp points with nonzero blade impulse on the last MPM substep of each 2 ms sample"
+}

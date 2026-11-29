@@ -1,0 +1,21 @@
+{
+  "frames": 336,
+  "cases": {
+    "air": 84,
+    "shallow": 84,
+    "middle": 84,
+    "deep": 84
+  },
+  "fruit": "avocado",
+  "views": [
+    "Closeup",
+    "Section",
+    "Whole"
+  ],
+  "maximum_visible_detached_nodes": {
+    "air": 0,
+    "shallow": 1,
+    "middle": 2,
+    "deep": 3
+  }
+}

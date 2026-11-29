@@ -1,0 +1,34 @@
+{
+  "air": {
+    "sampled_poses": 403,
+    "full_tool_intersections": 0,
+    "min_clearance_mm": 6.8610162629446005,
+    "continuous_lower_bound_mm": 6.801641055660946,
+    "contact_bounds_solver_mm": null,
+    "contacts": []
+  },
+  "shallow": {
+    "sampled_poses": 403,
+    "full_tool_intersections": 0,
+    "min_clearance_mm": 3.051481652984567,
+    "continuous_lower_bound_mm": 2.107364170260358,
+    "contact_bounds_solver_mm": null,
+    "contacts": []
+  },
+  "middle": {
+    "sampled_poses": 403,
+    "full_tool_intersections": 0,
+    "min_clearance_mm": 2.061650618629115,
+    "continuous_lower_bound_mm": 1.1175331359049059,
+    "contact_bounds_solver_mm": null,
+    "contacts": []
+  },
+  "deep": {
+    "sampled_poses": 403,
+    "full_tool_intersections": 0,
+    "min_clearance_mm": 1.0718195842736615,
+    "continuous_lower_bound_mm": 0.12770210154945932,
+    "contact_bounds_solver_mm": null,
+    "contacts": []
+  }
+}

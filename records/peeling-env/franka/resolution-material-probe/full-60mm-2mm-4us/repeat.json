@@ -1,0 +1,26 @@
+{
+  "particle_count": 4282,
+  "executed_axial_mm": 60.0,
+  "reached_endpoint": true,
+  "valid_duration_s": 1.284,
+  "cut_bonds": 297,
+  "measured_wall_s": 116.51,
+  "step_s": 4e-06,
+  "longest": {
+    "component_id": 2,
+    "length_mm": 46.0,
+    "skin_z_min_mm": -40.0,
+    "skin_z_max_mm": 4.0,
+    "connected_skin_points": 278,
+    "total_skin_points": 279,
+    "flesh_points": 86,
+    "transverse_crop_margin_mm": 4.0,
+    "axial_crop_margin_mm": 12.000000000000004,
+    "spacing_mm": 2.0,
+    "final_piece_isolated_s": 1.248572,
+    "component_axial_span_mm": 46.0,
+    "body_skin_points": 1009
+  },
+  "min_J": 0.3958681523799896,
+  "peak_force_N": 227.88718427775385
+}

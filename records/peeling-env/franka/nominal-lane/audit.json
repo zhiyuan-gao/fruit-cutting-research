@@ -1,0 +1,106 @@
+{
+  "held_fruit": {
+    "sampled_poses": 1401,
+    "full_tool_intersections": 0,
+    "min_clearance_mm": 3.2504999160446135,
+    "continuous_lower_bound_mm": 3.203147462076367,
+    "contact_bounds_solver_mm": null,
+    "contacts": []
+  },
+  "physical_feed_mm": 31.17343783378601,
+  "final_contact_force_N": 12.748122080505775,
+  "final_edge_above_skin_mm": -4.559847486764163,
+  "final_50ms_contact_free": false,
+  "max_abs_lateral_position_mm": 5.685970187187195,
+  "reference_exit_reached": true,
+  "reached_exit_material_coordinate": false,
+  "first_cut_sample_s": 0.22,
+  "main_strip_skin_points": 0,
+  "main_strip_flesh_points": 0,
+  "main_strip_rest_length_mm": 0.0,
+  "center_columns_z_mm_skin_flesh": [
+    [
+      -7.0,
+      0,
+      0
+    ],
+    [
+      -6.0,
+      0,
+      0
+    ],
+    [
+      -5.0,
+      0,
+      0
+    ],
+    [
+      -4.0,
+      0,
+      0
+    ],
+    [
+      -3.0,
+      0,
+      0
+    ],
+    [
+      -2.0,
+      0,
+      0
+    ],
+    [
+      -1.0,
+      0,
+      0
+    ],
+    [
+      0.0,
+      0,
+      0
+    ],
+    [
+      1.0,
+      0,
+      0
+    ],
+    [
+      2.0,
+      0,
+      0
+    ],
+    [
+      3.0,
+      0,
+      0
+    ],
+    [
+      4.0,
+      0,
+      0
+    ],
+    [
+      5.0,
+      0,
+      0
+    ],
+    [
+      6.0,
+      0,
+      0
+    ],
+    [
+      7.0,
+      0,
+      0
+    ]
+  ],
+  "plateau_center_columns_with_strip_flesh": 0,
+  "plateau_center_columns": 15,
+  "sampled_plateau_flesh_depth_range_mm": [
+    -1.776600152889431,
+    2.4493117007274394
+  ],
+  "sampled_plateau_flesh_frames": 6,
+  "sampled_plateau_frames": 17
+}

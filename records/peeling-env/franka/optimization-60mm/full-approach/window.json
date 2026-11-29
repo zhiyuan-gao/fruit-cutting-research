@@ -1,0 +1,25 @@
+{
+  "particles": 182638,
+  "active_particles": 8785,
+  "step_s": 0.002,
+  "window_halfwidth_mm": 18.0,
+  "grouped_transfer": false,
+  "seconds_per_interval": [
+    0.4553039410384372,
+    0.42503727902658284,
+    0.4231334939831868,
+    0.4223165810108185,
+    0.4226109419250861,
+    0.42180519294925034
+  ],
+  "mean_wall_s": 0.4229806977789849,
+  "force_N": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+  ],
+  "measurement": "First 12 ms of the prescribed route, before material contact; excludes scene setup and recording."
+}

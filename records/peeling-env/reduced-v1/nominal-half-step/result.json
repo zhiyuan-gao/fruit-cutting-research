@@ -1,0 +1,72 @@
+{
+  "model": "planar-ribbon-v1",
+  "scenario": "nominal",
+  "fruit": "cucumber",
+  "path_m": 0.3520864060925019,
+  "feed_m_s": 0.05,
+  "control_hz": 10.0,
+  "physics_step_s": 0.0005,
+  "width_m": 0.006,
+  "k_eff_J_m2": 80.0,
+  "physical_s": 7.041728121850024,
+  "steps": 71,
+  "worst_strain_location": {
+    "s": 0.3361500000000002,
+    "index": 335,
+    "n": 338,
+    "pinned": 337,
+    "xyz": [
+      [
+        -0.16157999039047818,
+        0.0112583106617797
+      ],
+      [
+        -0.16096849009387124,
+        0.010488966978877102
+      ]
+    ],
+    "rest": [
+      [
+        -0.16047723884234827,
+        0.011373456537482781
+      ],
+      [
+        -0.16089617088673674,
+        0.010472269030895502
+      ]
+    ],
+    "tip": [
+      -0.1601449273069741,
+      0.009064709471950635
+    ],
+    "back": [
+      0.26785954177748517,
+      0.9634579730734266
+    ]
+  },
+  "detachments": 1,
+  "strips": [
+    {
+      "start_m": 0.0,
+      "length_m": 0.3470993465161203,
+      "skin_m3": 1.0462046596308724e-06,
+      "pulp_m3": 0.0,
+      "released": true
+    }
+  ],
+  "detached_skin_mm3": 1046.2046596308724,
+  "detached_pulp_mm3": 0.0,
+  "critical_depth_mm": 0.9975971130671941,
+  "fracture_J": 0.1668000000000371,
+  "blade_sliding_J": 0.29585760869369715,
+  "strip_tool_work_J": 0.00032585095647415436,
+  "tool_work_J": 0.45869840409656104,
+  "foundation_delta_J": -0.004285055553609705,
+  "max_segment_strain": 0.01110853814992907,
+  "max_speed_at_control_end_m_s": 0.25872378692485576,
+  "max_control_s": 0.2865682210540399,
+  "peak_control_mean_force_N": 11.18796357423334,
+  "peak_control_mean_moment_at_edge_Nm": 0.0348989768917138,
+  "wall_time_s": 8.171909884898923,
+  "wall_limit_s": 600
+}

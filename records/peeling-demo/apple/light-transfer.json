@@ -1,0 +1,18 @@
+[
+  {
+    "particle_count": 1386,
+    "strip_retained_fraction": 1.0,
+    "bulk_received_fraction": 0.0,
+    "fixture_received_fraction": 0.0,
+    "other_fragments_received_fraction": 0.0,
+    "description": "Unit impulse deposited on selected detached piece at final frame, one reference-grid transfer with fixture, contact excluded."
+  },
+  {
+    "particle_count": 1,
+    "strip_retained_fraction": 1.0,
+    "bulk_received_fraction": 0.0,
+    "fixture_received_fraction": 0.0,
+    "other_fragments_received_fraction": 0.0,
+    "description": "Unit impulse deposited on selected detached piece at final frame, one reference-grid transfer with fixture, contact excluded."
+  }
+]

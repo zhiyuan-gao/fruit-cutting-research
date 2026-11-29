@@ -1,0 +1,58 @@
+{
+  "sampled_poses": 4033,
+  "full_tool_intersections": 0,
+  "min_clearance_mm": 0.4183187403176659,
+  "continuous_lower_bound_mm": 0.20864876943684726,
+  "contact_bounds_solver_mm": null,
+  "contacts": [],
+  "min_joint_margin_deg": 8.75672672189278,
+  "max_joint_speed_ratio": 0.8536462325848896,
+  "speed_limit_exceeded_intervals": 0,
+  "solver_origin_offset_world_mm": [
+    -10.23,
+    59.99999865889549,
+    0.0
+  ],
+  "fruit_local_to_world": [
+    [
+      0.0,
+      0.0,
+      -1.0,
+      -0.010230000000000001
+    ],
+    [
+      -1.0,
+      0.0,
+      0.0,
+      0.05999999865889549
+    ],
+    [
+      0.0,
+      1.0,
+      0.0,
+      0.914
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "cucumber_tip_section": false,
+  "fruit_world_bounds_mm": [
+    [
+      -160.948231678009,
+      25.855939932167534,
+      848.1058691859246
+    ],
+    [
+      153.45509364128117,
+      91.12644857168198,
+      939.0929256796837
+    ]
+  ],
+  "min_sampled_blade_board_clearance_mm": 36.57264396258919,
+  "max_ik_edge_error_mm": 7.246891144441209e-05,
+  "joints": "prescribed IK, kinematic replay"
+}

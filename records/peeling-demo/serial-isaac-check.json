@@ -1,0 +1,13 @@
+{
+  "frames": 129,
+  "cases": {
+    "serial": 129
+  },
+  "views": [
+    "Closeup",
+    "Section"
+  ],
+  "maximum_visible_detached_nodes": {
+    "serial": 5
+  }
+}

@@ -1,0 +1,30 @@
+[
+  {
+    "pitch_deg": 7.0,
+    "sampled_poses": 707,
+    "full_tool_intersections": 222,
+    "min_clearance_mm": 0.0,
+    "continuous_lower_bound_mm": -1.234672849864213
+  },
+  {
+    "pitch_deg": 12.0,
+    "sampled_poses": 707,
+    "full_tool_intersections": 144,
+    "min_clearance_mm": 0.0,
+    "continuous_lower_bound_mm": -1.2346728498642405
+  },
+  {
+    "pitch_deg": 18.0,
+    "sampled_poses": 707,
+    "full_tool_intersections": 45,
+    "min_clearance_mm": 0.0,
+    "continuous_lower_bound_mm": -0.3582973913393746
+  },
+  {
+    "pitch_deg": 24.0,
+    "sampled_poses": 707,
+    "full_tool_intersections": 0,
+    "min_clearance_mm": 0.12323028212896979,
+    "continuous_lower_bound_mm": 0.0009817845352204488
+  }
+]

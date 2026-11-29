@@ -1,0 +1,10 @@
+{
+  "shallow": {
+    "sampled_poses": 403,
+    "full_tool_intersections": 0,
+    "min_clearance_mm": 3.04674724626805,
+    "continuous_lower_bound_mm": 2.9412147827143214,
+    "contact_bounds_solver_mm": null,
+    "contacts": []
+  }
+}

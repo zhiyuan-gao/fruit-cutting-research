@@ -1,0 +1,28 @@
+{
+  "stop": "Invalid MPM interval 156500, min J = -0.005816407967358828",
+  "valid_duration_s": 0.624,
+  "entry": {
+    "time_s": 0.23600000000000002,
+    "z_m": 0.005656139981998728,
+    "undeformed_depth_m": 0.005343860018001269,
+    "flesh_depth_mm": 1.445911143488738,
+    "nearby_recent_pulp_bonds": 5
+  },
+  "min_entry_flesh_mm": 1.0,
+  "recent_cut_window_ms": 20,
+  "neighborhood_radius_mm": 2,
+  "cut_bonds": 715,
+  "detached": [
+    {
+      "skin_points": 1,
+      "flesh_points": 0,
+      "axial_span_mm": 1.0
+    }
+  ],
+  "peel_flesh_range_mm": [
+    1.4340508336194386,
+    4.96713362803833
+  ],
+  "missing_peel_depth_samples": 0,
+  "wall_s": 80.09193815395702
+}

@@ -1,0 +1,14 @@
+{
+  "reached_endpoint": true,
+  "planned_commands": 643,
+  "verified_commands": 643,
+  "axial_travel_mm": 60.0,
+  "flat_nonpositive_depth_samples": 0,
+  "flat_missing_interface_samples": 0,
+  "first_nonpositive_flat_depth_after_entry": null,
+  "first_no_pulp_impulse_after_contact": {
+    "time_s": 1.242,
+    "phase": "exit",
+    "axial_mm_traveled_after": 2.099999999999998
+  }
+}

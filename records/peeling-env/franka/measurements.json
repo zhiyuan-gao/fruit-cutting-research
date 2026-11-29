@@ -1,0 +1,99 @@
+{
+  "air": {
+    "peak_force_N": 0.0,
+    "min_J": 1.0,
+    "min_board_clearance_mm": 17.250009879786866,
+    "simulated_s": 1.3,
+    "solver_scene_wall_s": 31.340974805993028,
+    "cut_bonds": 0,
+    "components": [],
+    "max_mount_error_mm": 0.0001651042557904427,
+    "max_mount_error_deg": 1.234816439419504e-05
+  },
+  "press": {
+    "peak_force_N": 1.5162866751970079,
+    "min_J": 0.9636977910995483,
+    "min_board_clearance_mm": 20.768395847146515,
+    "simulated_s": 1.3,
+    "solver_scene_wall_s": 171.07508452993352,
+    "cut_bonds": 0,
+    "components": [
+      14783
+    ],
+    "max_mount_error_mm": 0.0001669584435393793,
+    "max_mount_error_deg": 1.2826322512963356e-05,
+    "hold_mean_upward_N": 0.3630187683454904,
+    "hold_height_difference_to_air_mm": 2.3059076070785522,
+    "released_peak_N": 0.0,
+    "press_600ms_y_mm": 0.2988324165343892,
+    "air_600ms_y_mm": -2.9477133750915874
+  },
+  "air-peel": {
+    "peak_force_N": 0.0,
+    "min_J": 1.0,
+    "min_board_clearance_mm": 20.899921413328194,
+    "simulated_s": 0.9480000000000001,
+    "solver_scene_wall_s": 23.006844603922218,
+    "cut_bonds": 0,
+    "components": [],
+    "max_mount_error_mm": 0.00015620220731453498,
+    "max_mount_error_deg": 1.5431749569259847e-05,
+    "episode_wall_s": 35.15582673193421,
+    "command_feed_mm": 28.0,
+    "actual_feed_at_560ms_mm": 7.123086601495743,
+    "min_blade_origin_height_mm": 0.16424512863155716,
+    "average_actual_feed_mm_s": 12.719797502670968
+  },
+  "peel": {
+    "peak_force_N": 0.8016346114284482,
+    "min_J": 0.9822481870651245,
+    "min_board_clearance_mm": 20.976535277507423,
+    "simulated_s": 0.9480000000000001,
+    "solver_scene_wall_s": 131.31985057599377,
+    "cut_bonds": 0,
+    "components": [
+      14783
+    ],
+    "max_mount_error_mm": 0.0001751461082836218,
+    "max_mount_error_deg": 1.5431749569259847e-05,
+    "episode_wall_s": 143.3033919390291,
+    "command_feed_mm": 28.0,
+    "actual_feed_at_560ms_mm": 7.166843861341476,
+    "min_blade_origin_height_mm": 0.5169854164123189,
+    "average_actual_feed_mm_s": 12.797935466681206
+  },
+  "ik-air": {
+    "peak_force_N": 0.0,
+    "min_J": 1.0,
+    "min_board_clearance_mm": 18.48829868270563,
+    "simulated_s": 0.9480000000000001,
+    "solver_scene_wall_s": 4.188411773066036,
+    "cut_bonds": 0,
+    "components": [],
+    "max_mount_error_mm": 0.00017400208481148003,
+    "max_mount_error_deg": 1.0448213484501623e-05,
+    "episode_wall_s": 16.489753582980484,
+    "command_feed_mm": 28.0,
+    "actual_feed_at_560ms_mm": 18.000680953264236,
+    "min_blade_origin_height_mm": -2.618040084838902,
+    "average_actual_feed_mm_s": 32.14407313082899
+  },
+  "ik-peel": {
+    "peak_force_N": 4.163714914899861,
+    "min_J": 0.9252007603645325,
+    "min_board_clearance_mm": 19.754963965037952,
+    "simulated_s": 0.9480000000000001,
+    "solver_scene_wall_s": 125.96776077605318,
+    "cut_bonds": 0,
+    "components": [
+      14783
+    ],
+    "max_mount_error_mm": 0.0001863737149705745,
+    "max_mount_error_deg": 1.1205509892810429e-05,
+    "episode_wall_s": 137.87743942509405,
+    "command_feed_mm": 28.0,
+    "actual_feed_at_560ms_mm": 17.219197005033493,
+    "min_blade_origin_height_mm": -0.07560396194461472,
+    "average_actual_feed_mm_s": 30.74856608041695
+  }
+}

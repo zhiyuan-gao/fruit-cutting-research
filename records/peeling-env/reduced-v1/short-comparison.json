@@ -1,0 +1,50 @@
+{
+  "0.75mm": {
+    "length_mm": 0.0,
+    "detached_skin_mm3": 0.0,
+    "detached_pulp_mm3": 0.0,
+    "peak_depth_mm": 0.7555306661649063,
+    "tool_work_J": 0.0039243851265357895
+  },
+  "1.125mm": {
+    "length_mm": 15.958590644419349,
+    "detached_skin_mm3": 11.131653320582219,
+    "detached_pulp_mm3": 0.0,
+    "peak_depth_mm": 1.1303465107682493,
+    "tool_work_J": 0.016477548549600072
+  },
+  "1.5mm": {
+    "length_mm": 17.95341447497177,
+    "detached_skin_mm3": 47.92639445082932,
+    "detached_pulp_mm3": 0.0,
+    "peak_depth_mm": 1.5051623152987044,
+    "tool_work_J": 0.02299718466377799,
+    "force_N": {
+      "reduced_peak_control_mean": 8.302267599477048,
+      "mpm_peak_control_mean": 91.6487282179993,
+      "relative_l2": 0.9018545217387025
+    },
+    "torque_Nm": {
+      "reduced_peak_control_mean": 0.28080373404631126,
+      "mpm_peak_control_mean": 2.9859734061118797,
+      "relative_l2": 0.889958991408032
+    },
+    "work_from_interval_mean_J": {
+      "reduced": 0.022981723550944563,
+      "mpm": 0.09375191736186533
+    },
+    "mpm_geometry": {
+      "broken_link_endpoints_width_mm": 8.059999905526638,
+      "broken_link_endpoints_outside_6mm_fraction": 0.16344086021505377,
+      "detached_skin_mm3": 66.01685599999999,
+      "detached_pulp_mm3": 0.0
+    }
+  },
+  "3.8mm": {
+    "length_mm": 19.948238305524185,
+    "detached_skin_mm3": 277.29086358302976,
+    "detached_pulp_mm3": 29.30185873379043,
+    "peak_depth_mm": 3.8040378424437287,
+    "tool_work_J": 0.05165511091951178
+  }
+}

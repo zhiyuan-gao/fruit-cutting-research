@@ -1,0 +1,90 @@
+{
+  "60mm": [
+    {
+      "spacing_mm": 1,
+      "total": 32846,
+      "outer": 10588,
+      "mass_g": 32.47426000000001
+    },
+    {
+      "spacing_mm": 1.5,
+      "total": 9862,
+      "outer": 3135,
+      "mass_g": 32.8897125
+    },
+    {
+      "spacing_mm": 1.6,
+      "total": 7378,
+      "outer": 2499,
+      "mass_g": 29.937582080000006
+    },
+    {
+      "spacing_mm": 2,
+      "total": 4282,
+      "outer": 1293,
+      "mass_g": 33.78448
+    },
+    {
+      "spacing_mm": 2.5,
+      "total": 2282,
+      "outer": 683,
+      "mass_g": 35.15406250000001
+    },
+    {
+      "spacing_mm": 2.8,
+      "total": 1385,
+      "outer": 449,
+      "mass_g": 30.06611776
+    },
+    {
+      "spacing_mm": 3,
+      "total": 1323,
+      "outer": 411,
+      "mass_g": 35.26659
+    }
+  ],
+  "full-mpm": [
+    {
+      "spacing_mm": 1,
+      "total": 182638,
+      "outer": 39031,
+      "mass_g": 178.18982
+    },
+    {
+      "spacing_mm": 1.5,
+      "total": 55004,
+      "outer": 11669,
+      "mass_g": 181.08252
+    },
+    {
+      "spacing_mm": 1.6,
+      "total": 42799,
+      "outer": 9419,
+      "mass_g": 171.16909568000003
+    },
+    {
+      "spacing_mm": 2,
+      "total": 23104,
+      "outer": 4700,
+      "mass_g": 180.10240000000002
+    },
+    {
+      "spacing_mm": 2.5,
+      "total": 12425,
+      "outer": 2460,
+      "mass_g": 189.04609375000004
+    },
+    {
+      "spacing_mm": 2.8,
+      "total": 8091,
+      "outer": 1705,
+      "mass_g": 173.2243296
+    },
+    {
+      "spacing_mm": 3,
+      "total": 7207,
+      "outer": 1495,
+      "mass_g": 189.70335
+    }
+  ]
+}

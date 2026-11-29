@@ -1,0 +1,60 @@
+{
+  "nominal_depth_mm": 6,
+  "feed_mm_s": 50,
+  "common_end_s": 0.075,
+  "forward_advance_mm": 3.75,
+  "results": {
+    "culinarycut": {
+      "source": "6.0",
+      "points": 1954,
+      "mass_g": 15.319360000000003,
+      "mean_vector_N": [
+        0.00107057623307465,
+        0.6086768968217653,
+        0.1700658995869445
+      ],
+      "net_mean_N": 0.6319898108833412,
+      "mean_window_magnitude_N": 0.6346079055995509,
+      "max_5ms_N": 4.005133319235706
+    },
+    "culinarycut_subdivided": {
+      "source": "native-6.0-split",
+      "points": 15632,
+      "mass_g": 15.319360000000003,
+      "mean_vector_N": [
+        0.0011040841425328778,
+        0.6350983390017647,
+        0.1802797083713845
+      ],
+      "net_mean_N": 0.6601908000381902,
+      "mean_window_magnitude_N": 0.6645454329402222,
+      "max_5ms_N": 3.8721215147013774
+    },
+    "tlmpm": {
+      "source": "tlmpm-6.0",
+      "points": 58260,
+      "mass_g": 13.736329806719999,
+      "mean_vector_N": [
+        0.08997661253812154,
+        18.109865396245784,
+        1.2142195370088646
+      ],
+      "net_mean_N": 18.15074790594036,
+      "mean_window_magnitude_N": 18.153403464357332,
+      "max_5ms_N": 101.94063715097805
+    },
+    "tlmpm_uniform_E": {
+      "source": "tlmpm-6.0-e1",
+      "points": 58260,
+      "mass_g": 13.736329806719999,
+      "mean_vector_N": [
+        0.03596452127831065,
+        6.696800694059632,
+        0.7428833415425079
+      ],
+      "net_mean_N": 6.737975114371506,
+      "mean_window_magnitude_N": 6.738759949743007,
+      "max_5ms_N": 41.01794355143255
+    }
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "separated": {
+    "base_depth_m": 0.008,
+    "particles": 33360,
+    "min_J": -0.15037834644317627,
+    "first_nonpositive_J_ms": 16.612,
+    "knife_entries": 0,
+    "inside_particle_steps": 0
+  },
+  "thick": {
+    "base_depth_m": 0.0115,
+    "particles": 58260,
+    "min_J": 0.2311144918203354,
+    "first_nonpositive_J_ms": null,
+    "knife_entries": 0,
+    "inside_particle_steps": 0
+  },
+  "probe": {
+    "window_ms": 26.0,
+    "worst_sampled_particle": {
+      "time_ms": 21.052,
+      "min_J": -0.1502600908279419,
+      "inverted_particles": 25,
+      "particle_id": 11718,
+      "tissue": "pulp",
+      "connected_components": 1,
+      "rest_depth_mm": 7.837857034409272,
+      "edge_offset_mm": [
+        -6.268965507617624,
+        12.133632424837106
+      ]
+    },
+    "max_inverted_particles_sampled": 30
+  },
+  "deeper-fixture": {
+    "window_ms": 28.0,
+    "worst_sampled_particle": {
+      "time_ms": 23.552,
+      "min_J": 0.4297422766685486,
+      "inverted_particles": 0,
+      "particle_id": 27342,
+      "tissue": "pulp",
+      "connected_components": 1,
+      "rest_depth_mm": 10.688331684913843,
+      "edge_offset_mm": [
+        -9.252320960509865,
+        13.294670611204744
+      ]
+    },
+    "max_inverted_particles_sampled": 0
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "reached_endpoint": false,
+  "planned_commands": 883,
+  "verified_commands": 765,
+  "axial_travel_mm": 72.20000000000002,
+  "flat_nonpositive_depth_samples": 12,
+  "flat_missing_interface_samples": 0,
+  "first_nonpositive_flat_depth_after_entry": {
+    "time_s": 1.098,
+    "phase": "peel",
+    "axial_mm_traveled_after": 21.500000000000004
+  },
+  "first_no_pulp_impulse_after_contact": null
+}

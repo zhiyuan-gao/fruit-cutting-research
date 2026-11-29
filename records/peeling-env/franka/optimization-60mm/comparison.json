@@ -1,0 +1,145 @@
+{
+  "archived": {
+    "endpoint": true,
+    "stop": "finished",
+    "wall_s": 333.17,
+    "physics_s": 1.284,
+    "axial_mm": 60.0,
+    "solver_wall_s": 326.27546859998256,
+    "mean_active_particles": 32846.0,
+    "total_particles": 32846,
+    "dt_s": 4e-06,
+    "independent_skin_mm": 49.0,
+    "candidate_skin_mm": 49.0,
+    "cut_bonds": 1501,
+    "min_J": 0.3649330735206604,
+    "peak_force_N": 204.80097802188294,
+    "peel_mean_force_norm_N": 31.845145060475122,
+    "force_vs_archived": {
+      "relative_rms": 0.0,
+      "rmse_N": 0.0,
+      "compared_peel_mm": 37.89999999999999
+    },
+    "force_vs_repeat_reference": {
+      "relative_rms": 0.5568348053772494,
+      "rmse_N": 36.41443900813852,
+      "compared_peel_mm": 37.89999999999999
+    },
+    "completed_speedup_vs_repeat": 0.9618212924332923,
+    "throughput_sim_ms_per_wall_s": 3.9353249740457765
+  },
+  "reference": {
+    "endpoint": true,
+    "stop": "finished",
+    "wall_s": 320.45,
+    "physics_s": 1.284,
+    "axial_mm": 60.0,
+    "solver_wall_s": 313.57585906097665,
+    "mean_active_particles": 32846.0,
+    "total_particles": 32846,
+    "dt_s": 4e-06,
+    "independent_skin_mm": 0.0,
+    "candidate_skin_mm": 44.00000000000001,
+    "cut_bonds": 1345,
+    "min_J": 0.01948731765151024,
+    "peak_force_N": 208.4259096439135,
+    "peel_mean_force_norm_N": 55.754022032298835,
+    "force_vs_archived": {
+      "relative_rms": 0.7071342665943787,
+      "rmse_N": 36.41443900813852,
+      "compared_peel_mm": 37.89999999999999
+    },
+    "force_vs_repeat_reference": {
+      "relative_rms": 0.0,
+      "rmse_N": 0.0,
+      "compared_peel_mm": 37.89999999999999
+    },
+    "completed_speedup_vs_repeat": 1.0,
+    "throughput_sim_ms_per_wall_s": 4.0947029654802565
+  },
+  "window": {
+    "endpoint": false,
+    "stop": "Invalid MPM interval 313500, min J = -0.7419333457946777",
+    "wall_s": 266.38,
+    "physics_s": 1.252,
+    "axial_mm": 58.4,
+    "solver_wall_s": 259.499850993976,
+    "mean_active_particles": 22066.88254313099,
+    "total_particles": 32846,
+    "dt_s": 4e-06,
+    "independent_skin_mm": 0.0,
+    "candidate_skin_mm": 49.0,
+    "cut_bonds": 1530,
+    "min_J": 0.29709744453430176,
+    "peak_force_N": 203.3836997324778,
+    "peel_mean_force_norm_N": 33.13135664923971,
+    "force_vs_archived": {
+      "relative_rms": 0.12377621380412432,
+      "rmse_N": 6.3739541430171,
+      "compared_peel_mm": 37.89999999999999
+    },
+    "force_vs_repeat_reference": {
+      "relative_rms": 0.5728049086073536,
+      "rmse_N": 37.45881041669715,
+      "compared_peel_mm": 37.89999999999999
+    },
+    "throughput_sim_ms_per_wall_s": 4.824665583445995
+  },
+  "grouped": {
+    "endpoint": true,
+    "stop": "finished",
+    "wall_s": 217.25,
+    "physics_s": 1.284,
+    "axial_mm": 60.0,
+    "solver_wall_s": 210.45333434804343,
+    "mean_active_particles": 32846.0,
+    "total_particles": 32846,
+    "dt_s": 4e-06,
+    "independent_skin_mm": 49.0,
+    "candidate_skin_mm": 49.0,
+    "cut_bonds": 1491,
+    "min_J": 0.4072250723838806,
+    "peak_force_N": 203.6072758540668,
+    "peel_mean_force_norm_N": 29.85316361893829,
+    "force_vs_archived": {
+      "relative_rms": 0.06691903169214146,
+      "rmse_N": 3.446048527351263,
+      "compared_peel_mm": 37.89999999999999
+    },
+    "force_vs_repeat_reference": {
+      "relative_rms": 0.5707042992345881,
+      "rmse_N": 37.32144021076566,
+      "compared_peel_mm": 37.89999999999999
+    },
+    "completed_speedup_vs_repeat": 1.4750287686996548,
+    "throughput_sim_ms_per_wall_s": 6.101115023801652
+  },
+  "combined": {
+    "endpoint": false,
+    "stop": "Invalid MPM interval 313500, min J = -0.1600487381219864",
+    "wall_s": 190.24,
+    "physics_s": 1.252,
+    "axial_mm": 58.4,
+    "solver_wall_s": 183.28840342490003,
+    "mean_active_particles": 22077.6101086262,
+    "total_particles": 32846,
+    "dt_s": 4e-06,
+    "independent_skin_mm": 0.0,
+    "candidate_skin_mm": 49.0,
+    "cut_bonds": 1521,
+    "min_J": 0.24010799825191498,
+    "peak_force_N": 205.3208465739522,
+    "peel_mean_force_norm_N": 34.000266168281506,
+    "force_vs_archived": {
+      "relative_rms": 0.12781129215819836,
+      "rmse_N": 6.5817436980688475,
+      "compared_peel_mm": 37.89999999999999
+    },
+    "force_vs_repeat_reference": {
+      "relative_rms": 0.5760885697033915,
+      "rmse_N": 37.673546772166276,
+      "compared_peel_mm": 37.89999999999999
+    },
+    "throughput_sim_ms_per_wall_s": 6.830764939872425
+  }
+}

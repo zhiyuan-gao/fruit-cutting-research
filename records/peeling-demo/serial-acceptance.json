@@ -1,0 +1,12 @@
+{
+  "advance_to_long_dynamic_strokes": false,
+  "checks": {
+    "fixed_fruit_clear_of_tool": true,
+    "detached_centers_outside_fixed_fruit_in_recorded_frames": true,
+    "new_strip_each_stroke": true,
+    "both_shallow_strips_predominantly_skin": false,
+    "positive_material_volumes": false,
+    "no_inside_centers_or_knife_entries": true,
+    "detached_pieces_independent": true
+  }
+}

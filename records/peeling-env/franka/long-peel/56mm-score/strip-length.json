@@ -1,0 +1,59 @@
+{
+  "longest": {
+    "component_id": null,
+    "length_mm": 0.0,
+    "body_skin_points": 8093
+  },
+  "completed": false,
+  "stop": "lost_confirmed_flesh_depth",
+  "min_J": 0.08124680072069168,
+  "last_force_N": 286.6307715223947,
+  "peak_force_N": 286.6307715223947,
+  "stretched_intact_body_pairs": {
+    "diagnostic_stretch_ratio": 10,
+    "count": 6,
+    "initial_lengths_mm": [
+      1.0,
+      1.0000000000000009,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+    ],
+    "final_lengths_mm": [
+      11.405084609985352,
+      11.253067016601562,
+      23.61334991455078,
+      24.284761428833008,
+      24.354705810546875,
+      24.553407669067383
+    ],
+    "point_ids": [
+      [
+        20348,
+        20417
+      ],
+      [
+        20417,
+        21108
+      ],
+      [
+        14346,
+        15150
+      ],
+      [
+        15081,
+        15150
+      ],
+      [
+        15879,
+        15948
+      ],
+      [
+        16672,
+        16741
+      ]
+    ]
+  },
+  "measurement": "Rest-frame axial span of the longest intact skin network on one detached piece containing flesh, including one particle spacing."
+}

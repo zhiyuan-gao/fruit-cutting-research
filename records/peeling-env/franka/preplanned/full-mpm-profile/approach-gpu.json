@@ -1,0 +1,130 @@
+{
+  "phase": "first approach before fruit contact",
+  "particles": 182638,
+  "bonds": 527647,
+  "dt_s": 4e-06,
+  "first_profile_step": 500,
+  "profiled_steps": 96,
+  "graph_comparison_ms_per_step": 3.986239617006504,
+  "gpu_ms_per_step": 3.9730620050601524,
+  "kernels": {
+    "forward kernel scatter_1613841e": {
+      "ms_per_step": 1.5748513365785282,
+      "fraction": 0.39638227004078297
+    },
+    "forward kernel musl_scatter_95e52e50": {
+      "ms_per_step": 0.963313669587175,
+      "fraction": 0.24246127252992378
+    },
+    "forward kernel gather_8d271168": {
+      "ms_per_step": 0.8609973328808943,
+      "fraction": 0.21670875807735065
+    },
+    "forward kernel material_pairs_0fe11196": {
+      "ms_per_step": 0.37927399886151153,
+      "fraction": 0.09546138428709705
+    },
+    "forward kernel speed_bound_9770b498": {
+      "ms_per_step": 0.0755306671295936,
+      "fraction": 0.019010694278970872
+    },
+    "forward kernel swept_bonds_51bcc932": {
+      "ms_per_step": 0.02748999996886899,
+      "fraction": 0.006919096639784958
+    },
+    "forward kernel update_grid_5a320a6a": {
+      "ms_per_step": 0.021893000016765047,
+      "fraction": 0.005510359513363192
+    },
+    "memset": {
+      "ms_per_step": 0.02144899999742241,
+      "fraction": 0.0053986069107667175
+    },
+    "forward kernel clear_grid_3c2085c0": {
+      "ms_per_step": 0.016147666523465887,
+      "fraction": 0.004064287570367634
+    },
+    "forward kernel musl_grid_ebc4c5b5": {
+      "ms_per_step": 0.013754000004458552,
+      "fraction": 0.0034618135802917866
+    },
+    "builtin kernel (wp::compute_cell_indices<Type>)": {
+      "ms_per_step": 0.00884533352412594,
+      "fraction": 0.0022263265745312774
+    },
+    "builtin kernel compute_cell_offsets": {
+      "ms_per_step": 0.004806333245748344,
+      "fraction": 0.001209730238195861
+    },
+    "forward kernel advance_259b9b73": {
+      "ms_per_step": 0.002811000076083777,
+      "fraction": 0.0007075147763874926
+    },
+    "memcpy HtoD": {
+      "ms_per_step": 0.001898666665510973,
+      "fraction": 0.0004778849821857303
+    }
+  },
+  "repeats": [
+    {
+      "kernels_ms": {
+        "forward kernel clear_grid_3c2085c0": 0.518303994089365,
+        "builtin kernel (wp::compute_cell_indices<Type>)": 0.28060800582170486,
+        "memset": 0.6883839992806315,
+        "builtin kernel compute_cell_offsets": 0.15196799766272306,
+        "memcpy HtoD": 0.06246399995870888,
+        "forward kernel speed_bound_9770b498": 2.421984016895294,
+        "forward kernel material_pairs_0fe11196": 12.146336019039154,
+        "forward kernel scatter_1613841e": 50.49660801887512,
+        "forward kernel update_grid_5a320a6a": 0.7025920003652573,
+        "forward kernel musl_scatter_95e52e50": 30.867744028568268,
+        "forward kernel musl_grid_ebc4c5b5": 0.4391999999061227,
+        "forward kernel gather_8d271168": 27.864639937877655,
+        "forward kernel swept_bonds_51bcc932": 0.8805760014802217,
+        "forward kernel advance_259b9b73": 0.09068800252862275
+      },
+      "sum_ms": 127.61209602234885,
+      "wall_ms": 129.943651
+    },
+    {
+      "kernels_ms": {
+        "forward kernel clear_grid_3c2085c0": 0.5153919942677021,
+        "builtin kernel (wp::compute_cell_indices<Type>)": 0.28592000622302294,
+        "memset": 0.6849919999949634,
+        "builtin kernel compute_cell_offsets": 0.15283199725672603,
+        "memcpy HtoD": 0.05939199996646494,
+        "forward kernel speed_bound_9770b498": 2.439968015998602,
+        "forward kernel material_pairs_0fe11196": 12.125343918800354,
+        "forward kernel scatter_1613841e": 50.377376198768616,
+        "forward kernel update_grid_5a320a6a": 0.6961920000612736,
+        "forward kernel musl_scatter_95e52e50": 30.800320208072662,
+        "forward kernel musl_grid_ebc4c5b5": 0.43891199957579374,
+        "forward kernel gather_8d271168": 27.395232021808624,
+        "forward kernel swept_bonds_51bcc932": 0.8773439973592758,
+        "forward kernel advance_259b9b73": 0.0898240024689585
+      },
+      "sum_ms": 126.93904036062304,
+      "wall_ms": 129.307275
+    },
+    {
+      "kernels_ms": {
+        "forward kernel clear_grid_3c2085c0": 0.516479997895658,
+        "builtin kernel (wp::compute_cell_indices<Type>)": 0.2826240062713623,
+        "memset": 0.6857280004769564,
+        "builtin kernel compute_cell_offsets": 0.1566079966723919,
+        "memcpy HtoD": 0.060415999963879585,
+        "forward kernel speed_bound_9770b498": 2.3889920115470886,
+        "forward kernel material_pairs_0fe11196": 12.1386239528656,
+        "forward kernel scatter_1613841e": 50.31174409389496,
+        "forward kernel update_grid_5a320a6a": 0.7029440011829138,
+        "forward kernel musl_scatter_95e52e50": 30.810048043727875,
+        "forward kernel musl_grid_ebc4c5b5": 0.4422720009461045,
+        "forward kernel gather_8d271168": 27.395871996879578,
+        "forward kernel swept_bonds_51bcc932": 0.8811199981719255,
+        "forward kernel advance_259b9b73": 0.08934400230646133
+      },
+      "sum_ms": 126.86281610280275,
+      "wall_ms": 129.207901
+    }
+  ]
+}

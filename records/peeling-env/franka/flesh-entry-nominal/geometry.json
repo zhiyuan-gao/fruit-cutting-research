@@ -1,0 +1,10 @@
+{
+  "sampled_poses": 550,
+  "full_tool_intersections": 0,
+  "min_clearance_mm": 0.8568117456208719,
+  "continuous_lower_bound_mm": 0.49510457123943447,
+  "contact_bounds_solver_mm": null,
+  "contacts": [],
+  "max_ik_edge_error_mm": 4.1615780055664925e-07,
+  "joints": "prescribed IK, kinematic replay"
+}

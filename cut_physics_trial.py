@@ -13,17 +13,29 @@ sys.path.insert(0, str(ROOT / "src/mpm_cutting"))
 from reference_cut import ReferenceCut, knife_geometry  # noqa: E402
 
 
-def block(spacing, stagger=False):
+def block(spacing, stagger=False, sample_seed=None):
     dims = np.rint(np.array([0.006, 0.012, 0.006]) / spacing).astype(int)
     indices = np.indices(dims).reshape(3, -1).T + 0.5
     if stagger:
         # Stratify within the same physical cells, preserving point count and total mass.
         parity = (np.floor(indices[:, 0]) + np.floor(indices[:, 2])).astype(int) % 2
         indices[:, 1] += 0.25 * (2 * parity - 1)
+    if sample_seed is not None:
+        # Paired lateral offsets preserve mass and center of mass. Keep the outside
+        # columns fixed and move each interior sample within its original cell.
+        nx, ny, nz = dims
+        if nx % 2:
+            raise ValueError("Balanced sample layouts need an even number of X columns")
+        rng = np.random.default_rng(sample_seed)
+        shifts = rng.uniform(-0.45, 0.45, (nx // 2, nz))
+        offsets = np.repeat(shifts, 2, axis=0)
+        offsets[1::2] *= -1
+        ix, iy, iz = np.floor(indices).astype(int).T
+        indices[:, 1] += offsets[ix, iz] * ((iy > 0) & (iy < ny - 1))
     return (indices - [dims[0] / 2, dims[1] / 2, 0]) * spacing
 
 
-def protocol(case, speed, dt):
+def protocol(case, speed, dt, indent_mm=1.1):
     height = 0.007
     chunks = []
     marks = {}
@@ -42,7 +54,12 @@ def protocol(case, speed, dt):
         steps += n
         marks[name] = steps
 
-    target = {"air": 0.0068, "indent": 0.0049, "half": 0.003, "full": -0.001}[case]
+    target = {
+        "air": 0.0068,
+        "indent": 0.006 - indent_mm * 0.001,
+        "half": 0.003,
+        "full": -0.001,
+    }[case]
     move("down", target, speed)
     move("withdrawn", 0.007, speed)
     return np.row_stack(chunks), marks
@@ -151,7 +168,7 @@ def summaries(
         particles=len(xyz),
         sample_size_m=[0.006, 0.012, 0.006],
         wrist_local_m=list(wrist),
-        anchor_abs_y_m=0.005,
+        anchor_abs_y_m=sim.anchor_y,
         gravity_m_s2=0.0,
         elastic_only=True,
         pic_blend_per_step=sim.run.pic,
@@ -169,6 +186,8 @@ def summaries(
         min_J=float(data["min_j"].min()),
         segment_entries=int(data["crossings"].sum()),
         max_inside_particles=int(data["inside"].max()),
+        segment_clearance_lower_bound_mm=float(data["min_segment_bound"].min() * 1000),
+        minimum_center_clearance_mm=float(data["min_center_gap"].min() * 1000),
         inside_particle_steps=int(data["inside"].sum()),
         max_momentum_error_Ns=float(abs(total_momentum - p_external).max()),
         unallocated_cycle_work_mJ=float(residual * 1000),
@@ -187,7 +206,15 @@ def summaries(
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("case", choices=["air", "indent", "half", "full"])
+    parser.add_argument(
+        "--repeat-stroke",
+        action="store_true",
+        help="Repeat the identical path after withdrawal from the same material state",
+    )
     parser.add_argument("--speed", type=float, default=0.05)
+    parser.add_argument(
+        "--indent-mm", type=float, help="Maximum depth below the intact coupon top"
+    )
     parser.add_argument("--dt", type=float, default=5.0e-6)
     parser.add_argument("--spacing", type=float, default=0.001)
     parser.add_argument("--keff", type=float, default=80.0)
@@ -198,7 +225,71 @@ def main():
         default=0.0,
         help="Knife translation across particle rows",
     )
+    model = parser.add_mutually_exclusive_group()
+    model.add_argument(
+        "--blademaster",
+        action="store_true",
+        help="Single-cut BladeMaster reproduction with MUSL and history-based friction",
+    )
     parser.add_argument(
+        "--contact-work-audit",
+        action="store_true",
+        help="Measure signed contact work with accepted material-point displacements",
+    )
+    parser.add_argument("--gamma-k", type=float, default=0.25)
+    parser.add_argument("--gamma-c", type=float, default=0.25)
+    parser.add_argument(
+        "--static-friction",
+        type=float,
+        help="Tool static coefficient (default equals kinetic)",
+    )
+    parser.add_argument("--face-static-friction", type=float, default=0.20)
+    model.add_argument(
+        "--surface-pitch-mm",
+        type=float,
+        choices=[0.25, 0.5, 0.75, 1.0],
+        help="Integrate pressure over the clipped blade/upper-surface contact patch",
+    )
+    parser.add_argument(
+        "--surface-pressure",
+        type=float,
+        default=1e13,
+        help="Normal traction per metre of overlap (Pa/m)",
+    )
+    model.add_argument(
+        "--contact-spacing-mm",
+        type=float,
+        choices=[0.5, 0.75, 1.0],
+        help="Use an independent intact-material contact quadrature",
+    )
+    parser.add_argument(
+        "--contact-seed",
+        type=int,
+        help="Perturb only the independent contact quadrature",
+    )
+    sampling = parser.add_mutually_exclusive_group()
+    sampling.add_argument(
+        "--sample-seed",
+        type=int,
+        help="Balanced subcell offsets in the lateral direction",
+    )
+    parser.add_argument(
+        "--grid-mm",
+        type=float,
+        help="Reference grid spacing in mm (default: twice particle spacing)",
+    )
+    gate = parser.add_mutually_exclusive_group()
+    gate.add_argument(
+        "--swept-work-gate",
+        action="store_true",
+        help="Cap forward work by newly swept reference XZ area for this vertical coupon cut",
+    )
+    gate.add_argument(
+        "--no-work-gate",
+        action="store_true",
+        help="Disable the edge work cap, keeping cut-side updates",
+    )
+    sampling.add_argument(
         "--stagger",
         action="store_true",
         help="Perturb sampling within cells of the same specimen",
@@ -218,6 +309,12 @@ def main():
         action="store_true",
         help="Save and re-integrate sampled point reactions",
     )
+    parser.add_argument(
+        "--anchor-mm",
+        type=float,
+        default=5.0,
+        help="Reference-grid clamp threshold in absolute Y (mm)",
+    )
     parser.add_argument("--wrist-x-mm", type=float, default=100.0)
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
@@ -225,9 +322,12 @@ def main():
         np.isfinite(v) and v > 0 for v in (args.speed, args.dt, args.spacing, args.keff)
     ):
         parser.error("speed, dt, spacing and keff must be finite and positive")
-    if args.spacing not in (0.001, 0.0005) or not 0 <= args.friction <= 1:
+    if (
+        args.spacing not in (0.001, 0.00075, 0.0005, 0.00025)
+        or not 0 <= args.friction <= 1
+    ):
         parser.error(
-            "use 1 or 0.5 mm spacing and a friction coefficient between 0 and 1"
+            "use 1, 0.75, 0.5 or 0.25 mm spacing and a friction coefficient between 0 and 1"
         )
     material = json.loads(
         (ROOT / "examples/cucumber/2026_0000/sample.json").read_text()
@@ -238,11 +338,25 @@ def main():
         * (1 - material["nu"])
         / (material["density_kg_m3"] * (1 + material["nu"]) * (1 - 2 * material["nu"]))
     )
-    dx = 2 * args.spacing
+    if args.sample_seed is not None and args.sample_seed < 0:
+        parser.error("seed must be nonnegative")
+    dx = 2 * args.spacing if args.grid_mm is None else args.grid_mm * 0.001
+    if not np.isfinite(dx) or not args.spacing <= dx <= 0.002:
+        parser.error("grid spacing must be between the particle spacing and 2 mm")
     if args.dt > 0.2 * dx / wave:
         parser.error("timestep exceeds the coupon CFL limit")
-    action, marks = protocol(args.case, args.speed, args.dt)
-    xyz = block(args.spacing, args.stagger)
+    if args.indent_mm is not None and (
+        args.case != "indent" or not 0 < args.indent_mm <= 1.1
+    ):
+        parser.error("--indent-mm requires the indent case and a depth in (0, 1.1] mm")
+    action, marks = protocol(args.case, args.speed, args.dt, args.indent_mm or 1.1)
+    if args.repeat_stroke:
+        n = len(action)
+        action = np.concatenate([action, action])
+        marks.update(repeat_down=n + marks["down"], repeat_withdrawn=2 * n)
+    xyz = block(args.spacing, args.stagger, args.sample_seed)
+    if not np.isfinite(args.anchor_mm) or args.anchor_mm <= 0:
+        parser.error("Clamp threshold must be finite and positive")
     if not np.isfinite(args.wrist_x_mm):
         parser.error("wrist coordinates must be finite")
     offset = args.lateral_mm * 0.001
@@ -252,6 +366,40 @@ def main():
     mesh[0][:, 1] += offset
     mesh[2][:, 1] += offset
     wrist = [args.wrist_x_mm * 0.001, offset, 0.03]
+    if args.swept_work_gate and args.case not in ("half", "full"):
+        parser.error("swept work budget requires a half or full cut")
+    quadrature = None
+    if args.contact_seed is not None and (
+        (args.contact_spacing_mm is None and args.surface_pitch_mm is None)
+        or args.contact_seed < 0
+    ):
+        parser.error(
+            "contact seed needs an independent contact quadrature and must be nonnegative"
+        )
+    if args.contact_spacing_mm is not None:
+        if args.case not in ("air", "indent"):
+            parser.error(
+                "independent contact sampling currently supports air and indent only"
+            )
+        pitch = args.contact_spacing_mm * 0.001
+        quadrature = (block(pitch, sample_seed=args.contact_seed), pitch)
+    surface = None
+    if args.surface_pitch_mm is not None:
+        if (
+            args.case not in ("air", "indent")
+            or not np.isfinite(args.surface_pressure)
+            or args.surface_pressure <= 0
+        ):
+            parser.error(
+                "Surface contact supports intact shallow indentation and positive finite pressure stiffness"
+            )
+        surface = (
+            args.surface_pitch_mm * 0.001,
+            args.contact_seed,
+            args.surface_pressure,
+        )
+    if args.contact_work_audit and not args.blademaster:
+        parser.error("--contact-work-audit requires --blademaster")
     sim = ReferenceCut(
         mesh,
         xyz,
@@ -264,10 +412,20 @@ def main():
         args.friction,
         args.case in ("half", "full"),
         wrist,
-        0.005,
+        args.anchor_mm * 0.001,
         normal_scale=0.25 * (args.dt / 5.0e-6) ** 2
         if args.fixed_contact_stiffness
         else 0.25,
+        gate_enabled=not args.no_work_gate,
+        contact_quadrature=quadrature,
+        swept_gate=args.swept_work_gate,
+        surface_contact=surface,
+        blademaster=args.blademaster,
+        gamma_k=args.gamma_k,
+        gamma_c=args.gamma_c,
+        static_friction=args.static_friction,
+        face_static_friction=args.face_static_friction,
+        contact_work_audit=args.contact_work_audit,
     )
     frame_steps = np.unique(
         np.r_[np.linspace(0, len(action), 65).astype(int), list(marks.values())]
@@ -277,7 +435,14 @@ def main():
         if args.timeline or args.contact_samples
         else marks.values()
     )
-    states = sim.execute(len(action), snapshots, args.contact_samples)
+    states = sim.execute(
+        len(action),
+        snapshots,
+        args.contact_samples,
+        history_steps=[marks["withdrawn"]]
+        if args.blademaster and args.case in ("half", "full")
+        else [],
+    )
     args.out.mkdir(parents=True, exist_ok=True)
     report = summaries(
         sim,
@@ -296,6 +461,89 @@ def main():
         xyz,
         wrist,
     )
+    if sim.history is not None:
+        h = sim.history.h
+        modes = h.modes.numpy()
+        tangential = h.friction_energy.numpy()
+        if not np.isfinite(tangential).all():
+            raise FloatingPointError("Nonfinite tangential contact energy")
+        np.savez_compressed(
+            args.out / "friction.npz",
+            modes=modes,
+            tangential_work_J=tangential[:, :2],
+            spring_energy_J=tangential[:, 2:],
+        )
+        report["blademaster"] = dict(
+            gamma_k=h.gamma_k,
+            gamma_c=h.gamma_c,
+            static_friction=h.mu_static_tool,
+            face_static_friction=h.mu_static_pair,
+            intact_neighbor_exclusion_mm=h.intact_exclusion * 1000,
+            max_concurrent_partners=int(h.max_count.numpy()[0]),
+            contact_steps=dict(
+                zip(
+                    ("tool_stick", "tool_slip", "pair_stick", "pair_slip"),
+                    modes.sum(axis=0, dtype=int).tolist(),
+                )
+            ),
+            signed_tangential_work_mJ=(
+                tangential[:, :2].sum(0, dtype=float) * 1000
+            ).tolist(),
+            peak_stored_spring_energy_mJ=(tangential[:, 2:].max(0) * 1000).tolist(),
+        )
+        if h.audit:
+            signed = h.accepted_work.numpy()
+            gate = h.gate_work.numpy()
+            if not np.isfinite(signed).all() or not np.isfinite(gate).all():
+                raise FloatingPointError("Nonfinite displacement-based contact work")
+            np.savez_compressed(
+                args.out / "contact-work.npz", accepted_work_J=signed, gate_work_J=gate
+            )
+            report["accepted_contact_work_mJ"] = dict(
+                zip(
+                    ("tool_tangent", "pair_tangent", "tool_all", "pair_all"),
+                    (signed.sum(0, dtype=float) * 1000).tolist(),
+                )
+            )
+            report["accepted_contact_work_mJ"]["gate_component"] = float(
+                gate.sum(dtype=float) * 1000
+            )
+    if sim.surface is not None:
+        trace = {
+            name: getattr(sim.surface.trace, name).numpy()
+            for name in sim.surface.trace._cls.__annotations__
+        }
+        if not all(np.isfinite(v).all() for v in trace.values()):
+            raise FloatingPointError("Nonfinite surface contact trace")
+        if trace["invalid"].any():
+            bad = np.flatnonzero(trace["invalid"])
+            refusal = dict(
+                status="outside_surface_contact_domain",
+                spacing_mm=args.spacing * 1000,
+                grid_mm=dx * 1000,
+                pitch_mm=args.surface_pitch_mm,
+                pressure_Pa_m=args.surface_pressure,
+                dt_us=args.dt * 1e6,
+                first_invalid_time_ms=float(bad[0] * args.dt * 1e3),
+                invalid_substeps=len(bad),
+                max_folded_faces=int(trace["folded"].max()),
+                max_out_of_bounds_faces=int((trace["invalid"] - trace["folded"]).max()),
+            )
+            (args.out / "surface-domain.json").write_text(
+                json.dumps(refusal, indent=2) + "\n"
+            )
+            print(json.dumps(refusal, indent=2), file=sys.stderr)
+            sys.exit(3)
+        np.savez_compressed(args.out / "surface.npz", **trace)
+        report["surface_contact"] = dict(
+            method="clipped_triangle_pressure",
+            friction_update="post_normal_grid_mass_limited",
+            pitch_mm=args.surface_pitch_mm,
+            seed=args.contact_seed,
+            pressure_Pa_m=args.surface_pressure,
+            max_area_mm2=float(trace["contact_area"].max() * 1e6),
+            max_normal_overlap_mm=float(trace["max_gap"].max() * 1000),
+        )
     if args.contact_samples:
         selected = np.array(sorted(states))
         pos = np.stack([states[k]["last_surface"] for k in selected])
@@ -304,12 +552,40 @@ def main():
         origins[:, 2] += action[selected - 1, 0]
         js = reactions.sum(1, dtype=float)
         ls = np.cross(pos - origins[:, None, :], reactions).sum(1, dtype=float)
-        np.testing.assert_allclose(
-            js, sim.log.force_impulse.numpy()[selected - 1], rtol=2.0e-5, atol=1.0e-11
-        )
-        np.testing.assert_allclose(
-            ls, sim.log.moment_impulse.numpy()[selected - 1], rtol=2.0e-5, atol=1.0e-12
-        )
+        for measured, recorded, contributions, floor, name in [
+            (
+                js,
+                sim.log.force_impulse.numpy()[selected - 1],
+                reactions,
+                1e-11,
+                "force_Ns",
+            ),
+            (
+                ls,
+                sim.log.moment_impulse.numpy()[selected - 1],
+                np.cross(pos - origins[:, None, :], reactions),
+                1e-12,
+                "torque_Nms",
+            ),
+        ]:
+            error = np.abs(measured - recorded)
+            if sim.surface is None:
+                np.testing.assert_allclose(measured, recorded, rtol=2e-5, atol=floor)
+            else:
+                # Opposing face tractions nearly cancel. Bound float32 sum error
+                # with the absolute terms before cancellation, per axis and step.
+                tolerance = (
+                    floor
+                    + 2e-5 * np.abs(recorded)
+                    + 8
+                    * np.finfo(np.float32).eps
+                    * np.abs(contributions).sum(axis=1, dtype=float)
+                )
+                if np.any(error > tolerance):
+                    raise RuntimeError(
+                        f"Surface patch impulses do not reproduce the {name} trace"
+                    )
+            report["max_reintegration_error_" + name] = float(error.max())
         np.savez_compressed(
             args.out / "point_contacts.npz",
             step=selected,
@@ -337,11 +613,51 @@ def main():
                 ]
             ),
         )
+    if args.swept_work_gate:
+        widths, tops = sim.area_strips.T
+        for step, state in states.items():
+            budget = (
+                args.keff
+                * widths
+                * np.clip(tops - sim.deepest_tip[step - 1], 0, args.spacing)
+            )
+            if np.any(state["work"] > budget + 1e-10):
+                raise RuntimeError(
+                    "Particle exceeded its cumulative swept-area work budget"
+                )
+        report["swept_reference_area_mm2"] = budget.sum() / args.keff * 1e6
+        report["allocated_budget_mJ"] = budget.sum() * 1000
+        report["threshold_reached"] = int(
+            np.sum((budget > 1e-12) & (state["work"] >= budget * (1 - 1e-5)))
+        )
+    if args.repeat_stroke:
+        first = marks["withdrawn"]
+        second = marks["repeat_down"]
+        report["repeat_additional_gate_work_mJ"] = float(
+            np.sum(states[second]["work"] - states[first]["work"], dtype=float) * 1000
+        )
+        report["repeat_downstroke_external_work_mJ"] = float(
+            sim.log.tool_work.numpy()[first:second].sum(dtype=float) * 1000
+        )
+        if args.swept_work_gate and report["repeat_additional_gate_work_mJ"] != 0:
+            raise RuntimeError(
+                "Revisiting the same path consumed an additional swept-area budget"
+            )
+    report["work_gate_model"] = (
+        "swept_reference_area" if args.swept_work_gate else "per_particle"
+    )
+    if not sim.run.gate:
+        report["work_gate_model"] = "off"
+    report["contact_spacing_mm"] = args.contact_spacing_mm
+    report["contact_seed"] = args.contact_seed
+    report["work_gate_active"] = bool(sim.run.gate)
+    report["sample_seed"] = args.sample_seed
     report["sample_staggered"] = args.stagger
     report["lateral_mm"] = args.lateral_mm
     (args.out / "result.json").write_text(
         json.dumps(report, indent=2, allow_nan=False) + "\n"
     )
+    (args.out / "surface-domain.json").unlink(missing_ok=True)
     print(json.dumps(report, indent=2))
 
 

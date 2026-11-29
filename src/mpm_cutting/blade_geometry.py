@@ -1,6 +1,7 @@
 """Geometry shared by the native solver and the reference-grid trial."""
 
 import numpy as np
+import trimesh
 
 
 def mesh_lower_edge(mesh, columns_x, grip_start):
@@ -24,3 +25,15 @@ def mesh_lower_edge(mesh, columns_x, grip_start):
             edge[i] = section[np.argmin(section[:, 1])]
             valid[i] = 1
     return edge, valid
+
+
+def register(mesh, station):
+    vertices, faces, _ = mesh
+    z_up_as_y_up = trimesh.Trimesh(vertices[:, [0, 2, 1]], faces, process=False)
+    columns = station + np.arange(-128, 129) * 0.00025
+    sample, valid = mesh_lower_edge(z_up_as_y_up, columns, 0.030)
+    if not valid.all():
+        raise ValueError("Selected station exceeds the working edge")
+    edge = sample[:, [0, 2, 1]].astype(float)
+    origin = edge[len(edge) // 2].copy()
+    return (vertices - origin, faces, edge - origin), origin

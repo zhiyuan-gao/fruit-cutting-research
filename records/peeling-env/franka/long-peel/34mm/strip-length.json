@@ -1,0 +1,47 @@
+{
+  "longest": {
+    "component_id": null,
+    "length_mm": 0.0,
+    "body_skin_points": 5560
+  },
+  "partial_cut_surface": {
+    "skin_span_mm": 25.0,
+    "connected_skin_points": 1331,
+    "surviving_edges_across_candidate_surface": 12,
+    "description": "Diagnostic extent of rind above the cut columns. This estimate does not imply detachment."
+  },
+  "completed": true,
+  "stop": "finished",
+  "min_J": 0.07216313481330872,
+  "last_force_N": 30.080503134035855,
+  "peak_force_N": 63.67341242990606,
+  "stretched_intact_body_pairs": {
+    "diagnostic_stretch_ratio": 10,
+    "count": 3,
+    "initial_lengths_mm": [
+      1.0000000000000009,
+      1.0000000000000009,
+      1.0
+    ],
+    "final_lengths_mm": [
+      20.05883026123047,
+      20.421772003173828,
+      20.97173500061035
+    ],
+    "point_ids": [
+      [
+        13808,
+        13809
+      ],
+      [
+        13809,
+        14333
+      ],
+      [
+        13761,
+        13809
+      ]
+    ]
+  },
+  "measurement": "Rest-frame axial span of the longest intact skin network on one detached piece containing flesh, including one particle spacing."
+}

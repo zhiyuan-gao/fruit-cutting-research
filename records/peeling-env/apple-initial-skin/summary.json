@@ -1,0 +1,44 @@
+[
+  {
+    "spacing_mm": 0.62,
+    "skin_mm": 0.2185,
+    "total_patch_points": 91083,
+    "columns": 405,
+    "covered": 147,
+    "layer_count_range": [
+      0,
+      1
+    ],
+    "components_within_target_skin": 31,
+    "largest_component_points": 69,
+    "target_skin_points": 147
+  },
+  {
+    "spacing_mm": 0.2,
+    "skin_mm": 0.2185,
+    "total_patch_points": 2531504,
+    "columns": 4371,
+    "covered": 4371,
+    "layer_count_range": [
+      1,
+      2
+    ],
+    "components_within_target_skin": 1,
+    "largest_component_points": 4940,
+    "target_skin_points": 4940
+  },
+  {
+    "spacing_mm": 0.1,
+    "skin_mm": 0.2185,
+    "total_patch_points": 20404048,
+    "columns": 17141,
+    "covered": 17141,
+    "layer_count_range": [
+      2,
+      3
+    ],
+    "components_within_target_skin": 1,
+    "largest_component_points": 39136,
+    "target_skin_points": 39136
+  }
+]

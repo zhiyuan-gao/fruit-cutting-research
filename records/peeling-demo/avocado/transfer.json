@@ -1,0 +1,27 @@
+{
+  "air": null,
+  "shallow": {
+    "particle_count": 2152,
+    "strip_retained_fraction": 1.0000000000000004,
+    "bulk_received_fraction": 0.0,
+    "fixture_received_fraction": 0.0,
+    "other_fragments_received_fraction": 0.0,
+    "description": "Unit impulse deposited on selected detached piece at final frame, one reference-grid transfer with fixture, contact excluded."
+  },
+  "middle": {
+    "particle_count": 4575,
+    "strip_retained_fraction": 1.0,
+    "bulk_received_fraction": 0.0,
+    "fixture_received_fraction": 0.0,
+    "other_fragments_received_fraction": 0.0,
+    "description": "Unit impulse deposited on selected detached piece at final frame, one reference-grid transfer with fixture, contact excluded."
+  },
+  "deep": {
+    "particle_count": 3,
+    "strip_retained_fraction": 1.0,
+    "bulk_received_fraction": 0.0,
+    "fixture_received_fraction": 0.0,
+    "other_fragments_received_fraction": 0.0,
+    "description": "Unit impulse deposited on selected detached piece at final frame, one reference-grid transfer with fixture, contact excluded."
+  }
+}

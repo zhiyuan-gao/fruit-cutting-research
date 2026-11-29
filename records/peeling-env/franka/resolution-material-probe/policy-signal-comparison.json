@@ -1,0 +1,62 @@
+{
+  "full-60mm-4us": {
+    "times_s": [
+      0.1,
+      0.2,
+      0.3,
+      0.4,
+      0.5,
+      0.6,
+      0.7000000000000001,
+      0.8,
+      0.9,
+      1.0,
+      1.1,
+      1.2
+    ],
+    "surface_vertex_time_samples": 16699,
+    "median_surface_position_difference_mm": 0.4740489794637267,
+    "p95_surface_position_difference_mm": 3.3598174429206114,
+    "rms_difference_of_100ms_mean_force_vectors_N": 12.483813638660997
+  },
+  "full-60mm-5us": {
+    "times_s": [
+      0.1,
+      0.2,
+      0.3,
+      0.4,
+      0.5,
+      0.6,
+      0.7000000000000001,
+      0.8,
+      0.9,
+      1.0,
+      1.1,
+      1.2
+    ],
+    "surface_vertex_time_samples": 16699,
+    "median_surface_position_difference_mm": 0.2432324914829589,
+    "p95_surface_position_difference_mm": 1.141694173692368,
+    "rms_difference_of_100ms_mean_force_vectors_N": 10.667894911463561
+  },
+  "full-60mm-2mm-4us": {
+    "times_s": [
+      0.1,
+      0.2,
+      0.3,
+      0.4,
+      0.5,
+      0.6,
+      0.7000000000000001,
+      0.8,
+      0.9,
+      1.0,
+      1.1,
+      1.2
+    ],
+    "surface_vertex_time_samples": 16699,
+    "median_surface_position_difference_mm": 0.3631075960503692,
+    "p95_surface_position_difference_mm": 1.9485380350477457,
+    "rms_difference_of_100ms_mean_force_vectors_N": 10.766349163054068
+  }
+}

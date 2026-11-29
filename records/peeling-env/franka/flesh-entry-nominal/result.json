@@ -1,0 +1,35 @@
+{
+  "hold_entry_depth": false,
+  "trace_columns": "time_s xyz_m[3] quat_xyzw[4] flesh_depth_m nearby_recent_pulp_bonds interface_plane[3] mpm_force_N[3] mpm_moment_Nm[3] min_J broken_bonds",
+  "stop": "finished",
+  "valid_duration_s": 0.874,
+  "entry": {
+    "time_s": 0.234,
+    "z_m": 0.005726850660117383,
+    "undeformed_depth_m": 0.005273149339882614,
+    "flesh_depth_mm": 1.5001419930182365,
+    "nearby_recent_pulp_bonds": 6
+  },
+  "min_entry_flesh_mm": 1.0,
+  "recent_cut_window_ms": 20,
+  "neighborhood_radius_mm": 2,
+  "cut_bonds": 629,
+  "detached": [
+    {
+      "skin_points": 883,
+      "flesh_points": 309,
+      "axial_span_mm": 19.000000000000004
+    },
+    {
+      "skin_points": 1,
+      "flesh_points": 0,
+      "axial_span_mm": 1.0
+    }
+  ],
+  "peel_flesh_range_mm": [
+    1.4847163293877805,
+    3.4046115257639027
+  ],
+  "missing_peel_depth_samples": 0,
+  "wall_s": 111.88458134396933
+}

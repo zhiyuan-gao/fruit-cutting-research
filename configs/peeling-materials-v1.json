@@ -1,0 +1,23 @@
+{
+  "cucumber": {
+    "outer_layer_mm": 2.48,
+    "Peel": {"density_kg_m3": 1070, "E_MPa": 12.0, "nu": 0.27},
+    "Pulp": {"density_kg_m3": 950, "E_MPa": 1.50, "nu": 0.352},
+    "basis": "Zhongnong Cuiyu No. 3, Tables 1 and 2. Cross-section outer layer, isolated peel in longitudinal tension, flesh in initial compression. Outer layer and tensile specimen thickness are distinct.",
+    "sources": ["https://doi.org/10.3390/agriculture16192113"]
+  },
+  "apple": {
+    "outer_layer_mm": 0.2185,
+    "Peel": {"density_kg_m3": 850, "E_MPa": 11.6, "nu": 0.35},
+    "Pulp": {"density_kg_m3": 852.7, "E_MPa": 4.3, "nu": 0.35},
+    "basis": "Fuji reference assembled across studies. Midpoint of 0.213–0.224 mm scraped peel. Red Fuji tensile peel and compressive cortex moduli from Ji et al. Table 1. Both Poisson ratios are that paper's modeling assumptions. Flesh density from Lee et al. Table 1. Peel density is an uncalibrated asset value.",
+    "sources": ["https://doi.org/10.1080/10942912.2022.2107006", "https://doi.org/10.3969/j.issn.1002-6819.2015.05.003", "https://doi.org/10.5307/JBE.2012.37.1.028"]
+  },
+  "avocado": {
+    "outer_layer_mm": 1.62,
+    "Peel": {"density_kg_m3": 960, "E_MPa": 1.30, "nu": 0.32},
+    "Pulp": {"density_kg_m3": 980, "E_MPa": 0.16, "nu": 0.33},
+    "basis": "Hass reference across batches. Mean peel thickness from morphometry Table 1. Ripe mesocarp compression endpoint from Fariñas et al. Peel modulus, both densities and both Poisson ratios are uncalibrated asset values.",
+    "sources": ["https://repositorio.uchile.cl/bitstream/handle/2250/121671/jortiz.pdf?sequence=1", "https://riunet.upv.es/entities/publication/190106d6-0d60-43a3-84cd-297b02d1387b/full"]
+  }
+}

@@ -1,0 +1,72 @@
+{
+  "solver": "3D reference-grid TLMPM / MUSL",
+  "setting": "reference",
+  "scope": "fixed local patch, first two control intervals of archive path",
+  "particle_spacing_m": 0.00062,
+  "tissue_profile": "literature-v2",
+  "grid_m": 0.001054,
+  "dt_s": 1e-06,
+  "cfl_limit_s": 1.780701885761437e-06,
+  "particles": 5931,
+  "skin_particles": 2817,
+  "sampled_span_mm": [
+    15.5,
+    6.2,
+    15.5
+  ],
+  "feed_m_s": 0.05,
+  "control_hz": 10,
+  "intervals": [
+    {
+      "physical_s": 0.09999999999999999,
+      "wall_s": 27.06932060199324,
+      "min_J": 0.7709333896636963,
+      "finite": true,
+      "contact_overflow": false,
+      "entries": 0,
+      "inside_particle_steps": 0,
+      "broken_total": 0,
+      "components": 1,
+      "mean_force_N": [
+        -0.011451070231282301,
+        3.6423972918560317,
+        0.47704942851699933
+      ],
+      "mean_torque_Nm": [
+        0.13079621998045637,
+        0.0011145254858772886,
+        -0.00606532800085375
+      ],
+      "work_J": 0.01817744372539219,
+      "peak_force_N": 33.7194709777832,
+      "contact_steps": 30900
+    },
+    {
+      "physical_s": 0.19999999999999998,
+      "wall_s": 31.489694281015545,
+      "min_J": 0.5217577219009399,
+      "finite": true,
+      "contact_overflow": false,
+      "entries": 0,
+      "inside_particle_steps": 0,
+      "broken_total": 74,
+      "components": 1,
+      "mean_force_N": [
+        0.8275175908581034,
+        73.91844790657044,
+        2.5495857497683696
+      ],
+      "mean_torque_Nm": [
+        2.5685362887859347,
+        -0.029260886350291757,
+        0.07921567847975401
+      ],
+      "work_J": 0.04061593220721209,
+      "peak_force_N": 97.88887786865234,
+      "contact_steps": 100000
+    }
+  ],
+  "full_length_episode": false,
+  "wall_time_s": 61.29854926804546,
+  "wall_limit_s": 150
+}

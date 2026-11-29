@@ -1,0 +1,30 @@
+[
+  {
+    "new_detached_components": 2,
+    "new_broken_bonds": 415,
+    "min_J": 0.5239354372024536,
+    "knife_entries": 0,
+    "inside_particle_steps": 0,
+    "tool_work_mJ": 25.939408737979342,
+    "strip_particles": 540,
+    "pulp_volume_pct": 0.0,
+    "strip_length_mm": 18.600000004172323,
+    "final_gap_mm": 75.71436090518101,
+    "main_fraction": 0.9660107334525939,
+    "before_stroke_transfer_contacts": 0
+  },
+  {
+    "new_detached_components": 3,
+    "new_broken_bonds": 1836,
+    "min_J": -0.37096136808395386,
+    "knife_entries": 0,
+    "inside_particle_steps": 0,
+    "tool_work_mJ": 429.4767411804574,
+    "strip_particles": 3915,
+    "pulp_volume_pct": 17.39463601532567,
+    "strip_length_mm": 22.32000039041042,
+    "final_gap_mm": 50.11815034343226,
+    "main_fraction": 0.9992343032159265,
+    "before_stroke_transfer_contacts": 0
+  }
+]

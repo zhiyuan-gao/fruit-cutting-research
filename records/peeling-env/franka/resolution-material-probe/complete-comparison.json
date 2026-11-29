@@ -1,0 +1,62 @@
+{
+  "fine_4us": {
+    "points": 32846,
+    "step_us": 4.0,
+    "valid_samples": 643,
+    "endpoint": true,
+    "valid_travel_mm": 60.0,
+    "stop": "finished",
+    "peel_phase_mean_force_N": 29.85316361893829,
+    "peak_force_N": 203.6072758540668,
+    "min_valid_volume_ratio": 0.4072250723838806,
+    "strip_mm": 49.0,
+    "skin_on_strip": 2622,
+    "flesh_on_strip": 1069,
+    "seconds": 217.25
+  },
+  "coarse_4us": {
+    "points": 7378,
+    "step_us": 4.0,
+    "valid_samples": 643,
+    "endpoint": true,
+    "valid_travel_mm": 60.0,
+    "stop": "finished",
+    "peel_phase_mean_force_N": 41.23525505595813,
+    "peak_force_N": 267.506946132843,
+    "min_valid_volume_ratio": 0.18918392062187195,
+    "strip_mm": 0.0,
+    "skin_on_strip": 0,
+    "flesh_on_strip": 0,
+    "seconds": 130.99
+  },
+  "coarse_5us": {
+    "points": 7378,
+    "step_us": 5.0,
+    "valid_samples": 631,
+    "endpoint": false,
+    "valid_travel_mm": 58.8,
+    "stop": "Invalid MPM interval 252400, min J = -0.04956506937742233",
+    "peel_phase_mean_force_N": 39.08300248655844,
+    "peak_force_N": 262.25496390532896,
+    "min_valid_volume_ratio": 0.1330990046262741,
+    "strip_mm": 48.0,
+    "skin_on_strip": 659,
+    "flesh_on_strip": 262,
+    "seconds": 103.86
+  },
+  "coarse_2mm_4us": {
+    "points": 4282,
+    "step_us": 4.0,
+    "valid_samples": 643,
+    "endpoint": true,
+    "valid_travel_mm": 60.0,
+    "stop": "finished",
+    "peel_phase_mean_force_N": 29.54457229956184,
+    "peak_force_N": 221.75894972771007,
+    "min_valid_volume_ratio": 0.12083248794078827,
+    "strip_mm": 46.0,
+    "skin_on_strip": 283,
+    "flesh_on_strip": 91,
+    "seconds": 115.81
+  }
+}

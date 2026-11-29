@@ -1,0 +1,2718 @@
+{
+  "groups": {
+    "indent": {
+      "layouts": 20,
+      "work_range_mJ": [
+        0.5184124254700683,
+        1.822119123937419
+      ],
+      "mean_work_mJ": 1.421114765548846,
+      "max_same_depth_force_range_N": 2.786703121159917,
+      "depth_of_max_spread_mm": 1.1,
+      "runs_with_center_entry": 0,
+      "min_center_gap_mm": 0.27837621746584773
+    },
+    "full": {
+      "layouts": 20,
+      "work_range_mJ": [
+        6.611902106114176,
+        10.484079538658403
+      ],
+      "mean_work_mJ": 8.987913608585174,
+      "max_same_depth_force_range_N": 4.8644166295161995,
+      "depth_of_max_spread_mm": 3.65,
+      "runs_with_center_entry": 0,
+      "min_center_gap_mm": 0.012794318536180072
+    }
+  },
+  "matched_previous_coupon": {
+    "indent": {
+      "layouts": [
+        "indent-regular",
+        "indent-11",
+        "indent-23",
+        "indent-37",
+        "indent-53",
+        "indent-71"
+      ],
+      "previous_max_same_depth_spread_N": 2.5211657612089766,
+      "current_max_same_depth_spread_N": 2.5137966797501576,
+      "previous_work_range_mJ": [
+        0.17715648090879405,
+        1.6899990435865209
+      ],
+      "current_work_range_mJ": [
+        0.18616986353140905,
+        1.7232167788340247
+      ]
+    },
+    "full": {
+      "layouts": [
+        "full-regular",
+        "full-11",
+        "full-23",
+        "full-37",
+        "full-53",
+        "full-71"
+      ],
+      "previous_max_same_depth_spread_N": 4.01753880760225,
+      "current_max_same_depth_spread_N": 4.591677038661146,
+      "previous_work_range_mJ": [
+        2.8090358441686853,
+        11.858504152453584
+      ],
+      "current_work_range_mJ": [
+        2.7910066990122235,
+        10.484079538658403
+      ]
+    }
+  },
+  "cases": {
+    "air": {
+      "sample_seed": null,
+      "spacing_m": 0.001,
+      "grid_spacing_m": 0.002,
+      "dt_s": 5e-06,
+      "normal_impulse_scale": 0.25,
+      "downstroke_work_mJ": 0.0,
+      "cycle_work_mJ": 0.0,
+      "peak_window_Fz_N": 0.0,
+      "My_at_Fz_peak_Nm": 0.0,
+      "min_J": 0.9999932646751404,
+      "max_momentum_error_Ns": 1.2595447962104009e-14,
+      "segment_entries": 0,
+      "max_inside_particles": 0,
+      "minimum_center_clearance_mm": 1.3877620222046971,
+      "threshold_reached": 0,
+      "cumulative_gate_work_mJ": 0.0,
+      "blademaster": {
+        "gamma_k": 0.25,
+        "gamma_c": 0.25,
+        "static_friction": 0.03,
+        "face_static_friction": 0.2,
+        "intact_neighbor_exclusion_mm": 4.0,
+        "max_concurrent_partners": 0,
+        "contact_steps": {
+          "tool_stick": 0,
+          "tool_slip": 0,
+          "pair_stick": 0,
+          "pair_slip": 0
+        },
+        "signed_tangential_work_mJ": [
+          0.0,
+          0.0
+        ],
+        "peak_stored_spring_energy_mJ": [
+          0.0,
+          0.0
+        ]
+      },
+      "final_mechanical_energy_mJ": 2.07485487e-09
+    },
+    "half": {
+      "sample_seed": null,
+      "spacing_m": 0.001,
+      "grid_spacing_m": 0.002,
+      "dt_s": 5e-06,
+      "normal_impulse_scale": 0.25,
+      "downstroke_work_mJ": 0.2557440711339278,
+      "cycle_work_mJ": 0.12272701640395403,
+      "peak_window_Fz_N": 0.23186949817954883,
+      "My_at_Fz_peak_Nm": 0.023157993759070905,
+      "min_J": 0.9657806754112244,
+      "max_momentum_error_Ns": 8.388647600276037e-11,
+      "segment_entries": 0,
+      "max_inside_particles": 0,
+      "minimum_center_clearance_mm": 0.48924359725788236,
+      "threshold_reached": 0,
+      "cumulative_gate_work_mJ": 0.0003026928929728001,
+      "blademaster": {
+        "gamma_k": 0.25,
+        "gamma_c": 0.25,
+        "static_friction": 0.03,
+        "face_static_friction": 0.2,
+        "intact_neighbor_exclusion_mm": 4.0,
+        "max_concurrent_partners": 1,
+        "contact_steps": {
+          "tool_stick": 69760,
+          "tool_slip": 241141,
+          "pair_stick": 41854,
+          "pair_slip": 4127
+        },
+        "signed_tangential_work_mJ": [
+          0.118699941061002,
+          2.216168589490775e-05
+        ],
+        "peak_stored_spring_energy_mJ": [
+          1.922342744364869e-05,
+          1.534976661332621e-07
+        ]
+      },
+      "final_mechanical_energy_mJ": 0.0036432822557
+    },
+    "full-regular": {
+      "sample_seed": null,
+      "spacing_m": 0.001,
+      "grid_spacing_m": 0.002,
+      "dt_s": 5e-06,
+      "normal_impulse_scale": 0.25,
+      "downstroke_work_mJ": 2.7910066990122235,
+      "cycle_work_mJ": 1.2037779551566914,
+      "peak_window_Fz_N": 1.1219578759664728,
+      "My_at_Fz_peak_Nm": 0.11205169255390501,
+      "min_J": 0.9192110896110535,
+      "max_momentum_error_Ns": 5.067900225129811e-10,
+      "segment_entries": 0,
+      "max_inside_particles": 0,
+      "minimum_center_clearance_mm": 0.47029953566379845,
+      "threshold_reached": 0,
+      "cumulative_gate_work_mJ": 0.0003026362698221874,
+      "blademaster": {
+        "gamma_k": 0.25,
+        "gamma_c": 0.25,
+        "static_friction": 0.03,
+        "face_static_friction": 0.2,
+        "intact_neighbor_exclusion_mm": 4.0,
+        "max_concurrent_partners": 1,
+        "contact_steps": {
+          "tool_stick": 517011,
+          "tool_slip": 1412419,
+          "pair_stick": 38073,
+          "pair_slip": 67853
+        },
+        "signed_tangential_work_mJ": [
+          1.2826042206812296,
+          0.014585725294517536
+        ],
+        "peak_stored_spring_energy_mJ": [
+          6.487241626018658e-05,
+          3.0859016533213435e-06
+        ]
+      },
+      "final_mechanical_energy_mJ": 0.0009626114359999999
+    },
+    "indent-regular": {
+      "sample_seed": null,
+      "spacing_m": 0.001,
+      "grid_spacing_m": 0.002,
+      "dt_s": 5e-06,
+      "normal_impulse_scale": 0.25,
+      "downstroke_work_mJ": 0.18616986353140905,
+      "cycle_work_mJ": 0.0659425173728203,
+      "peak_window_Fz_N": 0.5627887765058404,
+      "My_at_Fz_peak_Nm": 0.05622345165079423,
+      "min_J": 0.9865937829017639,
+      "max_momentum_error_Ns": 7.826875849391859e-12,
+      "segment_entries": 0,
+      "max_inside_particles": 0,
+      "minimum_center_clearance_mm": 0.4608428571373224,
+      "threshold_reached": 0,
+      "cumulative_gate_work_mJ": 0.0,
+      "blademaster": {
+        "gamma_k": 0.25,
+        "gamma_c": 0.25,
+        "static_friction": 0.03,
+        "face_static_friction": 0.2,
+        "intact_neighbor_exclusion_mm": 4.0,
+        "max_concurrent_partners": 0,
+        "contact_steps": {
+          "tool_stick": 22652,
+          "tool_slip": 37155,
+          "pair_stick": 0,
+          "pair_slip": 0
+        },
+        "signed_tangential_work_mJ": [
+          0.05507028081064064,
+          0.0
+        ],
+        "peak_stored_spring_energy_mJ": [
+          7.456151797669008e-05,
+          0.0
+        ]
+      },
+      "final_mechanical_energy_mJ": 1.2268045400000001e-05
+    },
+    "full-11": {
+      "sample_seed": 11,
+      "spacing_m": 0.001,
+      "grid_spacing_m": 0.002,
+      "dt_s": 5e-06,
+      "normal_impulse_scale": 0.25,
+      "downstroke_work_mJ": 10.484079538658403,
+      "cycle_work_mJ": 7.534530881151363,
+      "peak_window_Fz_N": 5.077705016446998,
+      "My_at_Fz_peak_Nm": 0.5031497835261689,
+      "min_J": 0.7081202864646912,
+      "max_momentum_error_Ns": 2.9500644320858386e-09,
+      "segment_entries": 0,
+      "max_inside_particles": 0,
+      "minimum_center_clearance_mm": 0.06750851753167808,
+      "threshold_reached": 25,
+      "cumulative_gate_work_mJ": 2.1114738279766065,
+      "blademaster": {
+        "gamma_k": 0.25,
+        "gamma_c": 0.25,
+        "static_friction": 0.03,
+        "face_static_friction": 0.2,
+        "intact_neighbor_exclusion_mm": 4.0,
+        "max_concurrent_partners": 2,
+        "contact_steps": {
+          "tool_stick": 251968,
+          "tool_slip": 711704,
+          "pair_stick": 60291,
+          "pair_slip": 112414
+        },
+        "signed_tangential_work_mJ": [
+          23.75814151679973,
+          0.7727010307919775
+        ],
+        "peak_stored_spring_energy_mJ": [
+          0.041916750371456146,
+          0.004499572794884443
+        ]
+      },
+      "final_mechanical_energy_mJ": 0.7142086026
+    },
+    "full-23": {
+      "sample_seed": 23,
+      "spacing_m": 0.001,
+      "grid_spacing_m": 0.002,
+      "dt_s": 5e-06,
+      "normal_impulse_scale": 0.25,
+      "downstroke_work_mJ": 7.3810188321895005,
+      "cycle_work_mJ": 4.544539660796835,
+      "peak_window_Fz_N": 2.5144909204755095,
+      "My_at_Fz_peak_Nm": 0.2525825616430666,
+      "min_J": 0.7885599136352539,
+      "max_momentum_error_Ns": 1.805633249993756e-09,
+      "segment_entries": 0,
+      "max_inside_particles": 0,
+      "minimum_center_clearance_mm": 0.12360129039734602,
+      "threshold_reached": 26,
+      "cumulative_gate_work_mJ": 2.2370088009466826,
+      "blademaster": {
+        "gamma_k": 0.25,
+        "gamma_c": 0.25,
+        "static_friction": 0.03,
+        "face_static_friction": 0.2,
+        "intact_neighbor_exclusion_mm": 4.0,
+        "max_concurrent_partners": 1,
+        "contact_steps": {
+          "tool_stick": 248771,
+          "tool_slip": 705163,
+          "pair_stick": 64088,
+          "pair_slip": 71681
+        },
+        "signed_tangential_work_mJ": [
+          20.054882468361296,
+          0.8037378662275295
+        ],
+        "peak_stored_spring_energy_mJ": [
+          0.057897161692380905,
+          0.0003400539280846715
+        ]
+      },
+      "final_mechanical_energy_mJ": 0.37586254290000004
+    },
+    "full-37": {
+      "sample_seed": 37,
+      "spacing_m": 0.001,
+      "grid_spacing_m": 0.002,
+      "dt_s": 5e-06,
+      "normal_impulse_scale": 0.25,
+      "downstroke_work_mJ": 9.287163260034252,
+      "cycle_work_mJ": 6.2342847309110185,
+      "peak_window_Fz_N": 3.5599792572611477,
+      "My_at_Fz_peak_Nm": 0.3535241305598902,
+      "min_J": 0.7522366642951965,
+      "max_momentum_error_Ns": 3.6905005607958603e-09,
+      "segment_entries": 0,
+      "max_inside_particles": 0,
+      "minimum_center_clearance_mm": 0.035454126191325486,
+      "threshold_reached": 33,
+      "cumulative_gate_work_mJ": 2.7059995975378115,
+      "blademaster": {
+        "gamma_k": 0.25,
+        "gamma_c": 0.25,
+        "static_friction": 0.03,
+        "face_static_friction": 0.2,
+        "intact_neighbor_exclusion_mm": 4.0,
+        "max_concurrent_partners": 2,
+        "contact_steps": {
+          "tool_stick": 269640,
+          "tool_slip": 689968,
+          "pair_stick": 89739,
+          "pair_slip": 140425
+        },
+        "signed_tangential_work_mJ": [
+          22.939875013796456,
+          1.4780163151765329
+        ],
+        "peak_stored_spring_energy_mJ": [
+          0.04007688909769058,
+          0.0002817907079588622
+        ]
+      },
+      "final_mechanical_energy_mJ": 0.720398179
+    },
+    "full-53": {
+      "sample_seed": 53,
+      "spacing_m": 0.001,
+      "grid_spacing_m": 0.002,
+      "dt_s": 5e-06,
+      "normal_impulse_scale": 0.25,
+      "downstroke_work_mJ": 8.284651922884452,
+      "cycle_work_mJ": 5.135894207449015,
+      "peak_window_Fz_N": 2.7856700980919413,
+      "My_at_Fz_peak_Nm": 0.2789146914210505,
+      "min_J": 0.7358019948005676,
+      "max_momentum_error_Ns": 4.85631952293103e-10,
+      "segment_entries": 0,
+      "max_inside_particles": 0,
+      "minimum_center_clearance_mm": 0.018062697563436814,
+      "threshold_reached": 30,
+      "cumulative_gate_work_mJ": 2.721780678257346,
+      "blademaster": {
+        "gamma_k": 0.25,
+        "gamma_c": 0.25,
+        "static_friction": 0.03,
+        "face_static_friction": 0.2,
+        "intact_neighbor_exclusion_mm": 4.0,
+        "max_concurrent_partners": 2,
+        "contact_steps": {
+          "tool_stick": 253990,
+          "tool_slip": 649077,
+          "pair_stick": 79857,
+          "pair_slip": 111289
+        },
+        "signed_tangential_work_mJ": [
+          21.407300106547343,
+          0.7968172008197026
+        ],
+        "peak_stored_spring_energy_mJ": [
+          0.09800136834383011,
+          0.0004177090886514634
+        ]
+      },
+      "final_mechanical_energy_mJ": 0.5691531937000001
+    },
+    "full-71": {
+      "sample_seed": 71,
+      "spacing_m": 0.001,
+      "grid_spacing_m": 0.002,
+      "dt_s": 5e-06,
+      "normal_impulse_scale": 0.25,
+      "downstroke_work_mJ": 8.754201741232148,
+      "cycle_work_mJ": 6.158559231993648,
+      "peak_window_Fz_N": 3.5164867113053333,
+      "My_at_Fz_peak_Nm": 0.35029784828566335,
+      "min_J": 0.7759012579917908,
+      "max_momentum_error_Ns": 1.031498635489889e-08,
+      "segment_entries": 0,
+      "max_inside_particles": 0,
+      "minimum_center_clearance_mm": 0.03800617196247913,
+      "threshold_reached": 28,
+      "cumulative_gate_work_mJ": 2.3815645979858857,
+      "blademaster": {
+        "gamma_k": 0.25,
+        "gamma_c": 0.25,
+        "static_friction": 0.03,
+        "face_static_friction": 0.2,
+        "intact_neighbor_exclusion_mm": 4.0,
+        "max_concurrent_partners": 1,
+        "contact_steps": {
+          "tool_stick": 248109,
+          "tool_slip": 654607,
+          "pair_stick": 52978,
+          "pair_slip": 82525
+        },
+        "signed_tangential_work_mJ": [
+          16.493051735541194,
+          0.6159938074012522
+        ],
+        "peak_stored_spring_energy_mJ": [
+          0.028378108516335487,
+          0.0002243681374238804
+        ]
+      },
+      "final_mechanical_energy_mJ": 0.47945900820000004
+    },
+    "full-7": {
+      "sample_seed": 7,
+      "spacing_m": 0.001,
+      "grid_spacing_m": 0.002,
+      "dt_s": 5e-06,
+      "normal_impulse_scale": 0.25,
+      "downstroke_work_mJ": 9.594339495211795,
+      "cycle_work_mJ": 6.608576845538207,
+      "peak_window_Fz_N": 3.6855800135526806,
+      "My_at_Fz_peak_Nm": 0.3727277153302566,
+      "min_J": 0.740865170955658,
+      "max_momentum_error_Ns": 3.3304666430220447e-09,
+      "segment_entries": 0,
+      "max_inside_particles": 0,
+      "minimum_center_clearance_mm": 0.09226005204254761,
+      "threshold_reached": 27,
+      "cumulative_gate_work_mJ": 2.278877743677299,
+      "blademaster": {
+        "gamma_k": 0.25,
+        "gamma_c": 0.25,
+        "static_friction": 0.03,
+        "face_static_friction": 0.2,
+        "intact_neighbor_exclusion_mm": 4.0,
+        "max_concurrent_partners": 2,
+        "contact_steps": {
+          "tool_stick": 236654,
+          "tool_slip": 617045,
+          "pair_stick": 67384,
+          "pair_slip": 107807
+        },
+        "signed_tangential_work_mJ": [
+          20.157478559108217,
+          1.0361825835448375
+        ],
+        "peak_stored_spring_energy_mJ": [
+          0.038411401212215424,
+          0.00025700684636831284
+        ]
+      },
+      "final_mechanical_energy_mJ": 0.5315369432
+    },
+    "full-13": {
+      "sample_seed": 13,
+      "spacing_m": 0.001,
+      "grid_spacing_m": 0.002,
+      "dt_s": 5e-06,
+      "normal_impulse_scale": 0.25,
+      "downstroke_work_mJ": 10.144811477720774,
+      "cycle_work_mJ": 7.023937725914772,
+      "peak_window_Fz_N": 5.169145057152491,
+      "My_at_Fz_peak_Nm": 0.5168118311758008,
+      "min_J": 0.7167437076568604,
+      "max_momentum_error_Ns": 4.370187900091854e-09,
+      "segment_entries": 0,
+      "max_inside_particles": 0,
+      "minimum_center_clearance_mm": 0.021682943042833358,
+      "threshold_reached": 29,
+      "cumulative_gate_work_mJ": 2.499943592468412,
+      "blademaster": {
+        "gamma_k": 0.25,
+        "gamma_c": 0.25,
+        "static_friction": 0.03,
+        "face_static_friction": 0.2,
+        "intact_neighbor_exclusion_mm": 4.0,
+        "max_concurrent_partners": 2,
+        "contact_steps": {
+          "tool_stick": 212833,
+          "tool_slip": 520172,
+          "pair_stick": 58633,
+          "pair_slip": 86491
+        },
+        "signed_tangential_work_mJ": [
+          19.901755668576847,
+          0.7794544663482801
+        ],
+        "peak_stored_spring_energy_mJ": [
+          0.04171521216630936,
+          0.0011249958770349622
+        ]
+      },
+      "final_mechanical_energy_mJ": 0.5292095128000001
+    },
+    "full-17": {
+      "sample_seed": 17,
+      "spacing_m": 0.001,
+      "grid_spacing_m": 0.002,
+      "dt_s": 5e-06,
+      "normal_impulse_scale": 0.25,
+      "downstroke_work_mJ": 7.992115001762938,
+      "cycle_work_mJ": 5.253478312251174,
+      "peak_window_Fz_N": 3.2520728582312586,
+      "My_at_Fz_peak_Nm": 0.32131899422438437,
+      "min_J": 0.7258249521255493,
+      "max_momentum_error_Ns": 2.473777965887973e-09,
+      "segment_entries": 0,
+      "max_inside_particles": 0,
+      "minimum_center_clearance_mm": 0.019886163499904796,
+      "threshold_reached": 21,
+      "cumulative_gate_work_mJ": 2.33569768192865,
+      "blademaster": {
+        "gamma_k": 0.25,
+        "gamma_c": 0.25,
+        "static_friction": 0.03,
+        "face_static_friction": 0.2,
+        "intact_neighbor_exclusion_mm": 4.0,
+        "max_concurrent_partners": 2,
+        "contact_steps": {
+          "tool_stick": 251996,
+          "tool_slip": 715491,
+          "pair_stick": 90818,
+          "pair_slip": 126901
+        },
+        "signed_tangential_work_mJ": [
+          22.917525025963087,
+          0.9849628447311902
+        ],
+        "peak_stored_spring_energy_mJ": [
+          0.09976715594530106,
+          0.004442267585545778
+        ]
+      },
+      "final_mechanical_energy_mJ": 0.64887739504
+    },
+    "full-19": {
+      "sample_seed": 19,
+      "spacing_m": 0.001,
+      "grid_spacing_m": 0.002,
+      "dt_s": 5e-06,
+      "normal_impulse_scale": 0.25,
+      "downstroke_work_mJ": 9.403534793694018,
+      "cycle_work_mJ": 6.562668009020741,
+      "peak_window_Fz_N": 4.091944478204823,
+      "My_at_Fz_peak_Nm": 0.40729897045821417,
+      "min_J": 0.6840785145759583,
+      "max_momentum_error_Ns": 3.0471975486792374e-09,
+      "segment_entries": 0,
+      "max_inside_particles": 0,
+      "minimum_center_clearance_mm": 0.11914068454643711,
+      "threshold_reached": 22,
+      "cumulative_gate_work_mJ": 2.1771865194040174,
+      "blademaster": {
+        "gamma_k": 0.25,
+        "gamma_c": 0.25,
+        "static_friction": 0.03,
+        "face_static_friction": 0.2,
+        "intact_neighbor_exclusion_mm": 4.0,
+        "max_concurrent_partners": 1,
+        "contact_steps": {
+          "tool_stick": 243244,
+          "tool_slip": 631314,
+          "pair_stick": 50656,
+          "pair_slip": 94378
+        },
+        "signed_tangential_work_mJ": [
+          16.367961396730202,
+          0.7249236709548151
+        ],
+        "peak_stored_spring_energy_mJ": [
+          0.04075668379664421,
+          0.0002642132749315351
+        ]
+      },
+      "final_mechanical_energy_mJ": 0.5783897200400001
+    },
+    "full-29": {
+      "sample_seed": 29,
+      "spacing_m": 0.001,
+      "grid_spacing_m": 0.002,
+      "dt_s": 5e-06,
+      "normal_impulse_scale": 0.25,
+      "downstroke_work_mJ": 10.365314829815679,
+      "cycle_work_mJ": 7.225146574781849,
+      "peak_window_Fz_N": 4.109130733922939,
+      "My_at_Fz_peak_Nm": 0.4104556330730702,
+      "min_J": 0.8139930367469788,
+      "max_momentum_error_Ns": 5.971197682365131e-09,
+      "segment_entries": 0,
+      "max_inside_particles": 0,
+      "minimum_center_clearance_mm": 0.17112518253270537,
+      "threshold_reached": 28,
+      "cumulative_gate_work_mJ": 2.2988690493690456,
+      "blademaster": {
+        "gamma_k": 0.25,
+        "gamma_c": 0.25,
+        "static_friction": 0.03,
+        "face_static_friction": 0.2,
+        "intact_neighbor_exclusion_mm": 4.0,
+        "max_concurrent_partners": 2,
+        "contact_steps": {
+          "tool_stick": 265290,
+          "tool_slip": 702888,
+          "pair_stick": 82665,
+          "pair_slip": 123802
+        },
+        "signed_tangential_work_mJ": [
+          19.33507600959235,
+          1.2430673431064392
+        ],
+        "peak_stored_spring_energy_mJ": [
+          0.022219562903046608,
+          0.0008307773969136178
+        ]
+      },
+      "final_mechanical_energy_mJ": 0.6578815547
+    },
+    "full-31": {
+      "sample_seed": 31,
+      "spacing_m": 0.001,
+      "grid_spacing_m": 0.002,
+      "dt_s": 5e-06,
+      "normal_impulse_scale": 0.25,
+      "downstroke_work_mJ": 8.996371794882746,
+      "cycle_work_mJ": 6.133799656137404,
+      "peak_window_Fz_N": 3.4375432132947026,
+      "My_at_Fz_peak_Nm": 0.3450950599699354,
+      "min_J": 0.746903121471405,
+      "max_momentum_error_Ns": 3.98645479536931e-09,
+      "segment_entries": 0,
+      "max_inside_particles": 0,
+      "minimum_center_clearance_mm": 0.10495297465240583,
+      "threshold_reached": 31,
+      "cumulative_gate_work_mJ": 2.5194370606200778,
+      "blademaster": {
+        "gamma_k": 0.25,
+        "gamma_c": 0.25,
+        "static_friction": 0.03,
+        "face_static_friction": 0.2,
+        "intact_neighbor_exclusion_mm": 4.0,
+        "max_concurrent_partners": 2,
+        "contact_steps": {
+          "tool_stick": 212470,
+          "tool_slip": 509541,
+          "pair_stick": 62246,
+          "pair_slip": 72223
+        },
+        "signed_tangential_work_mJ": [
+          23.00308572446564,
+          0.6611810427214646
+        ],
+        "peak_stored_spring_energy_mJ": [
+          0.04748149961233139,
+          0.00036463537253439426
+        ]
+      },
+      "final_mechanical_energy_mJ": 0.732025209
+    },
+    "full-41": {
+      "sample_seed": 41,
+      "spacing_m": 0.001,
+      "grid_spacing_m": 0.002,
+      "dt_s": 5e-06,
+      "normal_impulse_scale": 0.25,
+      "downstroke_work_mJ": 7.739044100998544,
+      "cycle_work_mJ": 4.863930345958237,
+      "peak_window_Fz_N": 2.2564609007531544,
+      "My_at_Fz_peak_Nm": 0.22307012761757505,
+      "min_J": 0.7168871164321899,
+      "max_momentum_error_Ns": 4.998247575307371e-09,
+      "segment_entries": 0,
+      "max_inside_particles": 0,
+      "minimum_center_clearance_mm": 0.05868810694664717,
+      "threshold_reached": 26,
+      "cumulative_gate_work_mJ": 2.32438456816908,
+      "blademaster": {
+        "gamma_k": 0.25,
+        "gamma_c": 0.25,
+        "static_friction": 0.03,
+        "face_static_friction": 0.2,
+        "intact_neighbor_exclusion_mm": 4.0,
+        "max_concurrent_partners": 2,
+        "contact_steps": {
+          "tool_stick": 244879,
+          "tool_slip": 640408,
+          "pair_stick": 63568,
+          "pair_slip": 71097
+        },
+        "signed_tangential_work_mJ": [
+          21.552802274270146,
+          0.6740411009157343
+        ],
+        "peak_stored_spring_energy_mJ": [
+          0.12044864147901535,
+          0.002251701895147562
+        ]
+      },
+      "final_mechanical_energy_mJ": 0.37464887280000003
+    },
+    "full-43": {
+      "sample_seed": 43,
+      "spacing_m": 0.001,
+      "grid_spacing_m": 0.002,
+      "dt_s": 5e-06,
+      "normal_impulse_scale": 0.25,
+      "downstroke_work_mJ": 9.20136817179429,
+      "cycle_work_mJ": 6.578475811806349,
+      "peak_window_Fz_N": 3.9459495528717525,
+      "My_at_Fz_peak_Nm": 0.3947837769828766,
+      "min_J": 0.7670833468437195,
+      "max_momentum_error_Ns": 2.1848244802391727e-09,
+      "segment_entries": 0,
+      "max_inside_particles": 0,
+      "minimum_center_clearance_mm": 0.049301623221253976,
+      "threshold_reached": 26,
+      "cumulative_gate_work_mJ": 2.4946384879172,
+      "blademaster": {
+        "gamma_k": 0.25,
+        "gamma_c": 0.25,
+        "static_friction": 0.03,
+        "face_static_friction": 0.2,
+        "intact_neighbor_exclusion_mm": 4.0,
+        "max_concurrent_partners": 2,
+        "contact_steps": {
+          "tool_stick": 237485,
+          "tool_slip": 618888,
+          "pair_stick": 82180,
+          "pair_slip": 118099
+        },
+        "signed_tangential_work_mJ": [
+          16.11760698818567,
+          0.9000563032456714
+        ],
+        "peak_stored_spring_energy_mJ": [
+          0.03022378869354725,
+          0.007180166430771351
+        ]
+      },
+      "final_mechanical_energy_mJ": 0.6017379077999999
+    },
+    "full-47": {
+      "sample_seed": 47,
+      "spacing_m": 0.001,
+      "grid_spacing_m": 0.002,
+      "dt_s": 5e-06,
+      "normal_impulse_scale": 0.25,
+      "downstroke_work_mJ": 9.08540966917215,
+      "cycle_work_mJ": 6.036983315776248,
+      "peak_window_Fz_N": 4.388391264001257,
+      "My_at_Fz_peak_Nm": 0.44580363351087726,
+      "min_J": 0.7602738738059998,
+      "max_momentum_error_Ns": 8.292795536680291e-09,
+      "segment_entries": 0,
+      "max_inside_particles": 0,
+      "minimum_center_clearance_mm": 0.012794318536180072,
+      "threshold_reached": 28,
+      "cumulative_gate_work_mJ": 2.3793878576725547,
+      "blademaster": {
+        "gamma_k": 0.25,
+        "gamma_c": 0.25,
+        "static_friction": 0.03,
+        "face_static_friction": 0.2,
+        "intact_neighbor_exclusion_mm": 4.0,
+        "max_concurrent_partners": 2,
+        "contact_steps": {
+          "tool_stick": 231614,
+          "tool_slip": 585890,
+          "pair_stick": 65055,
+          "pair_slip": 101643
+        },
+        "signed_tangential_work_mJ": [
+          17.5163530992423,
+          1.1856627905344344
+        ],
+        "peak_stored_spring_energy_mJ": [
+          0.024830380454659462,
+          0.0002727106329984963
+        ]
+      },
+      "final_mechanical_energy_mJ": 0.48889930699999995
+    },
+    "full-59": {
+      "sample_seed": 59,
+      "spacing_m": 0.001,
+      "grid_spacing_m": 0.002,
+      "dt_s": 5e-06,
+      "normal_impulse_scale": 0.25,
+      "downstroke_work_mJ": 9.598866995964995,
+      "cycle_work_mJ": 6.156303580167286,
+      "peak_window_Fz_N": 3.9735989030305063,
+      "My_at_Fz_peak_Nm": 0.3971592993821105,
+      "min_J": 0.7128796577453613,
+      "max_momentum_error_Ns": 4.959674435551893e-09,
+      "segment_entries": 0,
+      "max_inside_particles": 0,
+      "minimum_center_clearance_mm": 0.03466494308668189,
+      "threshold_reached": 30,
+      "cumulative_gate_work_mJ": 2.56305098315579,
+      "blademaster": {
+        "gamma_k": 0.25,
+        "gamma_c": 0.25,
+        "static_friction": 0.03,
+        "face_static_friction": 0.2,
+        "intact_neighbor_exclusion_mm": 4.0,
+        "max_concurrent_partners": 2,
+        "contact_steps": {
+          "tool_stick": 224005,
+          "tool_slip": 560865,
+          "pair_stick": 47300,
+          "pair_slip": 93744
+        },
+        "signed_tangential_work_mJ": [
+          21.0383280869268,
+          0.832371637947752
+        ],
+        "peak_stored_spring_energy_mJ": [
+          0.04658784344792366,
+          0.00021582635235972703
+        ]
+      },
+      "final_mechanical_energy_mJ": 0.5531406391
+    },
+    "full-61": {
+      "sample_seed": 61,
+      "spacing_m": 0.001,
+      "grid_spacing_m": 0.002,
+      "dt_s": 5e-06,
+      "normal_impulse_scale": 0.25,
+      "downstroke_work_mJ": 9.565495275977721,
+      "cycle_work_mJ": 6.684016530583016,
+      "peak_window_Fz_N": 3.7689120799768716,
+      "My_at_Fz_peak_Nm": 0.37518970339078805,
+      "min_J": 0.7285325527191162,
+      "max_momentum_error_Ns": 4.118701458486294e-09,
+      "segment_entries": 0,
+      "max_inside_particles": 0,
+      "minimum_center_clearance_mm": 0.03524525527609512,
+      "threshold_reached": 25,
+      "cumulative_gate_work_mJ": 2.369694756580998,
+      "blademaster": {
+        "gamma_k": 0.25,
+        "gamma_c": 0.25,
+        "static_friction": 0.03,
+        "face_static_friction": 0.2,
+        "intact_neighbor_exclusion_mm": 4.0,
+        "max_concurrent_partners": 1,
+        "contact_steps": {
+          "tool_stick": 247675,
+          "tool_slip": 615495,
+          "pair_stick": 71561,
+          "pair_slip": 98139
+        },
+        "signed_tangential_work_mJ": [
+          17.920686521412275,
+          1.1619676947699775
+        ],
+        "peak_stored_spring_energy_mJ": [
+          0.04375976324081421,
+          0.0021636406891047955
+        ]
+      },
+      "final_mechanical_energy_mJ": 0.511032671
+    },
+    "full-67": {
+      "sample_seed": 67,
+      "spacing_m": 0.001,
+      "grid_spacing_m": 0.002,
+      "dt_s": 5e-06,
+      "normal_impulse_scale": 0.25,
+      "downstroke_work_mJ": 8.078556728207696,
+      "cycle_work_mJ": 5.284015015089811,
+      "peak_window_Fz_N": 3.820427982645924,
+      "My_at_Fz_peak_Nm": 0.3791610345160734,
+      "min_J": 0.770858883857727,
+      "max_momentum_error_Ns": 8.76642937931903e-09,
+      "segment_entries": 0,
+      "max_inside_particles": 0,
+      "minimum_center_clearance_mm": 0.06218323687789962,
+      "threshold_reached": 27,
+      "cumulative_gate_work_mJ": 2.3742628119407527,
+      "blademaster": {
+        "gamma_k": 0.25,
+        "gamma_c": 0.25,
+        "static_friction": 0.03,
+        "face_static_friction": 0.2,
+        "intact_neighbor_exclusion_mm": 4.0,
+        "max_concurrent_partners": 2,
+        "contact_steps": {
+          "tool_stick": 230457,
+          "tool_slip": 646040,
+          "pair_stick": 72492,
+          "pair_slip": 94824
+        },
+        "signed_tangential_work_mJ": [
+          18.49423068341242,
+          0.7504958853874267
+        ],
+        "peak_stored_spring_energy_mJ": [
+          0.05290692672133446,
+          0.0036683448124676943
+        ]
+      },
+      "final_mechanical_energy_mJ": 0.6040399622
+    },
+    "full-73": {
+      "sample_seed": 73,
+      "spacing_m": 0.001,
+      "grid_spacing_m": 0.002,
+      "dt_s": 5e-06,
+      "normal_impulse_scale": 0.25,
+      "downstroke_work_mJ": 8.847841420804636,
+      "cycle_work_mJ": 5.9167176019427234,
+      "peak_window_Fz_N": 3.3924097388080554,
+      "My_at_Fz_peak_Nm": 0.3386310111181956,
+      "min_J": 0.7616281509399414,
+      "max_momentum_error_Ns": 5.640828785324561e-09,
+      "segment_entries": 0,
+      "max_inside_particles": 0,
+      "minimum_center_clearance_mm": 0.14336469757836312,
+      "threshold_reached": 29,
+      "cumulative_gate_work_mJ": 2.5983302134591213,
+      "blademaster": {
+        "gamma_k": 0.25,
+        "gamma_c": 0.25,
+        "static_friction": 0.03,
+        "face_static_friction": 0.2,
+        "intact_neighbor_exclusion_mm": 4.0,
+        "max_concurrent_partners": 3,
+        "contact_steps": {
+          "tool_stick": 251403,
+          "tool_slip": 630369,
+          "pair_stick": 58907,
+          "pair_slip": 123321
+        },
+        "signed_tangential_work_mJ": [
+          24.160976971748347,
+          1.269462634774279
+        ],
+        "peak_stored_spring_energy_mJ": [
+          0.04422273859381676,
+          0.0005089829792268574
+        ]
+      },
+      "final_mechanical_energy_mJ": 0.659348897
+    },
+    "full-79": {
+      "sample_seed": 79,
+      "spacing_m": 0.001,
+      "grid_spacing_m": 0.002,
+      "dt_s": 5e-06,
+      "normal_impulse_scale": 0.25,
+      "downstroke_work_mJ": 10.342185014582588,
+      "cycle_work_mJ": 6.717650491367733,
+      "peak_window_Fz_N": 5.219261833190103,
+      "My_at_Fz_peak_Nm": 0.5198307819682668,
+      "min_J": 0.7141541838645935,
+      "max_momentum_error_Ns": 4.320392166523363e-09,
+      "segment_entries": 0,
+      "max_inside_particles": 0,
+      "minimum_center_clearance_mm": 0.08208413782995194,
+      "threshold_reached": 28,
+      "cumulative_gate_work_mJ": 2.5347036097116415,
+      "blademaster": {
+        "gamma_k": 0.25,
+        "gamma_c": 0.25,
+        "static_friction": 0.03,
+        "face_static_friction": 0.2,
+        "intact_neighbor_exclusion_mm": 4.0,
+        "max_concurrent_partners": 2,
+        "contact_steps": {
+          "tool_stick": 229595,
+          "tool_slip": 529102,
+          "pair_stick": 63282,
+          "pair_slip": 80687
+        },
+        "signed_tangential_work_mJ": [
+          26.633005838805254,
+          1.8640387407780223
+        ],
+        "peak_stored_spring_energy_mJ": [
+          0.08876889944076538,
+          0.004475406836718321
+        ]
+      },
+      "final_mechanical_energy_mJ": 0.7053310979999999
+    },
+    "full-83": {
+      "sample_seed": 83,
+      "spacing_m": 0.001,
+      "grid_spacing_m": 0.002,
+      "dt_s": 5e-06,
+      "normal_impulse_scale": 0.25,
+      "downstroke_work_mJ": 6.611902106114176,
+      "cycle_work_mJ": 3.9242403451941117,
+      "peak_window_Fz_N": 3.1330638030340197,
+      "My_at_Fz_peak_Nm": 0.31642525095776364,
+      "min_J": 0.7981989979743958,
+      "max_momentum_error_Ns": 2.829175916567726e-09,
+      "segment_entries": 0,
+      "max_inside_particles": 0,
+      "minimum_center_clearance_mm": 0.11297363380435854,
+      "threshold_reached": 14,
+      "cumulative_gate_work_mJ": 1.6561556817435985,
+      "blademaster": {
+        "gamma_k": 0.25,
+        "gamma_c": 0.25,
+        "static_friction": 0.03,
+        "face_static_friction": 0.2,
+        "intact_neighbor_exclusion_mm": 4.0,
+        "max_concurrent_partners": 2,
+        "contact_steps": {
+          "tool_stick": 259150,
+          "tool_slip": 655920,
+          "pair_stick": 60419,
+          "pair_slip": 64753
+        },
+        "signed_tangential_work_mJ": [
+          11.127490470988043,
+          0.6073703227400945
+        ],
+        "peak_stored_spring_energy_mJ": [
+          0.04500310868024826,
+          0.002502737333998084
+        ]
+      },
+      "final_mechanical_energy_mJ": 0.29774638717000007
+    },
+    "indent-11": {
+      "sample_seed": 11,
+      "spacing_m": 0.001,
+      "grid_spacing_m": 0.002,
+      "dt_s": 5e-06,
+      "normal_impulse_scale": 0.25,
+      "downstroke_work_mJ": 1.0402206784290713,
+      "cycle_work_mJ": 0.09355965321558579,
+      "peak_window_Fz_N": 1.8703491823544027,
+      "My_at_Fz_peak_Nm": 0.19075903139764705,
+      "min_J": 0.8882070779800415,
+      "max_momentum_error_Ns": 9.289788394327795e-11,
+      "segment_entries": 0,
+      "max_inside_particles": 0,
+      "minimum_center_clearance_mm": 0.3733225748874247,
+      "threshold_reached": 0,
+      "cumulative_gate_work_mJ": 0.0,
+      "blademaster": {
+        "gamma_k": 0.25,
+        "gamma_c": 0.25,
+        "static_friction": 0.03,
+        "face_static_friction": 0.2,
+        "intact_neighbor_exclusion_mm": 4.0,
+        "max_concurrent_partners": 0,
+        "contact_steps": {
+          "tool_stick": 13397,
+          "tool_slip": 34057,
+          "pair_stick": 0,
+          "pair_slip": 0
+        },
+        "signed_tangential_work_mJ": [
+          0.24034942824861122,
+          0.0
+        ],
+        "peak_stored_spring_energy_mJ": [
+          0.00011036491196136922,
+          0.0
+        ]
+      },
+      "final_mechanical_energy_mJ": 0.00101740665
+    },
+    "indent-23": {
+      "sample_seed": 23,
+      "spacing_m": 0.001,
+      "grid_spacing_m": 0.002,
+      "dt_s": 5e-06,
+      "normal_impulse_scale": 0.25,
+      "downstroke_work_mJ": 1.2731176010564171,
+      "cycle_work_mJ": 0.23175620715711748,
+      "peak_window_Fz_N": 2.047120326096774,
+      "My_at_Fz_peak_Nm": 0.2059976926602758,
+      "min_J": 0.8906811475753784,
+      "max_momentum_error_Ns": 5.86676487376716e-10,
+      "segment_entries": 0,
+      "max_inside_particles": 0,
+      "minimum_center_clearance_mm": 0.39172699325717986,
+      "threshold_reached": 0,
+      "cumulative_gate_work_mJ": 0.0,
+      "blademaster": {
+        "gamma_k": 0.25,
+        "gamma_c": 0.25,
+        "static_friction": 0.03,
+        "face_static_friction": 0.2,
+        "intact_neighbor_exclusion_mm": 4.0,
+        "max_concurrent_partners": 0,
+        "contact_steps": {
+          "tool_stick": 13089,
+          "tool_slip": 31254,
+          "pair_stick": 0,
+          "pair_slip": 0
+        },
+        "signed_tangential_work_mJ": [
+          0.7807754896556763,
+          0.0
+        ],
+        "peak_stored_spring_energy_mJ": [
+          0.00027559776208363473,
+          0.0
+        ]
+      },
+      "final_mechanical_energy_mJ": 0.0008846036699999999
+    },
+    "indent-37": {
+      "sample_seed": 37,
+      "spacing_m": 0.001,
+      "grid_spacing_m": 0.002,
+      "dt_s": 5e-06,
+      "normal_impulse_scale": 0.25,
+      "downstroke_work_mJ": 1.2209049502576867,
+      "cycle_work_mJ": 0.5773342048318586,
+      "peak_window_Fz_N": 2.1459272711581434,
+      "My_at_Fz_peak_Nm": 0.2113630773692421,
+      "min_J": 0.9027655720710754,
+      "max_momentum_error_Ns": 2.090407616226827e-10,
+      "segment_entries": 0,
+      "max_inside_particles": 0,
+      "minimum_center_clearance_mm": 0.27837621746584773,
+      "threshold_reached": 0,
+      "cumulative_gate_work_mJ": 0.0,
+      "blademaster": {
+        "gamma_k": 0.25,
+        "gamma_c": 0.25,
+        "static_friction": 0.03,
+        "face_static_friction": 0.2,
+        "intact_neighbor_exclusion_mm": 4.0,
+        "max_concurrent_partners": 0,
+        "contact_steps": {
+          "tool_stick": 15334,
+          "tool_slip": 31551,
+          "pair_stick": 0,
+          "pair_slip": 0
+        },
+        "signed_tangential_work_mJ": [
+          0.9793366239144738,
+          0.0
+        ],
+        "peak_stored_spring_energy_mJ": [
+          0.0018898301059380174,
+          0.0
+        ]
+      },
+      "final_mechanical_energy_mJ": 0.0006259878999999999
+    },
+    "indent-53": {
+      "sample_seed": 53,
+      "spacing_m": 0.001,
+      "grid_spacing_m": 0.002,
+      "dt_s": 5e-06,
+      "normal_impulse_scale": 0.25,
+      "downstroke_work_mJ": 1.0698015474092104,
+      "cycle_work_mJ": 0.5033569103122317,
+      "peak_window_Fz_N": 2.021472900196386,
+      "My_at_Fz_peak_Nm": 0.2007562562766907,
+      "min_J": 0.9299749135971069,
+      "max_momentum_error_Ns": 1.6617914328593676e-10,
+      "segment_entries": 0,
+      "max_inside_particles": 0,
+      "minimum_center_clearance_mm": 0.3421613364480436,
+      "threshold_reached": 0,
+      "cumulative_gate_work_mJ": 0.0,
+      "blademaster": {
+        "gamma_k": 0.25,
+        "gamma_c": 0.25,
+        "static_friction": 0.03,
+        "face_static_friction": 0.2,
+        "intact_neighbor_exclusion_mm": 4.0,
+        "max_concurrent_partners": 0,
+        "contact_steps": {
+          "tool_stick": 14687,
+          "tool_slip": 30975,
+          "pair_stick": 0,
+          "pair_slip": 0
+        },
+        "signed_tangential_work_mJ": [
+          0.8756008113047264,
+          0.0
+        ],
+        "peak_stored_spring_energy_mJ": [
+          0.0016342346789315343,
+          0.0
+        ]
+      },
+      "final_mechanical_energy_mJ": 0.00071507988
+    },
+    "indent-71": {
+      "sample_seed": 71,
+      "spacing_m": 0.001,
+      "grid_spacing_m": 0.002,
+      "dt_s": 5e-06,
+      "normal_impulse_scale": 0.25,
+      "downstroke_work_mJ": 1.7232167788340247,
+      "cycle_work_mJ": 0.11384119394895753,
+      "peak_window_Fz_N": 3.076585456255998,
+      "My_at_Fz_peak_Nm": 0.30760386368910986,
+      "min_J": 0.8882126212120056,
+      "max_momentum_error_Ns": 7.209858236343392e-10,
+      "segment_entries": 0,
+      "max_inside_particles": 0,
+      "minimum_center_clearance_mm": 0.408641790272668,
+      "threshold_reached": 0,
+      "cumulative_gate_work_mJ": 0.0,
+      "blademaster": {
+        "gamma_k": 0.25,
+        "gamma_c": 0.25,
+        "static_friction": 0.03,
+        "face_static_friction": 0.2,
+        "intact_neighbor_exclusion_mm": 4.0,
+        "max_concurrent_partners": 0,
+        "contact_steps": {
+          "tool_stick": 11826,
+          "tool_slip": 31110,
+          "pair_stick": 0,
+          "pair_slip": 0
+        },
+        "signed_tangential_work_mJ": [
+          0.24177643703044913,
+          0.0
+        ],
+        "peak_stored_spring_energy_mJ": [
+          8.683704800205305e-05,
+          0.0
+        ]
+      },
+      "final_mechanical_energy_mJ": 0.0010000859200000002
+    },
+    "indent-7": {
+      "sample_seed": 7,
+      "spacing_m": 0.001,
+      "grid_spacing_m": 0.002,
+      "dt_s": 5e-06,
+      "normal_impulse_scale": 0.25,
+      "downstroke_work_mJ": 1.679687441466543,
+      "cycle_work_mJ": 0.10974752551928812,
+      "peak_window_Fz_N": 3.057370769965928,
+      "My_at_Fz_peak_Nm": 0.30587859032493725,
+      "min_J": 0.9019244909286499,
+      "max_momentum_error_Ns": 3.904922773079231e-10,
+      "segment_entries": 0,
+      "max_inside_particles": 0,
+      "minimum_center_clearance_mm": 0.42867360753007233,
+      "threshold_reached": 0,
+      "cumulative_gate_work_mJ": 0.0,
+      "blademaster": {
+        "gamma_k": 0.25,
+        "gamma_c": 0.25,
+        "static_friction": 0.03,
+        "face_static_friction": 0.2,
+        "intact_neighbor_exclusion_mm": 4.0,
+        "max_concurrent_partners": 0,
+        "contact_steps": {
+          "tool_stick": 13933,
+          "tool_slip": 33334,
+          "pair_stick": 0,
+          "pair_slip": 0
+        },
+        "signed_tangential_work_mJ": [
+          0.28063852237037845,
+          0.0
+        ],
+        "peak_stored_spring_energy_mJ": [
+          9.927595965564251e-05,
+          0.0
+        ]
+      },
+      "final_mechanical_energy_mJ": 0.00049110205
+    },
+    "indent-13": {
+      "sample_seed": 13,
+      "spacing_m": 0.001,
+      "grid_spacing_m": 0.002,
+      "dt_s": 5e-06,
+      "normal_impulse_scale": 0.25,
+      "downstroke_work_mJ": 1.822119123937419,
+      "cycle_work_mJ": 0.11341717082621797,
+      "peak_window_Fz_N": 3.2414401193818776,
+      "My_at_Fz_peak_Nm": 0.32391952765919996,
+      "min_J": 0.8879337906837463,
+      "max_momentum_error_Ns": 5.843551986335054e-10,
+      "segment_entries": 0,
+      "max_inside_particles": 0,
+      "minimum_center_clearance_mm": 0.43083023047074676,
+      "threshold_reached": 0,
+      "cumulative_gate_work_mJ": 0.0,
+      "blademaster": {
+        "gamma_k": 0.25,
+        "gamma_c": 0.25,
+        "static_friction": 0.03,
+        "face_static_friction": 0.2,
+        "intact_neighbor_exclusion_mm": 4.0,
+        "max_concurrent_partners": 0,
+        "contact_steps": {
+          "tool_stick": 15535,
+          "tool_slip": 34391,
+          "pair_stick": 0,
+          "pair_slip": 0
+        },
+        "signed_tangential_work_mJ": [
+          0.13569078633054366,
+          0.0
+        ],
+        "peak_stored_spring_energy_mJ": [
+          8.988242188934237e-05,
+          0.0
+        ]
+      },
+      "final_mechanical_energy_mJ": 0.00036981487
+    },
+    "indent-17": {
+      "sample_seed": 17,
+      "spacing_m": 0.001,
+      "grid_spacing_m": 0.002,
+      "dt_s": 5e-06,
+      "normal_impulse_scale": 0.25,
+      "downstroke_work_mJ": 0.5184124254700683,
+      "cycle_work_mJ": 0.14763373137757602,
+      "peak_window_Fz_N": 1.0041949994956667,
+      "My_at_Fz_peak_Nm": 0.09978006752930924,
+      "min_J": 0.9695783257484436,
+      "max_momentum_error_Ns": 3.010755710013256e-10,
+      "segment_entries": 0,
+      "max_inside_particles": 0,
+      "minimum_center_clearance_mm": 0.3641601942945272,
+      "threshold_reached": 0,
+      "cumulative_gate_work_mJ": 0.0,
+      "blademaster": {
+        "gamma_k": 0.25,
+        "gamma_c": 0.25,
+        "static_friction": 0.03,
+        "face_static_friction": 0.2,
+        "intact_neighbor_exclusion_mm": 4.0,
+        "max_concurrent_partners": 0,
+        "contact_steps": {
+          "tool_stick": 15624,
+          "tool_slip": 29183,
+          "pair_stick": 0,
+          "pair_slip": 0
+        },
+        "signed_tangential_work_mJ": [
+          0.33439111038400954,
+          0.0
+        ],
+        "peak_stored_spring_energy_mJ": [
+          0.00038765318458899856,
+          0.0
+        ]
+      },
+      "final_mechanical_energy_mJ": 0.000212259796
+    },
+    "indent-19": {
+      "sample_seed": 19,
+      "spacing_m": 0.001,
+      "grid_spacing_m": 0.002,
+      "dt_s": 5e-06,
+      "normal_impulse_scale": 0.25,
+      "downstroke_work_mJ": 0.5763062165565823,
+      "cycle_work_mJ": 0.21978378059004886,
+      "peak_window_Fz_N": 0.9718150249682367,
+      "My_at_Fz_peak_Nm": 0.09968991071218625,
+      "min_J": 0.9470654129981995,
+      "max_momentum_error_Ns": 3.201413444469944e-10,
+      "segment_entries": 0,
+      "max_inside_particles": 0,
+      "minimum_center_clearance_mm": 0.38031753501854837,
+      "threshold_reached": 0,
+      "cumulative_gate_work_mJ": 0.0,
+      "blademaster": {
+        "gamma_k": 0.25,
+        "gamma_c": 0.25,
+        "static_friction": 0.03,
+        "face_static_friction": 0.2,
+        "intact_neighbor_exclusion_mm": 4.0,
+        "max_concurrent_partners": 0,
+        "contact_steps": {
+          "tool_stick": 14847,
+          "tool_slip": 30328,
+          "pair_stick": 0,
+          "pair_slip": 0
+        },
+        "signed_tangential_work_mJ": [
+          0.5089629810616225,
+          0.0
+        ],
+        "peak_stored_spring_energy_mJ": [
+          0.0006222276133485138,
+          0.0
+        ]
+      },
+      "final_mechanical_energy_mJ": 0.000403383
+    },
+    "indent-29": {
+      "sample_seed": 29,
+      "spacing_m": 0.001,
+      "grid_spacing_m": 0.002,
+      "dt_s": 5e-06,
+      "normal_impulse_scale": 0.25,
+      "downstroke_work_mJ": 1.0214757146411735,
+      "cycle_work_mJ": 0.5882583897070665,
+      "peak_window_Fz_N": 1.6076314523161273,
+      "My_at_Fz_peak_Nm": 0.16386119983735625,
+      "min_J": 0.8866241574287415,
+      "max_momentum_error_Ns": 3.071628888073245e-10,
+      "segment_entries": 0,
+      "max_inside_particles": 0,
+      "minimum_center_clearance_mm": 0.3887527564074844,
+      "threshold_reached": 0,
+      "cumulative_gate_work_mJ": 0.0,
+      "blademaster": {
+        "gamma_k": 0.25,
+        "gamma_c": 0.25,
+        "static_friction": 0.03,
+        "face_static_friction": 0.2,
+        "intact_neighbor_exclusion_mm": 4.0,
+        "max_concurrent_partners": 0,
+        "contact_steps": {
+          "tool_stick": 13895,
+          "tool_slip": 34056,
+          "pair_stick": 0,
+          "pair_slip": 0
+        },
+        "signed_tangential_work_mJ": [
+          0.8403843595209473,
+          0.0
+        ],
+        "peak_stored_spring_energy_mJ": [
+          0.005212560761719942,
+          0.0
+        ]
+      },
+      "final_mechanical_energy_mJ": 0.0010866397
+    },
+    "indent-31": {
+      "sample_seed": 31,
+      "spacing_m": 0.001,
+      "grid_spacing_m": 0.002,
+      "dt_s": 5e-06,
+      "normal_impulse_scale": 0.25,
+      "downstroke_work_mJ": 1.7609582186837724,
+      "cycle_work_mJ": 0.1206754893943382,
+      "peak_window_Fz_N": 3.090001783675689,
+      "My_at_Fz_peak_Nm": 0.3102248078903358,
+      "min_J": 0.8917209506034851,
+      "max_momentum_error_Ns": 4.13217239261408e-10,
+      "segment_entries": 0,
+      "max_inside_particles": 0,
+      "minimum_center_clearance_mm": 0.41028004488907754,
+      "threshold_reached": 0,
+      "cumulative_gate_work_mJ": 0.0,
+      "blademaster": {
+        "gamma_k": 0.25,
+        "gamma_c": 0.25,
+        "static_friction": 0.03,
+        "face_static_friction": 0.2,
+        "intact_neighbor_exclusion_mm": 4.0,
+        "max_concurrent_partners": 0,
+        "contact_steps": {
+          "tool_stick": 14419,
+          "tool_slip": 33465,
+          "pair_stick": 0,
+          "pair_slip": 0
+        },
+        "signed_tangential_work_mJ": [
+          0.193153667836218,
+          0.0
+        ],
+        "peak_stored_spring_energy_mJ": [
+          0.00010254458902636543,
+          0.0
+        ]
+      },
+      "final_mechanical_energy_mJ": 0.000479924125
+    },
+    "indent-41": {
+      "sample_seed": 41,
+      "spacing_m": 0.001,
+      "grid_spacing_m": 0.002,
+      "dt_s": 5e-06,
+      "normal_impulse_scale": 0.25,
+      "downstroke_work_mJ": 1.6338527893639752,
+      "cycle_work_mJ": 0.13785171294469767,
+      "peak_window_Fz_N": 2.7010431285816594,
+      "My_at_Fz_peak_Nm": 0.2660124162048305,
+      "min_J": 0.8846283555030823,
+      "max_momentum_error_Ns": 9.47025115643135e-10,
+      "segment_entries": 0,
+      "max_inside_particles": 0,
+      "minimum_center_clearance_mm": 0.4023876099381596,
+      "threshold_reached": 0,
+      "cumulative_gate_work_mJ": 0.0,
+      "blademaster": {
+        "gamma_k": 0.25,
+        "gamma_c": 0.25,
+        "static_friction": 0.03,
+        "face_static_friction": 0.2,
+        "intact_neighbor_exclusion_mm": 4.0,
+        "max_concurrent_partners": 0,
+        "contact_steps": {
+          "tool_stick": 12857,
+          "tool_slip": 33252,
+          "pair_stick": 0,
+          "pair_slip": 0
+        },
+        "signed_tangential_work_mJ": [
+          0.34313025226661836,
+          0.0
+        ],
+        "peak_stored_spring_energy_mJ": [
+          0.0001191332412417978,
+          0.0
+        ]
+      },
+      "final_mechanical_energy_mJ": 0.00060525037
+    },
+    "indent-43": {
+      "sample_seed": 43,
+      "spacing_m": 0.001,
+      "grid_spacing_m": 0.002,
+      "dt_s": 5e-06,
+      "normal_impulse_scale": 0.25,
+      "downstroke_work_mJ": 1.795421463910013,
+      "cycle_work_mJ": 0.1117883920246092,
+      "peak_window_Fz_N": 3.194840619471506,
+      "My_at_Fz_peak_Nm": 0.31867923553363653,
+      "min_J": 0.8879272937774658,
+      "max_momentum_error_Ns": 6.902457166100138e-10,
+      "segment_entries": 0,
+      "max_inside_particles": 0,
+      "minimum_center_clearance_mm": 0.4299086576793343,
+      "threshold_reached": 0,
+      "cumulative_gate_work_mJ": 0.0,
+      "blademaster": {
+        "gamma_k": 0.25,
+        "gamma_c": 0.25,
+        "static_friction": 0.03,
+        "face_static_friction": 0.2,
+        "intact_neighbor_exclusion_mm": 4.0,
+        "max_concurrent_partners": 0,
+        "contact_steps": {
+          "tool_stick": 15233,
+          "tool_slip": 34087,
+          "pair_stick": 0,
+          "pair_slip": 0
+        },
+        "signed_tangential_work_mJ": [
+          0.14068987174273326,
+          0.0
+        ],
+        "peak_stored_spring_energy_mJ": [
+          9.232252341462299e-05,
+          0.0
+        ]
+      },
+      "final_mechanical_energy_mJ": 0.00030886829
+    },
+    "indent-47": {
+      "sample_seed": 47,
+      "spacing_m": 0.001,
+      "grid_spacing_m": 0.002,
+      "dt_s": 5e-06,
+      "normal_impulse_scale": 0.25,
+      "downstroke_work_mJ": 1.5083723182489073,
+      "cycle_work_mJ": 0.14868655344477122,
+      "peak_window_Fz_N": 2.5534743726893794,
+      "My_at_Fz_peak_Nm": 0.2528449612100303,
+      "min_J": 0.8858515024185181,
+      "max_momentum_error_Ns": 5.024525006891544e-10,
+      "segment_entries": 0,
+      "max_inside_particles": 0,
+      "minimum_center_clearance_mm": 0.37176869227550924,
+      "threshold_reached": 0,
+      "cumulative_gate_work_mJ": 0.0,
+      "blademaster": {
+        "gamma_k": 0.25,
+        "gamma_c": 0.25,
+        "static_friction": 0.03,
+        "face_static_friction": 0.2,
+        "intact_neighbor_exclusion_mm": 4.0,
+        "max_concurrent_partners": 0,
+        "contact_steps": {
+          "tool_stick": 13572,
+          "tool_slip": 32058,
+          "pair_stick": 0,
+          "pair_slip": 0
+        },
+        "signed_tangential_work_mJ": [
+          0.46158348352149325,
+          0.0
+        ],
+        "peak_stored_spring_energy_mJ": [
+          0.0001667611359152943,
+          0.0
+        ]
+      },
+      "final_mechanical_energy_mJ": 0.00068502802
+    },
+    "indent-59": {
+      "sample_seed": 59,
+      "spacing_m": 0.001,
+      "grid_spacing_m": 0.002,
+      "dt_s": 5e-06,
+      "normal_impulse_scale": 0.25,
+      "downstroke_work_mJ": 1.7124482597033197,
+      "cycle_work_mJ": 0.11303340266625994,
+      "peak_window_Fz_N": 3.0956530890762224,
+      "My_at_Fz_peak_Nm": 0.3091636274348275,
+      "min_J": 0.8934394121170044,
+      "max_momentum_error_Ns": 1.3785817501867114e-10,
+      "segment_entries": 0,
+      "max_inside_particles": 0,
+      "minimum_center_clearance_mm": 0.43039285810664296,
+      "threshold_reached": 0,
+      "cumulative_gate_work_mJ": 0.0,
+      "blademaster": {
+        "gamma_k": 0.25,
+        "gamma_c": 0.25,
+        "static_friction": 0.03,
+        "face_static_friction": 0.2,
+        "intact_neighbor_exclusion_mm": 4.0,
+        "max_concurrent_partners": 0,
+        "contact_steps": {
+          "tool_stick": 13555,
+          "tool_slip": 33097,
+          "pair_stick": 0,
+          "pair_slip": 0
+        },
+        "signed_tangential_work_mJ": [
+          0.27206586673729893,
+          0.0
+        ],
+        "peak_stored_spring_energy_mJ": [
+          9.37755685299635e-05,
+          0.0
+        ]
+      },
+      "final_mechanical_energy_mJ": 0.0005972931599999999
+    },
+    "indent-61": {
+      "sample_seed": 61,
+      "spacing_m": 0.001,
+      "grid_spacing_m": 0.002,
+      "dt_s": 5e-06,
+      "normal_impulse_scale": 0.25,
+      "downstroke_work_mJ": 1.697166006950357,
+      "cycle_work_mJ": 0.11091365464672986,
+      "peak_window_Fz_N": 3.0706304150953656,
+      "My_at_Fz_peak_Nm": 0.3066880702817798,
+      "min_J": 0.8917019367218018,
+      "max_momentum_error_Ns": 9.303406312864739e-10,
+      "segment_entries": 0,
+      "max_inside_particles": 0,
+      "minimum_center_clearance_mm": 0.4071200964972377,
+      "threshold_reached": 0,
+      "cumulative_gate_work_mJ": 0.0,
+      "blademaster": {
+        "gamma_k": 0.25,
+        "gamma_c": 0.25,
+        "static_friction": 0.03,
+        "face_static_friction": 0.2,
+        "intact_neighbor_exclusion_mm": 4.0,
+        "max_concurrent_partners": 0,
+        "contact_steps": {
+          "tool_stick": 11992,
+          "tool_slip": 30586,
+          "pair_stick": 0,
+          "pair_slip": 0
+        },
+        "signed_tangential_work_mJ": [
+          0.19967915085570676,
+          0.0
+        ],
+        "peak_stored_spring_energy_mJ": [
+          9.726161079015583e-05,
+          0.0
+        ]
+      },
+      "final_mechanical_energy_mJ": 0.00099997599
+    },
+    "indent-67": {
+      "sample_seed": 67,
+      "spacing_m": 0.001,
+      "grid_spacing_m": 0.002,
+      "dt_s": 5e-06,
+      "normal_impulse_scale": 0.25,
+      "downstroke_work_mJ": 1.4497694437263509,
+      "cycle_work_mJ": 0.12126602336694214,
+      "peak_window_Fz_N": 2.531574823478877,
+      "My_at_Fz_peak_Nm": 0.2528778410351151,
+      "min_J": 0.8601397275924683,
+      "max_momentum_error_Ns": 3.6778076019172456e-10,
+      "segment_entries": 0,
+      "max_inside_particles": 0,
+      "minimum_center_clearance_mm": 0.38621306885033846,
+      "threshold_reached": 0,
+      "cumulative_gate_work_mJ": 0.0,
+      "blademaster": {
+        "gamma_k": 0.25,
+        "gamma_c": 0.25,
+        "static_friction": 0.03,
+        "face_static_friction": 0.2,
+        "intact_neighbor_exclusion_mm": 4.0,
+        "max_concurrent_partners": 0,
+        "contact_steps": {
+          "tool_stick": 10362,
+          "tool_slip": 28709,
+          "pair_stick": 0,
+          "pair_slip": 0
+        },
+        "signed_tangential_work_mJ": [
+          0.2798297561691557,
+          0.0
+        ],
+        "peak_stored_spring_energy_mJ": [
+          0.00014779109915252775,
+          0.0
+        ]
+      },
+      "final_mechanical_energy_mJ": 0.0020017276
+    },
+    "indent-73": {
+      "sample_seed": 73,
+      "spacing_m": 0.001,
+      "grid_spacing_m": 0.002,
+      "dt_s": 5e-06,
+      "normal_impulse_scale": 0.25,
+      "downstroke_work_mJ": 1.730715617159817,
+      "cycle_work_mJ": 0.11287185556553254,
+      "peak_window_Fz_N": 3.08880226839392,
+      "My_at_Fz_peak_Nm": 0.3102607693108439,
+      "min_J": 0.8800050020217896,
+      "max_momentum_error_Ns": 3.179337095813756e-10,
+      "segment_entries": 0,
+      "max_inside_particles": 0,
+      "minimum_center_clearance_mm": 0.4053338780067861,
+      "threshold_reached": 0,
+      "cumulative_gate_work_mJ": 0.0,
+      "blademaster": {
+        "gamma_k": 0.25,
+        "gamma_c": 0.25,
+        "static_friction": 0.03,
+        "face_static_friction": 0.2,
+        "intact_neighbor_exclusion_mm": 4.0,
+        "max_concurrent_partners": 0,
+        "contact_steps": {
+          "tool_stick": 15502,
+          "tool_slip": 32141,
+          "pair_stick": 0,
+          "pair_slip": 0
+        },
+        "signed_tangential_work_mJ": [
+          0.14996993954011945,
+          0.0
+        ],
+        "peak_stored_spring_energy_mJ": [
+          0.00010351468517910689,
+          0.0
+        ]
+      },
+      "final_mechanical_energy_mJ": 0.00041394539
+    },
+    "indent-79": {
+      "sample_seed": 79,
+      "spacing_m": 0.001,
+      "grid_spacing_m": 0.002,
+      "dt_s": 5e-06,
+      "normal_impulse_scale": 0.25,
+      "downstroke_work_mJ": 1.663683417619688,
+      "cycle_work_mJ": 0.11441881228530307,
+      "peak_window_Fz_N": 3.02694743641041,
+      "My_at_Fz_peak_Nm": 0.30247589768350736,
+      "min_J": 0.8888218402862549,
+      "max_momentum_error_Ns": 4.247605289946891e-10,
+      "segment_entries": 0,
+      "max_inside_particles": 0,
+      "minimum_center_clearance_mm": 0.4053514276165515,
+      "threshold_reached": 0,
+      "cumulative_gate_work_mJ": 0.0,
+      "blademaster": {
+        "gamma_k": 0.25,
+        "gamma_c": 0.25,
+        "static_friction": 0.03,
+        "face_static_friction": 0.2,
+        "intact_neighbor_exclusion_mm": 4.0,
+        "max_concurrent_partners": 0,
+        "contact_steps": {
+          "tool_stick": 12370,
+          "tool_slip": 30727,
+          "pair_stick": 0,
+          "pair_slip": 0
+        },
+        "signed_tangential_work_mJ": [
+          0.30838713852661015,
+          0.0
+        ],
+        "peak_stored_spring_energy_mJ": [
+          0.00010119164653588086,
+          0.0
+        ]
+      },
+      "final_mechanical_energy_mJ": 0.00085945393
+    },
+    "indent-83": {
+      "sample_seed": 83,
+      "spacing_m": 0.001,
+      "grid_spacing_m": 0.002,
+      "dt_s": 5e-06,
+      "normal_impulse_scale": 0.25,
+      "downstroke_work_mJ": 1.5246452975525293,
+      "cycle_work_mJ": 0.3158459626239128,
+      "peak_window_Fz_N": 2.717366764045437,
+      "My_at_Fz_peak_Nm": 0.2702066566371286,
+      "min_J": 0.8889804482460022,
+      "max_momentum_error_Ns": 2.2747059391973325e-10,
+      "segment_entries": 0,
+      "max_inside_particles": 0,
+      "minimum_center_clearance_mm": 0.35971333272755146,
+      "threshold_reached": 0,
+      "cumulative_gate_work_mJ": 0.0,
+      "blademaster": {
+        "gamma_k": 0.25,
+        "gamma_c": 0.25,
+        "static_friction": 0.03,
+        "face_static_friction": 0.2,
+        "intact_neighbor_exclusion_mm": 4.0,
+        "max_concurrent_partners": 0,
+        "contact_steps": {
+          "tool_stick": 12780,
+          "tool_slip": 28289,
+          "pair_stick": 0,
+          "pair_slip": 0
+        },
+        "signed_tangential_work_mJ": [
+          0.7790578869698538,
+          0.0
+        ],
+        "peak_stored_spring_energy_mJ": [
+          0.0011819325154647231,
+          0.0
+        ]
+      },
+      "final_mechanical_energy_mJ": 0.00113352479
+    },
+    "full-refined": {
+      "sample_seed": 11,
+      "spacing_m": 0.00025,
+      "grid_spacing_m": 0.0005,
+      "dt_s": 1.25e-06,
+      "normal_impulse_scale": 0.25,
+      "downstroke_work_mJ": 4.000043457768375,
+      "cycle_work_mJ": 1.8355520808880865,
+      "peak_window_Fz_N": 1.1822787603250617,
+      "My_at_Fz_peak_Nm": 0.1178744298329093,
+      "min_J": 0.7064469456672668,
+      "max_momentum_error_Ns": 1.5158174404651758e-09,
+      "segment_entries": 0,
+      "max_inside_particles": 0,
+      "minimum_center_clearance_mm": 0.003043714741579606,
+      "threshold_reached": 371,
+      "cumulative_gate_work_mJ": 2.1592118075171305,
+      "blademaster": {
+        "gamma_k": 0.25,
+        "gamma_c": 0.25,
+        "static_friction": 0.03,
+        "face_static_friction": 0.2,
+        "intact_neighbor_exclusion_mm": 1.0,
+        "max_concurrent_partners": 3,
+        "contact_steps": {
+          "tool_stick": 10043181,
+          "tool_slip": 27632049,
+          "pair_stick": 1483732,
+          "pair_slip": 2830885
+        },
+        "signed_tangential_work_mJ": [
+          10.592986943886842,
+          0.9344606007985048
+        ],
+        "peak_stored_spring_energy_mJ": [
+          0.0011398823698982596,
+          7.651989290025085e-05
+        ]
+      },
+      "final_mechanical_energy_mJ": 0.27544000954
+    },
+    "full-half-dt": {
+      "sample_seed": 11,
+      "spacing_m": 0.001,
+      "grid_spacing_m": 0.002,
+      "dt_s": 2.5e-06,
+      "normal_impulse_scale": 0.25,
+      "downstroke_work_mJ": 11.510659622698343,
+      "cycle_work_mJ": 8.718135981748945,
+      "peak_window_Fz_N": 6.008447764543234,
+      "My_at_Fz_peak_Nm": 0.6002740786925642,
+      "min_J": 0.5696322917938232,
+      "max_momentum_error_Ns": 1.2143967404311053e-09,
+      "segment_entries": 0,
+      "max_inside_particles": 0,
+      "minimum_center_clearance_mm": 0.01820157740439754,
+      "threshold_reached": 31,
+      "cumulative_gate_work_mJ": 2.7339116213300763,
+      "blademaster": {
+        "gamma_k": 0.25,
+        "gamma_c": 0.25,
+        "static_friction": 0.03,
+        "face_static_friction": 0.2,
+        "intact_neighbor_exclusion_mm": 4.0,
+        "max_concurrent_partners": 3,
+        "contact_steps": {
+          "tool_stick": 374726,
+          "tool_slip": 1036830,
+          "pair_stick": 160310,
+          "pair_slip": 244170
+        },
+        "signed_tangential_work_mJ": [
+          38.576563817655966,
+          1.3291001933062492
+        ],
+        "peak_stored_spring_energy_mJ": [
+          0.20461492240428925,
+          0.012167913839221
+        ]
+      },
+      "final_mechanical_energy_mJ": 0.9296526567000001
+    },
+    "indent-refined": {
+      "sample_seed": 11,
+      "spacing_m": 0.00025,
+      "grid_spacing_m": 0.0005,
+      "dt_s": 1.25e-06,
+      "normal_impulse_scale": 0.25,
+      "downstroke_work_mJ": 0.9496721053598798,
+      "cycle_work_mJ": 0.18517106547148482,
+      "peak_window_Fz_N": 1.8069329044010374,
+      "My_at_Fz_peak_Nm": 0.18112973192785375,
+      "min_J": 0.8124238848686218,
+      "max_momentum_error_Ns": 1.8217604953125522e-10,
+      "segment_entries": 0,
+      "max_inside_particles": 0,
+      "minimum_center_clearance_mm": 0.02592744931462221,
+      "threshold_reached": 0,
+      "cumulative_gate_work_mJ": 0.0,
+      "blademaster": {
+        "gamma_k": 0.25,
+        "gamma_c": 0.25,
+        "static_friction": 0.03,
+        "face_static_friction": 0.2,
+        "intact_neighbor_exclusion_mm": 1.0,
+        "max_concurrent_partners": 0,
+        "contact_steps": {
+          "tool_stick": 632919,
+          "tool_slip": 1406674,
+          "pair_stick": 0,
+          "pair_slip": 0
+        },
+        "signed_tangential_work_mJ": [
+          1.120606142054222,
+          0.0
+        ],
+        "peak_stored_spring_energy_mJ": [
+          0.00033493468072265387,
+          0.0
+        ]
+      },
+      "final_mechanical_energy_mJ": 0.0051846497
+    },
+    "indent-half-dt": {
+      "sample_seed": 11,
+      "spacing_m": 0.001,
+      "grid_spacing_m": 0.002,
+      "dt_s": 2.5e-06,
+      "normal_impulse_scale": 0.25,
+      "downstroke_work_mJ": 1.2056764542932863,
+      "cycle_work_mJ": 0.11851268819403157,
+      "peak_window_Fz_N": 2.2944075371924555,
+      "My_at_Fz_peak_Nm": 0.23214219186229457,
+      "min_J": 0.8638455867767334,
+      "max_momentum_error_Ns": 1.3200629404742085e-10,
+      "segment_entries": 0,
+      "max_inside_particles": 0,
+      "minimum_center_clearance_mm": 0.4626815498340875,
+      "threshold_reached": 0,
+      "cumulative_gate_work_mJ": 0.0,
+      "blademaster": {
+        "gamma_k": 0.25,
+        "gamma_c": 0.25,
+        "static_friction": 0.03,
+        "face_static_friction": 0.2,
+        "intact_neighbor_exclusion_mm": 4.0,
+        "max_concurrent_partners": 0,
+        "contact_steps": {
+          "tool_stick": 24858,
+          "tool_slip": 65874,
+          "pair_stick": 0,
+          "pair_slip": 0
+        },
+        "signed_tangential_work_mJ": [
+          0.2968378889570952,
+          0.0
+        ],
+        "peak_stored_spring_energy_mJ": [
+          5.500845509232022e-05,
+          0.0
+        ]
+      },
+      "final_mechanical_energy_mJ": 0.0013939101
+    },
+    "work-full-refined": {
+      "sample_seed": 11,
+      "spacing_m": 0.00025,
+      "grid_spacing_m": 0.0005,
+      "dt_s": 1.25e-06,
+      "normal_impulse_scale": 0.25,
+      "downstroke_work_mJ": 3.914818960211277,
+      "cycle_work_mJ": 1.7718502116308765,
+      "peak_window_Fz_N": 1.123882815363686,
+      "My_at_Fz_peak_Nm": 0.11222095533014453,
+      "min_J": 0.7217463254928589,
+      "max_momentum_error_Ns": 4.987953915920211e-10,
+      "segment_entries": 0,
+      "max_inside_particles": 0,
+      "minimum_center_clearance_mm": 0.004415305738802999,
+      "threshold_reached": 380,
+      "cumulative_gate_work_mJ": 2.2080435667215514,
+      "blademaster": {
+        "gamma_k": 0.25,
+        "gamma_c": 0.25,
+        "static_friction": 0.03,
+        "face_static_friction": 0.2,
+        "intact_neighbor_exclusion_mm": 1.0,
+        "max_concurrent_partners": 2,
+        "contact_steps": {
+          "tool_stick": 10440285,
+          "tool_slip": 28886212,
+          "pair_stick": 1503385,
+          "pair_slip": 2574150
+        },
+        "signed_tangential_work_mJ": [
+          10.448206048792706,
+          0.7519776454424952
+        ],
+        "peak_stored_spring_energy_mJ": [
+          0.0016497524920850992,
+          6.547397788381204e-05
+        ]
+      },
+      "accepted_contact_work_mJ": {
+        "tool_tangent": 1.950470164443427,
+        "pair_tangent": -0.010004889364237773,
+        "tool_all": -3.0780815078792005,
+        "pair_all": -0.01126280440975906,
+        "gate_component": -5.603400498760612
+      },
+      "final_mechanical_energy_mJ": 0.26952755736000006
+    },
+    "repeat-11": {
+      "sample_seed": 11,
+      "spacing_m": 0.001,
+      "grid_spacing_m": 0.002,
+      "dt_s": 5e-06,
+      "normal_impulse_scale": 0.25,
+      "downstroke_work_mJ": 10.52273936664952,
+      "cycle_work_mJ": 7.4868821674842,
+      "peak_window_Fz_N": 5.080447446744074,
+      "My_at_Fz_peak_Nm": 0.5033846923652163,
+      "min_J": 0.7085577845573425,
+      "max_momentum_error_Ns": 3.2118579369877015e-09,
+      "segment_entries": 0,
+      "max_inside_particles": 0,
+      "minimum_center_clearance_mm": 0.06640064384555444,
+      "threshold_reached": 25,
+      "cumulative_gate_work_mJ": 2.1031225998426883,
+      "blademaster": {
+        "gamma_k": 0.25,
+        "gamma_c": 0.25,
+        "static_friction": 0.03,
+        "face_static_friction": 0.2,
+        "intact_neighbor_exclusion_mm": 4.0,
+        "max_concurrent_partners": 2,
+        "contact_steps": {
+          "tool_stick": 252748,
+          "tool_slip": 715419,
+          "pair_stick": 67525,
+          "pair_slip": 133218
+        },
+        "signed_tangential_work_mJ": [
+          24.48069948973142,
+          1.010552389522731
+        ],
+        "peak_stored_spring_energy_mJ": [
+          0.03870007023215294,
+          0.00473125372081995
+        ]
+      },
+      "final_mechanical_energy_mJ": 0.6871170832
+    },
+    "work-indent-11": {
+      "sample_seed": 11,
+      "spacing_m": 0.001,
+      "grid_spacing_m": 0.002,
+      "dt_s": 5e-06,
+      "normal_impulse_scale": 0.25,
+      "downstroke_work_mJ": 1.0402302350125403,
+      "cycle_work_mJ": 0.09356754690833471,
+      "peak_window_Fz_N": 1.8703495925365132,
+      "My_at_Fz_peak_Nm": 0.19075896386766544,
+      "min_J": 0.8882110714912415,
+      "max_momentum_error_Ns": 2.720175419709603e-10,
+      "segment_entries": 0,
+      "max_inside_particles": 0,
+      "minimum_center_clearance_mm": 0.3733292396645993,
+      "threshold_reached": 0,
+      "cumulative_gate_work_mJ": 0.0,
+      "blademaster": {
+        "gamma_k": 0.25,
+        "gamma_c": 0.25,
+        "static_friction": 0.03,
+        "face_static_friction": 0.2,
+        "intact_neighbor_exclusion_mm": 4.0,
+        "max_concurrent_partners": 0,
+        "contact_steps": {
+          "tool_stick": 13398,
+          "tool_slip": 34064,
+          "pair_stick": 0,
+          "pair_slip": 0
+        },
+        "signed_tangential_work_mJ": [
+          0.24036669794599874,
+          0.0
+        ],
+        "peak_stored_spring_energy_mJ": [
+          0.00011036930663976818,
+          0.0
+        ]
+      },
+      "accepted_contact_work_mJ": {
+        "tool_tangent": 0.016233252532380303,
+        "pair_tangent": 0.0,
+        "tool_all": 0.015329938999538079,
+        "pair_all": 0.0,
+        "gate_component": 0.0
+      },
+      "final_mechanical_energy_mJ": 0.00101733894
+    },
+    "work-full-11": {
+      "sample_seed": 11,
+      "spacing_m": 0.001,
+      "grid_spacing_m": 0.002,
+      "dt_s": 5e-06,
+      "normal_impulse_scale": 0.25,
+      "downstroke_work_mJ": 10.82727103267675,
+      "cycle_work_mJ": 7.880428971898047,
+      "peak_window_Fz_N": 4.884920384938596,
+      "My_at_Fz_peak_Nm": 0.4841197046516754,
+      "min_J": 0.733988881111145,
+      "max_momentum_error_Ns": 3.6625017717163005e-09,
+      "segment_entries": 0,
+      "max_inside_particles": 0,
+      "minimum_center_clearance_mm": 0.07482575892936438,
+      "threshold_reached": 27,
+      "cumulative_gate_work_mJ": 2.250377235525125,
+      "blademaster": {
+        "gamma_k": 0.25,
+        "gamma_c": 0.25,
+        "static_friction": 0.03,
+        "face_static_friction": 0.2,
+        "intact_neighbor_exclusion_mm": 4.0,
+        "max_concurrent_partners": 2,
+        "contact_steps": {
+          "tool_stick": 256575,
+          "tool_slip": 706393,
+          "pair_stick": 83319,
+          "pair_slip": 156575
+        },
+        "signed_tangential_work_mJ": [
+          22.272432449760036,
+          1.4459989499332575
+        ],
+        "peak_stored_spring_energy_mJ": [
+          0.05024664103984833,
+          0.0020380697678774595
+        ]
+      },
+      "accepted_contact_work_mJ": {
+        "tool_tangent": 4.230793174945112,
+        "pair_tangent": -0.016987750556685614,
+        "tool_all": -17.82462237521826,
+        "pair_all": -0.007041233938779822,
+        "gate_component": -24.543515003573262
+      },
+      "final_mechanical_energy_mJ": 0.9035153203999999
+    },
+    "work-full-uncapped-11": {
+      "sample_seed": 11,
+      "spacing_m": 0.001,
+      "grid_spacing_m": 0.002,
+      "dt_s": 5e-06,
+      "normal_impulse_scale": 0.25,
+      "downstroke_work_mJ": 17.236540253445426,
+      "cycle_work_mJ": 14.060187114275344,
+      "peak_window_Fz_N": 5.189618221265846,
+      "My_at_Fz_peak_Nm": 0.5138497544976417,
+      "min_J": 0.7546454668045044,
+      "max_momentum_error_Ns": 2.4920956036716934e-09,
+      "segment_entries": 0,
+      "max_inside_particles": 0,
+      "minimum_center_clearance_mm": 0.15899968275334686,
+      "threshold_reached": 0,
+      "cumulative_gate_work_mJ": 0.0,
+      "blademaster": {
+        "gamma_k": 0.25,
+        "gamma_c": 0.25,
+        "static_friction": 0.03,
+        "face_static_friction": 0.2,
+        "intact_neighbor_exclusion_mm": 4.0,
+        "max_concurrent_partners": 2,
+        "contact_steps": {
+          "tool_stick": 262291,
+          "tool_slip": 712390,
+          "pair_stick": 92287,
+          "pair_slip": 177977
+        },
+        "signed_tangential_work_mJ": [
+          21.267264400731015,
+          2.4200988623328628
+        ],
+        "peak_stored_spring_energy_mJ": [
+          0.026808198541402817,
+          0.0005672569386661053
+        ]
+      },
+      "accepted_contact_work_mJ": {
+        "tool_tangent": 1.9204791513806807,
+        "pair_tangent": -0.008647268687151603,
+        "tool_all": 2.4063534959512722,
+        "pair_all": 0.0034260226697031956,
+        "gate_component": 0.0
+      },
+      "final_mechanical_energy_mJ": 1.100733981
+    },
+    "work-full-regular": {
+      "sample_seed": null,
+      "spacing_m": 0.001,
+      "grid_spacing_m": 0.002,
+      "dt_s": 5e-06,
+      "normal_impulse_scale": 0.25,
+      "downstroke_work_mJ": 2.7908352710974746,
+      "cycle_work_mJ": 1.203571175389465,
+      "peak_window_Fz_N": 1.1219294410693692,
+      "My_at_Fz_peak_Nm": 0.11204907826822819,
+      "min_J": 0.9191967248916626,
+      "max_momentum_error_Ns": 6.236346889959436e-10,
+      "segment_entries": 0,
+      "max_inside_particles": 0,
+      "minimum_center_clearance_mm": 0.47030113637447357,
+      "threshold_reached": 0,
+      "cumulative_gate_work_mJ": 0.000299121117208756,
+      "blademaster": {
+        "gamma_k": 0.25,
+        "gamma_c": 0.25,
+        "static_friction": 0.03,
+        "face_static_friction": 0.2,
+        "intact_neighbor_exclusion_mm": 4.0,
+        "max_concurrent_partners": 1,
+        "contact_steps": {
+          "tool_stick": 517302,
+          "tool_slip": 1412304,
+          "pair_stick": 39780,
+          "pair_slip": 66709
+        },
+        "signed_tangential_work_mJ": [
+          1.2823064495886782,
+          0.014704966521989948
+        ],
+        "peak_stored_spring_energy_mJ": [
+          6.494159606518224e-05,
+          3.344620381540153e-06
+        ]
+      },
+      "accepted_contact_work_mJ": {
+        "tool_tangent": 1.164306652205276,
+        "pair_tangent": -0.009447291882557622,
+        "tool_all": 1.1661740814288442,
+        "pair_all": -0.009433586739708306,
+        "gate_component": 0.0
+      },
+      "final_mechanical_energy_mJ": 0.0009605479589999999
+    },
+    "frictionless-indent": {
+      "sample_seed": 11,
+      "spacing_m": 0.001,
+      "grid_spacing_m": 0.002,
+      "dt_s": 5e-06,
+      "normal_impulse_scale": 0.25,
+      "downstroke_work_mJ": 1.0307866535622656,
+      "cycle_work_mJ": 0.07747061113592621,
+      "peak_window_Fz_N": 1.844179370891652,
+      "My_at_Fz_peak_Nm": 0.18743432423207196,
+      "min_J": 0.8908681273460388,
+      "max_momentum_error_Ns": 2.5349368767543493e-10,
+      "segment_entries": 0,
+      "max_inside_particles": 0,
+      "minimum_center_clearance_mm": 0.3726526047103107,
+      "threshold_reached": 0,
+      "cumulative_gate_work_mJ": 0.0,
+      "blademaster": {
+        "gamma_k": 0.25,
+        "gamma_c": 0.25,
+        "static_friction": 0.0,
+        "face_static_friction": 0.2,
+        "intact_neighbor_exclusion_mm": 4.0,
+        "max_concurrent_partners": 0,
+        "contact_steps": {
+          "tool_stick": 0,
+          "tool_slip": 47752,
+          "pair_stick": 0,
+          "pair_slip": 0
+        },
+        "signed_tangential_work_mJ": [
+          0.0,
+          0.0
+        ],
+        "peak_stored_spring_energy_mJ": [
+          0.0,
+          0.0
+        ]
+      },
+      "final_mechanical_energy_mJ": 0.0010078892600000001
+    }
+  },
+  "piece_probes": {
+    "half": {
+      "unloaded": [
+        {
+          "phase": "out",
+          "left_dy_mm": -0.011773684491345193,
+          "right_dy_mm": 0.011605913641687948,
+          "upper_gap_mm": 1.0609263554215431,
+          "lower_gap_mm": 0.999577110633254,
+          "pair_normal_impulse_Ns": 1.50599691184361e-06,
+          "end_pair_impulse_Ns": 0.0,
+          "tool_impulse_Ns": 0.0,
+          "stable_side": true
+        },
+        {
+          "phase": "back",
+          "left_dy_mm": -0.010570523954811506,
+          "right_dy_mm": 0.009926413440553006,
+          "upper_gap_mm": 1.0544722899794579,
+          "lower_gap_mm": 0.9997086599469185,
+          "pair_normal_impulse_Ns": 0.0,
+          "end_pair_impulse_Ns": 0.0,
+          "tool_impulse_Ns": 0.0,
+          "stable_side": true
+        },
+        {
+          "phase": "reopen",
+          "left_dy_mm": -0.011351275134074967,
+          "right_dy_mm": 0.010079485036840197,
+          "upper_gap_mm": 1.0561553062871099,
+          "lower_gap_mm": 0.9996513836085796,
+          "pair_normal_impulse_Ns": 0.0,
+          "end_pair_impulse_Ns": 0.0,
+          "tool_impulse_Ns": 0.0,
+          "stable_side": true
+        }
+      ],
+      "loaded": [
+        {
+          "phase": "out",
+          "left_dy_mm": 0.5638235015794635,
+          "right_dy_mm": 0.5885110003873706,
+          "upper_gap_mm": 1.063310308381915,
+          "lower_gap_mm": 0.9996090084314346,
+          "pair_normal_impulse_Ns": 1.4264202055080943e-06,
+          "end_pair_impulse_Ns": 0.0,
+          "tool_impulse_Ns": 0.0,
+          "stable_side": true
+        },
+        {
+          "phase": "back",
+          "left_dy_mm": -0.7942582597024739,
+          "right_dy_mm": -0.7750263903290033,
+          "upper_gap_mm": 1.0521585354581475,
+          "lower_gap_mm": 0.9997712913900614,
+          "pair_normal_impulse_Ns": 0.0,
+          "end_pair_impulse_Ns": 0.0,
+          "tool_impulse_Ns": 0.0,
+          "stable_side": true
+        },
+        {
+          "phase": "reopen",
+          "left_dy_mm": 3.4346531610935926,
+          "right_dy_mm": 3.4578440245240927,
+          "upper_gap_mm": 1.0593427577987313,
+          "lower_gap_mm": 0.9996694279834628,
+          "pair_normal_impulse_Ns": 0.0,
+          "end_pair_impulse_Ns": 0.0,
+          "tool_impulse_Ns": 0.0,
+          "stable_side": true
+        }
+      ],
+      "load_selection": "right material half",
+      "selection_changes_vs_initial_midplane": 0,
+      "physics_profile": "blademaster-single-cut",
+      "components": 1,
+      "clamp_and_gravity_enabled": false,
+      "right_external_force_N": 0.0033378246650132824,
+      "delta_out_mm": {
+        "left": 0.5755971860708087,
+        "right": 0.5769050867456826
+      }
+    },
+    "full-regular": {
+      "unloaded": [
+        {
+          "phase": "out",
+          "left_dy_mm": -0.009647760634834412,
+          "right_dy_mm": 0.009353538189316168,
+          "upper_gap_mm": 1.0436861775815487,
+          "lower_gap_mm": 1.0305375326424837,
+          "pair_normal_impulse_Ns": 1.6796884011460733e-07,
+          "end_pair_impulse_Ns": 0.0,
+          "tool_impulse_Ns": 0.0,
+          "stable_side": true
+        },
+        {
+          "phase": "back",
+          "left_dy_mm": -0.07731965888524428,
+          "right_dy_mm": 0.07619190728291869,
+          "upper_gap_mm": 1.2349114986136556,
+          "lower_gap_mm": 1.1080852709710598,
+          "pair_normal_impulse_Ns": 3.0760284531333726e-07,
+          "end_pair_impulse_Ns": 0.0,
+          "tool_impulse_Ns": 0.0,
+          "stable_side": true
+        },
+        {
+          "phase": "reopen",
+          "left_dy_mm": -0.1802561164367944,
+          "right_dy_mm": 0.17801857029553503,
+          "upper_gap_mm": 1.466722576878965,
+          "lower_gap_mm": 1.2855115346610546,
+          "pair_normal_impulse_Ns": 0.0,
+          "end_pair_impulse_Ns": 0.0,
+          "tool_impulse_Ns": 0.0,
+          "stable_side": true
+        }
+      ],
+      "loaded": [
+        {
+          "phase": "out",
+          "left_dy_mm": -0.004997680662199855,
+          "right_dy_mm": 1.1572057846933603,
+          "upper_gap_mm": 2.1863128058612347,
+          "lower_gap_mm": 2.1742938552051783,
+          "pair_normal_impulse_Ns": 8.595624155505188e-08,
+          "end_pair_impulse_Ns": 0.0,
+          "tool_impulse_Ns": 0.0,
+          "stable_side": true
+        },
+        {
+          "phase": "back",
+          "left_dy_mm": -0.9223040542565286,
+          "right_dy_mm": -0.6474640686064959,
+          "upper_gap_mm": 1.2927697971463203,
+          "lower_gap_mm": 1.2846351601183414,
+          "pair_normal_impulse_Ns": 4.0241388601147676e-05,
+          "end_pair_impulse_Ns": 0.0,
+          "tool_impulse_Ns": 0.0,
+          "stable_side": true
+        },
+        {
+          "phase": "reopen",
+          "left_dy_mm": -9.624280035495758,
+          "right_dy_mm": 16.515811905264854,
+          "upper_gap_mm": 27.207883074879646,
+          "lower_gap_mm": 27.108214795589447,
+          "pair_normal_impulse_Ns": 0.0,
+          "end_pair_impulse_Ns": 0.0,
+          "tool_impulse_Ns": 0.0,
+          "stable_side": true
+        }
+      ],
+      "already_open_push": {
+        "left_extra_mm": 2.533111220781592e-08,
+        "right_extra_mm": 0.28824229957535863,
+        "normal_contact_Ns": [
+          0.0,
+          0.0
+        ]
+      },
+      "load_selection": "right connected piece",
+      "selection_changes_vs_initial_midplane": 0,
+      "physics_profile": "blademaster-single-cut",
+      "components": 2,
+      "clamp_and_gravity_enabled": false,
+      "right_external_force_N": 0.0033378246650132824,
+      "delta_out_mm": {
+        "left": 0.004650079972634558,
+        "right": 1.1478522465040442
+      }
+    },
+    "full-11": {
+      "unloaded": [
+        {
+          "phase": "out",
+          "left_dy_mm": -3.173018805682659,
+          "right_dy_mm": 3.3546211197972298,
+          "upper_gap_mm": 8.564755320549011,
+          "lower_gap_mm": 6.367797963321209,
+          "pair_normal_impulse_Ns": 7.148565438686028e-05,
+          "end_pair_impulse_Ns": 0.0,
+          "tool_impulse_Ns": 0.0,
+          "stable_side": true
+        },
+        {
+          "phase": "back",
+          "left_dy_mm": -12.225911021232605,
+          "right_dy_mm": 12.925621122121811,
+          "upper_gap_mm": 27.29250118136406,
+          "lower_gap_mm": 24.743080139160156,
+          "pair_normal_impulse_Ns": 0.0,
+          "end_pair_impulse_Ns": 0.0,
+          "tool_impulse_Ns": 0.0,
+          "stable_side": true
+        },
+        {
+          "phase": "reopen",
+          "left_dy_mm": -24.209966883063316,
+          "right_dy_mm": 25.595523416996002,
+          "upper_gap_mm": 51.9745871424675,
+          "lower_gap_mm": 49.36443641781807,
+          "pair_normal_impulse_Ns": 0.0,
+          "end_pair_impulse_Ns": 0.0,
+          "tool_impulse_Ns": 0.0,
+          "stable_side": true
+        }
+      ],
+      "loaded": [
+        {
+          "phase": "out",
+          "left_dy_mm": -3.16311651840806,
+          "right_dy_mm": 4.496654029935598,
+          "upper_gap_mm": 9.696880355477333,
+          "lower_gap_mm": 7.499917410314083,
+          "pair_normal_impulse_Ns": 7.12654529630985e-05,
+          "end_pair_impulse_Ns": 0.0,
+          "tool_impulse_Ns": 0.0,
+          "stable_side": true
+        },
+        {
+          "phase": "back",
+          "left_dy_mm": -12.187601998448372,
+          "right_dy_mm": 11.316469870507717,
+          "upper_gap_mm": 25.645095854997635,
+          "lower_gap_mm": 23.09560216963291,
+          "pair_normal_impulse_Ns": 0.0,
+          "end_pair_impulse_Ns": 0.0,
+          "tool_impulse_Ns": 0.0,
+          "stable_side": true
+        },
+        {
+          "phase": "reopen",
+          "left_dy_mm": -24.13404732942581,
+          "right_dy_mm": 32.4089489877224,
+          "upper_gap_mm": 58.712102472782135,
+          "lower_gap_mm": 56.10188841819763,
+          "pair_normal_impulse_Ns": 0.0,
+          "end_pair_impulse_Ns": 0.0,
+          "tool_impulse_Ns": 0.0,
+          "stable_side": true
+        }
+      ],
+      "already_open_push": {
+        "left_extra_mm": 2.0765976438408273e-07,
+        "right_extra_mm": 0.28824323089793324,
+        "normal_contact_Ns": [
+          0.0,
+          0.0
+        ]
+      },
+      "load_selection": "right connected piece",
+      "selection_changes_vs_initial_midplane": 6,
+      "physics_profile": "blademaster-single-cut",
+      "components": 2,
+      "clamp_and_gravity_enabled": false,
+      "right_external_force_N": 0.003245107313207358,
+      "delta_out_mm": {
+        "left": 0.009902287274599075,
+        "right": 1.1420329101383686
+      }
+    },
+    "full-refined": {
+      "unloaded": [
+        {
+          "phase": "out",
+          "left_dy_mm": -5.533043295145035,
+          "right_dy_mm": 5.358351394534111,
+          "upper_gap_mm": 11.84132881462574,
+          "lower_gap_mm": 10.681170970201492,
+          "pair_normal_impulse_Ns": 0.00013585867085682407,
+          "end_pair_impulse_Ns": 0.0,
+          "tool_impulse_Ns": 0.0,
+          "stable_side": true
+        },
+        {
+          "phase": "back",
+          "left_dy_mm": -22.203955799341202,
+          "right_dy_mm": 21.532515063881874,
+          "upper_gap_mm": 44.99025270342827,
+          "lower_gap_mm": 43.38734596967697,
+          "pair_normal_impulse_Ns": 0.0,
+          "end_pair_impulse_Ns": 0.0,
+          "tool_impulse_Ns": 0.0,
+          "stable_side": true
+        },
+        {
+          "phase": "reopen",
+          "left_dy_mm": -44.272881001234055,
+          "right_dy_mm": 42.94382780790329,
+          "upper_gap_mm": 88.45847100019455,
+          "lower_gap_mm": 86.87235414981842,
+          "pair_normal_impulse_Ns": 0.0,
+          "end_pair_impulse_Ns": 0.0,
+          "tool_impulse_Ns": 0.0,
+          "stable_side": true
+        }
+      ],
+      "loaded": [
+        {
+          "phase": "out",
+          "left_dy_mm": -5.440704058855772,
+          "right_dy_mm": 6.418317090719938,
+          "upper_gap_mm": 12.803472578525543,
+          "lower_gap_mm": 11.652616783976555,
+          "pair_normal_impulse_Ns": 0.00013404545531459956,
+          "end_pair_impulse_Ns": 0.0,
+          "tool_impulse_Ns": 0.0,
+          "stable_side": true
+        },
+        {
+          "phase": "back",
+          "left_dy_mm": -21.830443292856216,
+          "right_dy_mm": 19.591690972447395,
+          "upper_gap_mm": 42.6764115691185,
+          "lower_gap_mm": 41.07259586453438,
+          "pair_normal_impulse_Ns": 0.0,
+          "end_pair_impulse_Ns": 0.0,
+          "tool_impulse_Ns": 0.0,
+          "stable_side": true
+        },
+        {
+          "phase": "reopen",
+          "left_dy_mm": -43.52714121341705,
+          "right_dy_mm": 49.09179359674454,
+          "upper_gap_mm": 93.86119246482849,
+          "lower_gap_mm": 92.27399528026581,
+          "pair_normal_impulse_Ns": 0.0,
+          "end_pair_impulse_Ns": 0.0,
+          "tool_impulse_Ns": 0.0,
+          "stable_side": true
+        }
+      ],
+      "already_open_push": {
+        "left_extra_mm": -5.262795060856362e-08,
+        "right_extra_mm": 0.2880629035644233,
+        "normal_contact_Ns": [
+          0.0,
+          0.0
+        ]
+      },
+      "load_selection": "right connected piece",
+      "selection_changes_vs_initial_midplane": 28,
+      "physics_profile": "blademaster-single-cut",
+      "components": 2,
+      "clamp_and_gravity_enabled": false,
+      "right_external_force_N": 0.0033407220822572175,
+      "delta_out_mm": {
+        "left": 0.09233923628926277,
+        "right": 1.0599656961858273
+      }
+    }
+  },
+  "repeat_max_axial_difference_N": 0.6594150697765144,
+  "scope": "Single vertical cut in a clamped elastic cucumber-pulp coupon. Paper equations, project material, tool, fixture, contact parameters and particle sampling. No matched real measurement."
+}

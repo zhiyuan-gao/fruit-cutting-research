@@ -1,0 +1,86 @@
+{
+  "seed": 0,
+  "force_feedback": true,
+  "reset": {
+    "fruit": "avocado",
+    "feed_m_s": 0.05,
+    "lane_mm": 0.0,
+    "height_offset_mm": 0.0,
+    "pitch_offset_deg": 0.0,
+    "material_profile": "literature-v2",
+    "blade_friction": [
+      0.03,
+      0.03
+    ],
+    "blade_damping_ratio": 0.0,
+    "numerics": {
+      "dt_s": 2e-06,
+      "requested_s": 2e-06,
+      "cfl_limit_s": 4.788707454964312e-06,
+      "grid_m": 0.001054,
+      "wave_speed_m_s": {
+        "Peel": 44.02022925444524,
+        "Pulp": 15.55317561743936
+      },
+      "cfl_enforced": true,
+      "normal_scale": 0.25,
+      "gamma_k": 0.25,
+      "topology_poll_ticks": 128
+    }
+  },
+  "material": {
+    "outer_layer_mm": 1.62,
+    "Peel": {
+      "density_kg_m3": 960,
+      "E_MPa": 1.3,
+      "nu": 0.32
+    },
+    "Pulp": {
+      "density_kg_m3": 980,
+      "E_MPa": 0.16,
+      "nu": 0.33
+    },
+    "basis": "Hass reference across batches. Mean peel thickness from morphometry Table 1. Ripe mesocarp compression endpoint from Fari\u00f1as et al. Peel modulus, both densities and both Poisson ratios are uncalibrated asset values.",
+    "sources": [
+      "https://repositorio.uchile.cl/bitstream/handle/2250/121671/jortiz.pdf?sequence=1",
+      "https://riunet.upv.es/entities/publication/190106d6-0d60-43a3-84cd-297b02d1387b/full"
+    ],
+    "mechanical_tests": {
+      "requested_step_s": 2e-06,
+      "stress_references": {},
+      "probe_reference": {
+        "tissue": "ripe Hass mesocarp",
+        "test": "flat cylindrical probe, equatorial slice, day 5 after storage at 20 \u00b0C",
+        "test_temperature_C": 4,
+        "diameter_mm": 6,
+        "sample_thickness_mm": 5,
+        "depth_mm": 0.6,
+        "rate_mm_min": 10,
+        "peak_N": 1.1,
+        "hold_s": 60,
+        "residual_N": 0.42
+      },
+      "source": "https://doi.org/10.1016/j.jfoodeng.2020.110266"
+    }
+  },
+  "stress_samples": [],
+  "policy": "fixed",
+  "steps": 28,
+  "terminated": false,
+  "truncated": true,
+  "min_J": -0.22775119543075562,
+  "knife_entries": 26,
+  "inside_particle_steps": 75440,
+  "max_displacement_mm": 27.090804044166095,
+  "reward": 0.0,
+  "scores": null,
+  "elapsed_sim_s": 0.824,
+  "diagnostics": {
+    "min_J": -0.22775119543075562,
+    "knife_entries": 26,
+    "inside_particle_steps": 75440,
+    "peak_force_N": 9.730872989166528,
+    "signed_tool_work_J": 0.049079989682568076,
+    "blade_dashpot_predictor_work_J": 0.0
+  }
+}

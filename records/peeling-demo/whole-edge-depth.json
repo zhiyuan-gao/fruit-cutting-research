@@ -1,0 +1,20 @@
+[
+  {
+    "maximum_under_edge_center_mm": 1.5032286409477087,
+    "maximum_under_any_edge_point_mm": 1.5488902415095138,
+    "approx_max_below_pre_stroke_body_mm": 1.5488902415095138,
+    "maximum_depth_solver_x_mm": -0.5000010132789612,
+    "time_ms": 21.462,
+    "transverse_edge_angle_deg_at_max": 0.0,
+    "reference": "Original, undeformed fruit, sampled stored stroke poses; depth approximated along local surface normal."
+  },
+  {
+    "maximum_under_edge_center_mm": 1.505663071000185,
+    "maximum_under_any_edge_point_mm": 3.924442960347783,
+    "approx_max_below_pre_stroke_body_mm": 2.8271667338677777,
+    "maximum_depth_solver_x_mm": -0.18091136872821179,
+    "time_ms": 303.67,
+    "transverse_edge_angle_deg_at_max": 8.100950054228274,
+    "reference": "Original, undeformed fruit, sampled stored stroke poses; depth approximated along local surface normal."
+  }
+]

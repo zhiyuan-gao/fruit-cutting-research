@@ -1,0 +1,51 @@
+{
+  "seed": 0,
+  "force_feedback": true,
+  "reset": {
+    "fruit": "avocado",
+    "lane_mm": 0.0,
+    "height_offset_mm": 0.0,
+    "pitch_offset_deg": 0.0
+  },
+  "policy": "fixed",
+  "steps": 28,
+  "terminated": true,
+  "truncated": false,
+  "min_J": 0.3855600357055664,
+  "knife_entries": 0,
+  "inside_particle_steps": 0,
+  "max_displacement_mm": 54.275164638526455,
+  "reward": 0.43742478941034896,
+  "scores": {
+    "target_skin_removed_fraction": 0.43742478941034896,
+    "target_columns_cleared_fraction": 0.07654320987654321,
+    "detached_pulp_mm3": 0.0,
+    "detached_pulp_fraction": 0.0,
+    "target_skin_volume_mm3": 396.101136,
+    "longest_strip_mm": 19.84
+  },
+  "elapsed_sim_s": 0.12114399999999999,
+  "diagnostics": {
+    "min_J": 0.3855600357055664,
+    "knife_entries": 0,
+    "inside_particle_steps": 0,
+    "peak_force_N": 10.715595635701902,
+    "signed_tool_work_J": 0.04543862305035543
+  },
+  "reference": {
+    "path": "outputs/peeling/stage-one/avocado/shallow.npz",
+    "scores": {
+      "target_skin_removed_fraction": 0.43922984356197353,
+      "target_columns_cleared_fraction": 0.07654320987654321,
+      "detached_pulp_mm3": 0.0,
+      "detached_pulp_fraction": 0.0,
+      "target_skin_volume_mm3": 396.101136,
+      "longest_strip_mm": 19.840000132918355
+    },
+    "mean_segment_force_relative_l2": 0.042299269050200816,
+    "mean_segment_torque_relative_l2": 0.02785936608222116,
+    "min_J": 0.3554997444152832,
+    "cut_bonds": 1138,
+    "current_cut_bonds": 1147
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "components": 3,
+  "outer_points_max_rise_from_start_mm": 91.29471588134766,
+  "strip_points": 340,
+  "peel_points": 340,
+  "last_bond_ms": 67.943,
+  "max_com_rise_mm": 86.5153393091853,
+  "end_com_rise_mm": 86.5153393091853,
+  "clear_tail_start_ms": 68.771,
+  "clear_tail_rise_mm": 81.47987404441022,
+  "clear_tail_peak_rise_mm": 81.47987404441022,
+  "first_clear_interval_vy_m_s": 1.8053978913107294,
+  "clear_tail_downward_accel_m_s2": 9.795470358609643
+}

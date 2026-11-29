@@ -1,0 +1,10 @@
+{
+  "sampled_poses": 707,
+  "full_tool_intersections": 0,
+  "min_clearance_mm": 0.12323028212896979,
+  "continuous_lower_bound_mm": 0.0009817845352204488,
+  "contact_bounds_solver_mm": null,
+  "pitch_deg": 24.0,
+  "half_length_m": 0.01984,
+  "contacts": []
+}

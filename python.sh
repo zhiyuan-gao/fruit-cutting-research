@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
 set -euo pipefail
+read -r launch_uptime_s _ < /proc/uptime
 root=$(cd "$(dirname "$0")" && pwd)
 mkdir -p "$root/.cache/home" "$root/.cache/kit/"{cache,data,logs}
 exec docker run --rm --ulimit core=0 --network none --runtime=nvidia --gpus all --env NVIDIA_DRIVER_CAPABILITIES=all --env XDG_CACHE_HOME=/workspace/.cache --user "$(id -u):$(id -g)" --group-add 1234 --env HOME=/workspace/.cache/home \
-  --mount "type=bind,src=$root,dst=/workspace" --workdir /workspace \
+  --env "PEELING_LAUNCH_UPTIME_S=$launch_uptime_s" --mount "type=bind,src=$root,dst=/workspace" --workdir /workspace \
   --mount "type=bind,src=$root/.cache/kit/cache,dst=/isaac-sim/kit/cache" \
   --mount "type=bind,src=$root/.cache/kit/data,dst=/isaac-sim/kit/data" \
   --mount "type=bind,src=$root/.cache/kit/logs,dst=/isaac-sim/kit/logs" \

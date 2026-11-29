@@ -1,0 +1,12 @@
+{
+  "advance_to_whole_cucumber": true,
+  "checks": {
+    "air_stays_intact_and_clear": true,
+    "all_material_volumes_positive": true,
+    "no_knife_entries_or_interior_centers": true,
+    "main_strip_detached_and_clear_of_crop": true,
+    "shallow_predominantly_skin": true,
+    "deeper_cut_removes_more_pulp": true,
+    "withdrawn_strip_impulse_independent": true
+  }
+}

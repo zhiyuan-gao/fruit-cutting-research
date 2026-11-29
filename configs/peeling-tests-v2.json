@@ -1,0 +1,28 @@
+{
+  "cucumber": {
+    "blade_friction": [0.34, 0.11],
+    "blade_friction_basis": "Static proxy from first slip of crushed peel on a metal plate (Babenko et al., Table 3). Sliding proxy from freshly cut cucumber on polished food-grade stainless steel at 0.75 m/s and about 1.3 kPa (Sheyina, sections 2.2 and 4.2).",
+    "blade_friction_sources": ["https://doi.org/10.56407/bs.agrarian/4.2023.18", "https://uacademic.info/download/file/0419U000906/dis.pdf"],
+    "requested_step_s": 0.000001,
+    "stress_references": {
+      "Peel": {"mode": "tension", "endpoint": "rupture", "nominal_MPa": 1.05, "sd_MPa": 0.42, "n": 15, "test": "Longitudinal strip, 30 ± 3 mm gauge, 1 mm/s."},
+      "Pulp": {"mode": "compression", "endpoint": "departure_from_linear_fit", "nominal_MPa": 0.20, "sd_MPa": 0.06, "n": 15, "test": "TA70 compression of tissue cylinders, 1 mm/s. Table 2 transition, distinct from maximum load."}
+    },
+    "probe_reference": {"tissue": "outer layer", "test": "needle puncture", "diameter_mm": 2, "sample_thickness_mm": 2.5, "rate_mm_s": 1, "peak_N": 8.2, "sd_N": 0.4, "n_fruits": 5},
+    "source": "https://doi.org/10.3390/agriculture16192113"
+  },
+  "apple": {
+    "requested_step_s": 0.000001,
+    "stress_references": {
+      "Peel": {"mode": "tension", "endpoint": "rupture", "nominal_MPa": 0.46, "rate_mm_min": 25},
+      "Pulp": {"mode": "compression", "endpoint": "rupture", "nominal_MPa": 0.31, "rate_mm_min": 25}
+    },
+    "source": "https://doi.org/10.3969/j.issn.1002-6819.2015.05.003"
+  },
+  "avocado": {
+    "requested_step_s": 0.000002,
+    "stress_references": {},
+    "probe_reference": {"tissue": "ripe Hass mesocarp", "test": "flat cylindrical probe, equatorial slice, day 5 after storage at 20 °C", "test_temperature_C": 4, "diameter_mm": 6, "sample_thickness_mm": 5, "depth_mm": 0.6, "rate_mm_min": 10, "peak_N": 1.1, "hold_s": 60, "residual_N": 0.42},
+    "source": "https://doi.org/10.1016/j.jfoodeng.2020.110266"
+  }
+}

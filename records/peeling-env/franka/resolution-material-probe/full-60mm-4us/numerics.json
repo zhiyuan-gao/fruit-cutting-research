@@ -1,0 +1,15 @@
+{
+  "dt_s": 4e-06,
+  "requested_s": 4e-06,
+  "cfl_limit_s": 1.0684211314568621e-05,
+  "grid_m": 0.002108,
+  "wave_speed_m_s": {
+    "Peel": 118.38028683271759,
+    "Pulp": 50.563500041280975
+  },
+  "cfl_enforced": true,
+  "normal_scale": 1.0,
+  "gamma_k": 1.0,
+  "topology_poll_ticks": 64,
+  "particle_spacing_mm": 1.6
+}

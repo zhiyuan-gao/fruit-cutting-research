@@ -1,0 +1,35 @@
+{
+  "seed": 3,
+  "force_feedback": true,
+  "reset": {
+    "fruit": "cucumber",
+    "lane_mm": -0.49722099942765074,
+    "height_offset_mm": -0.21055159472312024,
+    "pitch_offset_deg": 1.2050978608255876
+  },
+  "policy": "recover",
+  "steps": 28,
+  "terminated": true,
+  "truncated": false,
+  "min_J": 0.7231907844543457,
+  "knife_entries": 0,
+  "inside_particle_steps": 0,
+  "max_displacement_mm": 896.6068864860625,
+  "reward": 0.1644219977553311,
+  "scores": {
+    "target_skin_removed_fraction": 0.1644219977553311,
+    "target_columns_cleared_fraction": 0.0,
+    "detached_pulp_mm3": 0.0,
+    "detached_pulp_fraction": 0.0,
+    "target_skin_volume_mm3": 424.700496,
+    "longest_strip_mm": 17.359999999999996
+  },
+  "elapsed_sim_s": 0.12114399999999999,
+  "diagnostics": {
+    "min_J": 0.7231907844543457,
+    "knife_entries": 0,
+    "inside_particle_steps": 0,
+    "peak_force_N": 176.58020078670233,
+    "signed_tool_work_J": 0.051335243866377056
+  }
+}

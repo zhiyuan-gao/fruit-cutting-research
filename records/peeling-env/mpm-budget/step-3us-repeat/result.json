@@ -1,0 +1,79 @@
+{
+  "solver": "3D reference-grid TLMPM / MUSL",
+  "setting": "coarser-grid",
+  "cached_neighbors_and_poll_graph": false,
+  "scope": "fixed local patch, first two control intervals of archive path",
+  "particle_spacing_m": 0.00062,
+  "tissue_profile": "literature-v2",
+  "grid_m": 0.002108,
+  "dt_s": 3e-06,
+  "requested_dt_s": 3e-06,
+  "default_cfl_limit_s": 3.561403771522874e-06,
+  "step_courant": 0.16847289397445575,
+  "experimental_cfl_factor": 0.6,
+  "first_fault_replay": false,
+  "stop_reason": null,
+  "cfl_limit_s": 1.0684211314568621e-05,
+  "particles": 5931,
+  "skin_particles": 2817,
+  "sampled_span_mm": [
+    15.5,
+    6.2,
+    15.5
+  ],
+  "feed_m_s": 0.05,
+  "control_hz": 10,
+  "intervals": [
+    {
+      "physical_s": 0.099999,
+      "wall_s": 10.532208984950557,
+      "min_J": 0.7527140974998474,
+      "finite": true,
+      "contact_overflow": false,
+      "entries": 0,
+      "inside_particle_steps": 0,
+      "broken_total": 0,
+      "components": 1,
+      "mean_force_N": [
+        0.11115545771795024,
+        3.9806408418806623,
+        0.44439153331834047
+      ],
+      "mean_torque_Nm": [
+        0.14347782090480876,
+        -0.0033401200109350335,
+        -0.006414999702729743
+      ],
+      "work_J": 0.019484496521954088,
+      "peak_force_N": 36.08169937133789,
+      "contact_steps": 10300
+    },
+    {
+      "physical_s": 0.200001,
+      "wall_s": 11.981006892980076,
+      "min_J": 0.5505979657173157,
+      "finite": true,
+      "contact_overflow": false,
+      "entries": 2,
+      "inside_particle_steps": 21,
+      "broken_total": 87,
+      "components": 2,
+      "mean_force_N": [
+        -0.07286954497505527,
+        78.49150383138425,
+        1.8530927818165714
+      ],
+      "mean_torque_Nm": [
+        2.727545014857216,
+        0.002970130175453625,
+        0.07667925249203913
+      ],
+      "work_J": 0.03889001533120007,
+      "peak_force_N": 100.57525634765625,
+      "contact_steps": 33334
+    }
+  ],
+  "full_length_episode": false,
+  "wall_time_s": 25.07928888092283,
+  "wall_limit_s": 150
+}

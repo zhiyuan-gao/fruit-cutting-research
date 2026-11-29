@@ -1,0 +1,101 @@
+{
+  "cases": [
+    {
+      "spacing_mm": 0.2,
+      "particles": 8848,
+      "grid_mm": 0.34,
+      "failure": null,
+      "end_ms": 220.0,
+      "forward_ms": 128.0,
+      "skin_coverage": 1.0,
+      "skin_layers": [
+        1,
+        2
+      ],
+      "initial_skin_mm3": 3.1040000000000005,
+      "initial_pulp_mm3": 67.68000000000002,
+      "mean_binned_force_norm_N": 2.485639118965831,
+      "peak_binned_force_norm_N": 4.734696024345347,
+      "mean_axial_force_N": -0.38250596318164287,
+      "forward_external_work_mJ": 0.6759385323885955,
+      "min_J_valid": 0.659845232963562,
+      "knife_entries_valid": 161,
+      "max_simultaneous_inside": 24,
+      "sampled_center_penetration_mm": 0.03194973396603018,
+      "detached_piece_count": 1,
+      "detached_skin_mm3": 2.1440000000000006,
+      "detached_pulp_mm3": 9.504000000000003,
+      "detached_pulp_pct": 81.5934065934066,
+      "main_skin_piece": {
+        "points": 1456,
+        "pulp_mm3": 9.504000000000003,
+        "skin_mm3": 2.1440000000000006,
+        "span_z_mm": 4.2,
+        "split_ms": 108.42299999999999,
+        "earliest_possible_free_ms": 108.544,
+        "first_clear_sample_ms": 109.056,
+        "com_v_m_s": [
+          0.02402500058214314,
+          0.41823954089056276,
+          0.16545666887716856
+        ],
+        "com_speed_m_s": 0.4504191642162328
+      }
+    },
+    {
+      "spacing_mm": 0.1,
+      "particles": 70813,
+      "grid_mm": 0.17,
+      "failure": null,
+      "end_ms": 220.0,
+      "forward_ms": 128.0,
+      "skin_coverage": 1.0,
+      "skin_layers": [
+        2,
+        3
+      ],
+      "initial_skin_mm3": 3.1270000000000007,
+      "initial_pulp_mm3": 67.68600000000002,
+      "mean_binned_force_norm_N": 2.173965957842338,
+      "peak_binned_force_norm_N": 4.206166954189208,
+      "mean_axial_force_N": -0.3186002629271398,
+      "forward_external_work_mJ": 0.6161839026751381,
+      "min_J_valid": 0.6813932657241821,
+      "knife_entries_valid": 4485,
+      "max_simultaneous_inside": 740,
+      "sampled_center_penetration_mm": 0.2023763081524521,
+      "detached_piece_count": 1,
+      "detached_skin_mm3": 2.1890000000000005,
+      "detached_pulp_mm3": 10.041000000000002,
+      "detached_pulp_pct": 82.10139002452983,
+      "main_skin_piece": {
+        "points": 12230,
+        "pulp_mm3": 10.041000000000002,
+        "skin_mm3": 2.1890000000000005,
+        "span_z_mm": 4.300000000000001,
+        "split_ms": 111.9438,
+        "earliest_possible_free_ms": 112.12799999999999,
+        "first_clear_sample_ms": 112.63999999999999,
+        "com_v_m_s": [
+          -0.11544892242725746,
+          0.3748280743335226,
+          0.03696445646440009
+        ],
+        "com_speed_m_s": 0.39394277508275255
+      }
+    }
+  ],
+  "comparison": {
+    "common_force_bins": 64,
+    "common_forward_ms": 128,
+    "common_mean_force_norm_N": [
+      2.485639118965831,
+      2.173965957842338
+    ],
+    "common_peak_force_norm_N": [
+      4.734696024345347,
+      4.206166954189208
+    ],
+    "vector_curve_relative_L2": 0.14469470526059813
+  }
+}

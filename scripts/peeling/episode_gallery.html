@@ -1,0 +1,546 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>单刀削皮 · 实验回放</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --paper: #f6f5ef;
+        --ink: #192721;
+        --muted: #51635a;
+        --rule: #cbd2c6;
+        --accent: #205b45;
+        --tint: #e5eee3;
+        font-family:
+          Inter, "Noto Sans CJK SC", "Microsoft YaHei", system-ui, sans-serif;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--paper);
+        color: var(--ink);
+      }
+      main {
+        max-width: 1520px;
+        margin: auto;
+        padding: 26px clamp(16px, 4vw, 64px) 45px;
+      }
+      header,
+      .controls,
+      .row,
+      .fruit-tabs,
+      .player-head {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      header {
+        justify-content: space-between;
+        flex-wrap: wrap;
+        margin-bottom: 20px;
+      }
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+      h1 {
+        font-size: clamp(27px, 3vw, 42px);
+        letter-spacing: -0.045em;
+      }
+      h2 {
+        font-size: 20px;
+      }
+      h3 {
+        font-size: 16px;
+      }
+      .summary {
+        font-size: 14px;
+        color: var(--muted);
+        margin-top: 5px;
+      }
+      .fruit-tabs {
+        gap: 4px;
+        padding: 4px;
+        border: 1px solid var(--rule);
+        border-radius: 9px;
+        background: #eeeee6;
+      }
+      button,
+      select,
+      a {
+        font: inherit;
+      }
+      button,
+      a,
+      select {
+        touch-action: manipulation;
+      }
+      button {
+        cursor: pointer;
+      }
+      button:focus-visible,
+      a:focus-visible,
+      select:focus-visible {
+        outline: 3px solid #bb7b22;
+        outline-offset: 3px;
+      }
+      .fruit-tabs button {
+        border: 0;
+        border-radius: 6px;
+        padding: 9px 16px;
+        color: var(--muted);
+        background: transparent;
+        font-weight: 650;
+      }
+      .fruit-tabs button[aria-pressed="true"] {
+        background: var(--accent);
+        color: white;
+      }
+      button:disabled {
+        opacity: 0.38;
+        cursor: default;
+      }
+      .layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 240px;
+        gap: 16px;
+        align-items: stretch;
+      }
+      .player,
+      .episodes {
+        border: 1px solid var(--rule);
+        border-radius: 11px;
+        overflow: hidden;
+        background: #fcfcf7;
+      }
+      .player-head {
+        padding: 12px 16px;
+        justify-content: space-between;
+      }
+      .status {
+        border-radius: 4px;
+        color: #385441;
+        background: var(--tint);
+        padding: 3px 8px;
+        font-size: 12px;
+      }
+      .status.bad {
+        background: #fae4d5;
+        color: #8f371c;
+      }
+      video {
+        display: block;
+        width: 100%;
+        aspect-ratio: 1440/530;
+        background: #141e1e;
+      }
+      .controls {
+        padding: 9px 14px;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        font-size: 13px;
+        color: var(--muted);
+      }
+      .controls a {
+        color: var(--accent);
+      }
+      .controls select {
+        background: white;
+        border: 1px solid var(--rule);
+        padding: 3px;
+        border-radius: 4px;
+      }
+      .episodes {
+        padding: 12px;
+      }
+      .episodes h2 {
+        margin: 0 5px 8px;
+      }
+      .episode {
+        margin: 3px 0;
+        padding: 8px 10px;
+        text-align: left;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        width: 100%;
+        border: 1px solid transparent;
+        border-radius: 7px;
+        color: var(--ink);
+        background: transparent;
+      }
+      .episode[aria-pressed="true"] {
+        background: var(--tint);
+        border-color: #9bb9a1;
+      }
+      .episode:hover:enabled {
+        background: #eff2e9;
+      }
+      .episode b {
+        font-weight: 650;
+        font-size: 14px;
+      }
+      .episode small {
+        display: block;
+        font-size: 12px;
+        color: var(--muted);
+      }
+      .num {
+        font-variant-numeric: tabular-nums;
+        font-weight: 650;
+        color: var(--accent);
+        width: 19px;
+      }
+      .metrics {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        margin: 18px 0 10px;
+        border-top: 1px solid var(--rule);
+        border-bottom: 1px solid var(--rule);
+      }
+      .metric {
+        padding: 14px 12px 13px 0;
+      }
+      .metric small,
+      .detail {
+        color: var(--muted);
+        font-size: 13px;
+      }
+      .metric b {
+        display: block;
+        font-variant-numeric: tabular-nums;
+        font-size: clamp(19px, 2vw, 30px);
+      }
+      .detail {
+        line-height: 1.8;
+      }
+      .compare {
+        margin-top: 21px;
+      }
+      .compare h2 {
+        margin-bottom: 8px;
+      }
+      .scroll {
+        overflow-x: auto;
+      }
+      table {
+        border-collapse: collapse;
+        width: 100%;
+        text-align: right;
+        font-size: 13px;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+      }
+      th,
+      td {
+        padding: 8px 11px;
+        border-bottom: 1px solid #dce0d6;
+      }
+      th {
+        font-weight: 600;
+        color: var(--muted);
+      }
+      th:first-child,
+      td:first-child {
+        text-align: left;
+      }
+      tr.selected td {
+        background: var(--tint);
+      }
+      td button {
+        padding: 2px;
+        border: 0;
+        background: none;
+        text-decoration: underline;
+        color: var(--accent);
+      }
+      footer {
+        margin-top: 14px;
+        color: var(--muted);
+        font-size: 12px;
+        line-height: 1.65;
+      }
+      @media (max-width: 880px) {
+        .layout {
+          grid-template-columns: 1fr;
+        }
+        .episodes {
+          order: 2;
+        }
+        .episodes h2 {
+          display: none;
+        }
+        .options {
+          display: flex;
+          overflow-x: auto;
+          gap: 4px;
+        }
+        .episode {
+          width: auto;
+          min-width: 115px;
+        }
+        .metrics {
+          margin-top: 12px;
+        }
+      }
+      @media (max-width: 560px) {
+        main {
+          padding-top: 15px;
+        }
+        header {
+          gap: 10px;
+        }
+        .fruit-tabs {
+          width: 100%;
+        }
+        .fruit-tabs button {
+          flex: 1;
+        }
+        .metrics {
+          grid-template-columns: repeat(2, 1fr);
+        }
+        .metric {
+          padding: 9px 0;
+        }
+        .player-head {
+          padding: 9px 11px;
+        }
+        .player-head h2 {
+          font-size: 16px;
+        }
+        .controls {
+          gap: 5px;
+        }
+        th,
+        td {
+          padding: 7px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <div>
+          <h1>单刀削皮回放</h1>
+          <p id="summary" class="summary"></p>
+        </div>
+        <nav id="fruits" class="fruit-tabs" aria-label="选择水果"></nav>
+      </header>
+      <div class="layout">
+        <section class="player" aria-label="视频回放">
+          <div class="player-head">
+            <h2 id="title"></h2>
+            <span class="status" id="status"></span>
+          </div>
+          <video
+            id="video"
+            controls
+            playsinline
+            preload="metadata"
+            aria-label="削皮运动慢放"
+          ></video>
+          <div class="controls">
+            <span>慢动作 · 画面标注仿真时间</span>
+            <div class="row">
+              <label
+                >播放速度
+                <select id="speed">
+                  <option value=".5">0.5×</option>
+                  <option value="1" selected>1×</option>
+                  <option value="2">2×</option>
+                </select></label
+              ><a id="download" download>保存 MP4</a>
+            </div>
+          </div>
+        </section>
+        <aside class="episodes">
+          <h2>选择回合</h2>
+          <div id="episodes" class="options"></div>
+        </aside>
+      </div>
+      <div id="metrics" class="metrics" aria-live="polite"></div>
+      <p id="detail" class="detail"></p>
+      <section class="compare">
+        <h2 id="compare-title"></h2>
+        <div class="scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>回合</th>
+                <th>起刀高度偏移</th>
+                <th>起刀角偏移</th>
+                <th>去皮体积比</th>
+                <th>目标带削净率</th>
+                <th>脱离果肉</th>
+                <th>峰值反力</th>
+              </tr>
+            </thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+      </section>
+      <footer>
+        本批动作由脚本给出，纠偏依据刀具相对参考刀路的高度和角度。种子 7
+        对应偏高组，种子 3 对应偏低组。目标带为 28 × 6
+        mm。去皮体积比是带内已脱离的果皮占初始果皮的比例。削净率按带内完全去皮的采样列计算。最大位移取各控制段末所有材料点的最大值，包含小碎屑。整果视图的试块外果身固定。力和位移为仿真值。
+      </footer>
+    </main>
+    <script type="application/json" id="manifest">
+      __MANIFEST__
+    </script>
+    <script>
+      const runs = JSON.parse(document.getElementById("manifest").textContent),
+        names = { cucumber: "黄瓜", apple: "苹果", avocado: "牛油果" };
+      const $ = (id) => document.getElementById(id),
+        v = $("video"),
+        pct = (x) => (100 * x).toFixed(1) + "%",
+        fmt = (x, n = 1) => (x == null ? "—" : x.toFixed(n)),
+        signed = (x, n) => (x > 0 ? "+" : "") + x.toFixed(n);
+      let current = null,
+        url = null;
+      function btn(text, handler) {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.textContent = text;
+        b.onclick = handler;
+        return b;
+      }
+      function nav(f, i) {
+        if (location.hash.slice(1) === f + "-" + i) return;
+        location.hash = f + "-" + i;
+      }
+      function activate() {
+        const match =
+          runs.find((r) => r.key === location.hash.slice(1)) || runs[0];
+        if (!match || match === current) return;
+        const play = current && !v.paused && !v.ended;
+        current = match;
+        const { fruit, n, title, r } = match,
+          s = r.scores,
+          a = r.reset;
+        $("fruits").replaceChildren(
+          ...Object.keys(names).map((f) => {
+            const group = runs.filter((e) => e.fruit === f),
+              b = btn(names[f], () =>
+                nav(f, group.some((e) => e.n === n) ? n : group[0].n),
+              );
+            b.disabled = !group.length;
+            b.setAttribute("aria-pressed", f === fruit);
+            return b;
+          }),
+        );
+        const data = runs.filter((e) => e.fruit === fruit);
+        $("episodes").replaceChildren(
+          ...data.map((x) => {
+            const b = btn("", () => nav(fruit, x.n));
+            b.className = "episode";
+            b.setAttribute("aria-pressed", x.n === n);
+            b.innerHTML =
+              '<span class="num">' +
+              String(x.n).padStart(2, "0") +
+              "</span><span><b>" +
+              x.title +
+              "</b><small>" +
+              x.note +
+              (x.r.truncated ? " · 数值截断" : "") +
+              "</small></span>";
+            return b;
+          }),
+        );
+        $("title").textContent = names[fruit] + " · 回合 " + n + " · " + title;
+        $("status").textContent = r.truncated ? "数值截断" : "完成撤刀";
+        $("status").className = r.truncated ? "status bad" : "status";
+        if (url) {
+          v.pause();
+          v.removeAttribute("src");
+          v.load();
+          URL.revokeObjectURL(url);
+        }
+        const bytes = Uint8Array.from(
+          atob($("media-" + match.key).textContent.trim()),
+          (c) => c.charCodeAt(0),
+        );
+        url = URL.createObjectURL(new Blob([bytes], { type: "video/mp4" }));
+        v.poster = match.poster;
+        v.src = url;
+        v.load();
+        v.playbackRate = Number($("speed").value);
+        if (play) v.play().catch(() => {});
+        $("download").href = url;
+        $("download").download = fruit + "-episode-" + n + ".mp4";
+        const fields = [
+          ["目标带去皮体积比", s ? pct(s.target_skin_removed_fraction) : "—"],
+          ["连续皮条长度", s ? fmt(s.longest_strip_mm, 2) + " mm" : "—"],
+          ["脱离果肉体积", s ? fmt(s.detached_pulp_mm3, 2) + " mm³" : "—"],
+          ["材料点最大位移", fmt(r.max_displacement_mm) + " mm"],
+        ];
+        $("metrics").replaceChildren(
+          ...fields.map(([k, val]) => {
+            let d = document.createElement("div");
+            d.className = "metric";
+            d.innerHTML = "<small>" + k + "</small><b>" + val + "</b>";
+            return d;
+          }),
+        );
+        $("detail").textContent =
+          "横向刀路偏移 " +
+          signed(a.lane_mm, 2) +
+          " mm　·　起刀高度偏移 " +
+          signed(a.height_offset_mm, 2) +
+          " mm　·　起刀角偏移 " +
+          signed(a.pitch_offset_deg, 2) +
+          "°　·　刀内粒心进入 " +
+          r.knife_entries +
+          " 次　·　最小局部体积比 " +
+          fmt(r.min_J, 3) +
+          "　·　" +
+          r.steps +
+          "/" + (a.planned_actions ?? 28) + " 个动作。";
+        if (r.truncated) {
+          $("detail").textContent += r.min_J !== null && r.min_J <= 0
+            ? "材料出现局部体积翻转，去皮成绩留空。"
+            : "数值检查触发截断，去皮成绩留空。";
+        }
+        $("compare-title").textContent = names[fruit] + "的回合对比";
+        $("rows").replaceChildren(
+          ...data.map((x) => {
+            const tr = document.createElement("tr"),
+              z = x.r,
+              m = z.scores,
+              t = z.reset;
+            if (x.n === n) tr.className = "selected";
+            const first = tr.insertCell();
+            first.append(btn(x.n + " · " + x.title, () => nav(fruit, x.n)));
+            for (const val of [
+              signed(t.height_offset_mm, 2) + " mm",
+              signed(t.pitch_offset_deg, 2) + "°",
+              m ? pct(m.target_skin_removed_fraction) : "—",
+              m ? pct(m.target_columns_cleared_fraction) : "—",
+              m ? fmt(m.detached_pulp_mm3, 2) + " mm³" : "—",
+              fmt(z.diagnostics.peak_force_N) + " N",
+            ])
+              tr.insertCell().textContent = val;
+            return tr;
+          }),
+        );
+      }
+      $("summary").textContent =
+        "已收录 " +
+        runs.length +
+        " / 15 个仿真回合。每种水果含参考刀路，以及偏高、偏低起刀时保持与纠偏的配对试验。";
+      $("speed").onchange = () => (v.playbackRate = Number($("speed").value));
+      window.addEventListener("hashchange", activate);
+    </script>
+    __VIDEOS__
+    <script>
+      activate();
+    </script>
+  </body>
+</html>

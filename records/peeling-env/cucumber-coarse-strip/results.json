@@ -1,0 +1,175 @@
+[
+  {
+    "depth_mm": 3.8,
+    "points": 14783,
+    "spacing_mm": 1.0,
+    "mass_g": 14.612890000000002,
+    "wall_s": 111.5970036709914,
+    "grid_mm": 2.108,
+    "dt_us": 4.0,
+    "completed": true,
+    "minimum_volume_ratio": 0.29861125349998474,
+    "particle_entries": 0,
+    "first_particle_entry_s": null,
+    "first_inversion_s": null,
+    "advance_at_fault_mm": null,
+    "stopped_at_s": 0.824,
+    "force_measured_through_s": 0.5599999999999999,
+    "forward_force": {
+      "mean_vector_N": [
+        0.5932470242830001,
+        152.37257844621485,
+        0.07424180159432558
+      ],
+      "mean_vector_norm_N": 152.3737514016926,
+      "largest_window_norm_N": 267.305020334721
+    },
+    "maximum_displacement_mm_at_last_saved_valid_frame": 3277.015170765526,
+    "peak_sampled_main_center_of_mass_rise_from_rest_mm": 137.9587851250263,
+    "size_of_piece_with_farthest_point": 1,
+    "components_at_last_valid_step": [
+      14151,
+      631,
+      1
+    ],
+    "cut_bonds_at_last_valid_step": 414,
+    "main_strip_at_forward_end": {
+      "length_mm": 18.0,
+      "width_mm": 21.0,
+      "skin_points": 592,
+      "pulp_points": 39,
+      "pulp_volume_mm3": 39.0,
+      "footprint_columns": 312,
+      "columns_with_pulp": 39,
+      "mean_pulp_thickness_mm": 0.125,
+      "pulp_volume_fraction": 0.061806656101426306,
+      "detached_points_outside_main": 1
+    },
+    "main_strip_at_episode_end": {
+      "length_mm": 18.0,
+      "width_mm": 21.0,
+      "skin_points": 592,
+      "pulp_points": 39,
+      "pulp_volume_mm3": 39.0,
+      "footprint_columns": 312,
+      "columns_with_pulp": 39,
+      "mean_pulp_thickness_mm": 0.125,
+      "pulp_volume_fraction": 0.061806656101426306,
+      "detached_points_outside_main": 1
+    },
+    "material_scores": {
+      "target_skin_removed_fraction": 0.545816733067729,
+      "target_columns_cleared_fraction": 0.4433497536945813,
+      "initial_target_skin_column_coverage": 1.0,
+      "detached_pulp_mm3": 39.0,
+      "detached_pulp_fraction": 0.061708860759493674,
+      "target_skin_volume_mm3": 502.0,
+      "longest_strip_mm": 18.000000000000004
+    }
+  },
+  {
+    "depth_mm": 4.4,
+    "points": 14783,
+    "spacing_mm": 1.0,
+    "mass_g": 14.612890000000002,
+    "wall_s": 111.35891777498182,
+    "grid_mm": 2.108,
+    "dt_us": 4.0,
+    "completed": true,
+    "minimum_volume_ratio": 0.19821108877658844,
+    "particle_entries": 0,
+    "first_particle_entry_s": null,
+    "first_inversion_s": null,
+    "advance_at_fault_mm": null,
+    "stopped_at_s": 0.824,
+    "force_measured_through_s": 0.5599999999999999,
+    "forward_force": {
+      "mean_vector_N": [
+        0.017731146521052905,
+        171.93750458544253,
+        0.4463102648121267
+      ],
+      "mean_vector_norm_N": 171.93808475819168,
+      "largest_window_norm_N": 315.685348322906
+    },
+    "maximum_displacement_mm_at_last_saved_valid_frame": 3904.6425726828143,
+    "peak_sampled_main_center_of_mass_rise_from_rest_mm": 189.02320535510674,
+    "size_of_piece_with_farthest_point": 1,
+    "components_at_last_valid_step": [
+      13791,
+      991,
+      1
+    ],
+    "cut_bonds_at_last_valid_step": 510,
+    "main_strip_at_forward_end": {
+      "length_mm": 18.0,
+      "width_mm": 24.0,
+      "skin_points": 825,
+      "pulp_points": 166,
+      "pulp_volume_mm3": 166.0,
+      "footprint_columns": 374,
+      "columns_with_pulp": 129,
+      "mean_pulp_thickness_mm": 0.44385026737967914,
+      "pulp_volume_fraction": 0.16750756811301715,
+      "detached_points_outside_main": 1
+    },
+    "main_strip_at_episode_end": {
+      "length_mm": 18.0,
+      "width_mm": 24.0,
+      "skin_points": 825,
+      "pulp_points": 166,
+      "pulp_volume_mm3": 166.0,
+      "footprint_columns": 374,
+      "columns_with_pulp": 129,
+      "mean_pulp_thickness_mm": 0.44385026737967914,
+      "pulp_volume_fraction": 0.16750756811301715,
+      "detached_points_outside_main": 1
+    },
+    "material_scores": {
+      "target_skin_removed_fraction": 0.6075697211155379,
+      "target_columns_cleared_fraction": 0.5714285714285714,
+      "initial_target_skin_column_coverage": 1.0,
+      "detached_pulp_mm3": 166.0,
+      "detached_pulp_fraction": 0.16733870967741934,
+      "target_skin_volume_mm3": 502.0,
+      "longest_strip_mm": 18.000000000000004
+    }
+  },
+  {
+    "depth_mm": 6.0,
+    "points": 14783,
+    "spacing_mm": 1.0,
+    "mass_g": 14.612890000000002,
+    "wall_s": 16.78361073799897,
+    "grid_mm": 2.108,
+    "dt_us": 4.0,
+    "completed": false,
+    "minimum_volume_ratio": -0.01006581261754036,
+    "particle_entries": 0,
+    "first_particle_entry_s": null,
+    "first_inversion_s": 0.111312,
+    "advance_at_fault_mm": 5.565600000000001,
+    "stopped_at_s": 0.11136,
+    "force_measured_through_s": 0.11,
+    "forward_force": {
+      "mean_vector_N": [
+        0.16238693689833364,
+        97.65741248578092,
+        4.578089308608632
+      ],
+      "mean_vector_norm_N": 97.76479675554403,
+      "largest_window_norm_N": 400.74209809564337
+    },
+    "maximum_displacement_mm_at_last_saved_valid_frame": 30.513522737800756,
+    "peak_sampled_main_center_of_mass_rise_from_rest_mm": null,
+    "size_of_piece_with_farthest_point": 1,
+    "components_at_last_valid_step": [
+      14782,
+      1
+    ],
+    "cut_bonds_at_last_valid_step": 64,
+    "main_strip_at_forward_end": null,
+    "main_strip_at_episode_end": null,
+    "material_scores": null
+  }
+]

@@ -1,0 +1,4773 @@
+{
+  "protocol": {
+    "seeds": [
+      11,
+      23,
+      37,
+      53,
+      71
+    ],
+    "speed_m_s": 0.05,
+    "dt_s": 5e-06,
+    "grid_spacing_mm": 2,
+    "keff_J_m2": 80,
+    "material_sample": "seed-2026 cucumber Pulp, homogeneous elastic 6 x 12 x 6 mm",
+    "material": {
+      "mode": "soft_mpm",
+      "density_kg_m3": 965.8057479783803,
+      "E_MPa": 1.6423175876085674,
+      "nu": 0.3490658209544148
+    },
+    "friction": 0.03,
+    "cut_depth_mm": {
+      "indent": 1.1,
+      "full": 7.0
+    },
+    "fixture": "Reference grid nodes at |Y| >= 5 mm clamped (first active row at 6 mm on the 2 mm grid), gravity off.",
+    "layout": "One material point per cell. Independent XZ column pairs move in opposite Y directions by up to 0.45 spacing; outer Y columns stay fixed. Depth samples use 1 ms force windows. Regular is a deterministic control; seeded statistics use five layouts, repeats are excluded.",
+    "contact_model": "Particle sphere, radius half its sampling pitch. Spatial study refines particle sampling only. Fixed centered knife and grid, pure elastic coupon, unchanged clamps and total material mass.",
+    "parts": "Signed work by the moving knife. Front normal is classified geometrically ahead of the edge, other normal includes all remaining normals. Friction is its axial contribution to tool work. Cap adjustment is the signed difference after clipping. These four terms sum to external downstroke work; none is an independent fracture-energy measurement.",
+    "quadrature": "Intact mode only. Fixed contact samples move on the material grid. Their volume weights enter the existing penalty and friction laws without adding mass or another contact force. Contact seed and pitch controls vary these samples alone."
+  },
+  "runs": {
+    "1": {
+      "regular/indent": {
+        "work_mJ": 0.17715648090879405,
+        "parts_mJ": {
+          "front_normal": 0.00041220457417702466,
+          "other_normal": 0.14429158408288947,
+          "friction": 0.03245269003064005,
+          "cap_adjustment": 0.0
+        },
+        "by_depth_mJ": {
+          "-1..0": {
+            "front_normal": 0.0,
+            "other_normal": 0.0,
+            "friction": 0.0,
+            "cap_adjustment": 0.0
+          },
+          "0..1.1": {
+            "front_normal": 0.0004122045741770247,
+            "other_normal": 0.14429158408288956,
+            "friction": 0.032452690030640094,
+            "cap_adjustment": 0.0
+          }
+        },
+        "peak_Fz_N": 0.5184026704228017,
+        "gate_active": false,
+        "allocated_budget_mJ": null,
+        "swept_area_mm2": null,
+        "sides_at_full_depth": [
+          432,
+          0,
+          0
+        ],
+        "min_J": 0.9866434931755066,
+        "particle_entries": 0,
+        "downstroke_entries": 0,
+        "downstroke_inside_steps": 0,
+        "inside_steps": 0,
+        "max_simultaneously_inside": 0,
+        "gate_budget_used_mJ": 0.0,
+        "threshold_reached": 0,
+        "momentum_residual_Ns": 1.8884907534216012e-11,
+        "cycle_energy_residual_mJ": 0.05626907788532824,
+        "point_reintegration_samples": 0
+      },
+      "regular/full": {
+        "work_mJ": 2.8090358441686853,
+        "parts_mJ": {
+          "front_normal": 0.00040194822046937795,
+          "other_normal": 2.183390550195695,
+          "friction": 0.6252433372837152,
+          "cap_adjustment": 0.0
+        },
+        "by_depth_mJ": {
+          "-1..0": {
+            "front_normal": 0.0,
+            "other_normal": 0.0,
+            "friction": 0.0,
+            "cap_adjustment": 0.0
+          },
+          "0..1.1": {
+            "front_normal": 0.00040194822046937806,
+            "other_normal": 0.011891390879276154,
+            "friction": 0.0035209036893581527,
+            "cap_adjustment": 0.0
+          },
+          "1.1..3": {
+            "front_normal": 0.0,
+            "other_normal": 0.1919265165973627,
+            "friction": 0.05402251177480527,
+            "cap_adjustment": 0.0
+          },
+          "3..6": {
+            "front_normal": 0.0,
+            "other_normal": 1.2087900843738453,
+            "friction": 0.3463061491430608,
+            "cap_adjustment": 0.0
+          },
+          "6..7": {
+            "front_normal": 0.0,
+            "other_normal": 0.7707825583452177,
+            "friction": 0.22139377267649252,
+            "cap_adjustment": 0.0
+          }
+        },
+        "peak_Fz_N": 1.1188050216333068,
+        "gate_active": true,
+        "allocated_budget_mJ": null,
+        "swept_area_mm2": null,
+        "sides_at_full_depth": [
+          0,
+          216,
+          216
+        ],
+        "min_J": 0.9242216348648071,
+        "particle_entries": 0,
+        "downstroke_entries": 0,
+        "downstroke_inside_steps": 0,
+        "inside_steps": 0,
+        "max_simultaneously_inside": 0,
+        "gate_budget_used_mJ": 0.0003090577020969931,
+        "threshold_reached": 0,
+        "momentum_residual_Ns": 4.851821825524142e-10,
+        "cycle_energy_residual_mJ": 1.243218497718267,
+        "point_reintegration_samples": 0
+      },
+      "seed-11/indent": {
+        "work_mJ": 1.0159883094603417,
+        "parts_mJ": {
+          "front_normal": 0.9443723511897597,
+          "other_normal": 0.06013981297412484,
+          "friction": 0.01147612565496256,
+          "cap_adjustment": 0.0
+        },
+        "by_depth_mJ": {
+          "-1..0": {
+            "front_normal": 0.0,
+            "other_normal": 0.0,
+            "friction": 0.0,
+            "cap_adjustment": 0.0
+          },
+          "0..1.1": {
+            "front_normal": 0.9443723511897595,
+            "other_normal": 0.06013981297412485,
+            "friction": 0.011476125654962564,
+            "cap_adjustment": 0.0
+          }
+        },
+        "peak_Fz_N": 1.8635329470271245,
+        "gate_active": false,
+        "allocated_budget_mJ": null,
+        "swept_area_mm2": null,
+        "sides_at_full_depth": [
+          432,
+          0,
+          0
+        ],
+        "min_J": 0.8691147565841675,
+        "particle_entries": 0,
+        "downstroke_entries": 0,
+        "downstroke_inside_steps": 0,
+        "inside_steps": 0,
+        "max_simultaneously_inside": 0,
+        "gate_budget_used_mJ": 0.0,
+        "threshold_reached": 0,
+        "momentum_residual_Ns": 2.1145270295588366e-10,
+        "cycle_energy_residual_mJ": 0.07115266688397653,
+        "point_reintegration_samples": 0
+      },
+      "seed-11/full": {
+        "work_mJ": 11.270781277991887,
+        "parts_mJ": {
+          "front_normal": 10.466698829348523,
+          "other_normal": 2.8828965615034874,
+          "friction": 0.09906086496281367,
+          "cap_adjustment": -2.1778751479923866
+        },
+        "by_depth_mJ": {
+          "-1..0": {
+            "front_normal": 0.0,
+            "other_normal": 0.0,
+            "friction": 0.0,
+            "cap_adjustment": 0.0
+          },
+          "0..1.1": {
+            "front_normal": 1.3376254084161765,
+            "other_normal": 0.012255438317776424,
+            "friction": 0.009408178826608694,
+            "cap_adjustment": -0.42031856905566656
+          },
+          "1.1..3": {
+            "front_normal": 2.2273516507265168,
+            "other_normal": 0.3618827132262581,
+            "friction": -0.004547645745189843,
+            "cap_adjustment": -0.3134995071428115
+          },
+          "3..6": {
+            "front_normal": 5.646423959750657,
+            "other_normal": 1.6781840393434777,
+            "friction": 0.0810110586050794,
+            "cap_adjustment": -1.1479143466655017
+          },
+          "6..7": {
+            "front_normal": 1.255297810455147,
+            "other_normal": 0.8305743706159774,
+            "friction": 0.013189273276315028,
+            "cap_adjustment": -0.2961427251284121
+          }
+        },
+        "peak_Fz_N": 3.9294614998652833,
+        "gate_active": true,
+        "allocated_budget_mJ": null,
+        "swept_area_mm2": null,
+        "sides_at_full_depth": [
+          0,
+          219,
+          213
+        ],
+        "min_J": 0.7990614771842957,
+        "particle_entries": 0,
+        "downstroke_entries": 0,
+        "downstroke_inside_steps": 0,
+        "inside_steps": 0,
+        "max_simultaneously_inside": 0,
+        "gate_budget_used_mJ": 2.2971158074938103,
+        "threshold_reached": 27,
+        "momentum_residual_Ns": 1.3247036992629512e-09,
+        "cycle_energy_residual_mJ": 8.177527770600289,
+        "point_reintegration_samples": 0
+      },
+      "seed-23/indent": {
+        "work_mJ": 1.2740616378141834,
+        "parts_mJ": {
+          "front_normal": 1.175893154711094,
+          "other_normal": 0.062130387429704115,
+          "friction": 0.03603807428905588,
+          "cap_adjustment": 0.0
+        },
+        "by_depth_mJ": {
+          "-1..0": {
+            "front_normal": 0.0,
+            "other_normal": 0.0,
+            "friction": 0.0,
+            "cap_adjustment": 0.0
+          },
+          "0..1.1": {
+            "front_normal": 1.175893154711094,
+            "other_normal": 0.062130387429704115,
+            "friction": 0.03603807428905585,
+            "cap_adjustment": 0.0
+          }
+        },
+        "peak_Fz_N": 2.108791402861243,
+        "gate_active": false,
+        "allocated_budget_mJ": null,
+        "swept_area_mm2": null,
+        "sides_at_full_depth": [
+          432,
+          0,
+          0
+        ],
+        "min_J": 0.8835082650184631,
+        "particle_entries": 0,
+        "downstroke_entries": 0,
+        "downstroke_inside_steps": 0,
+        "inside_steps": 0,
+        "max_simultaneously_inside": 0,
+        "gate_budget_used_mJ": 0.0,
+        "threshold_reached": 0,
+        "momentum_residual_Ns": 6.438491544691693e-10,
+        "cycle_energy_residual_mJ": 0.2374237141671634,
+        "point_reintegration_samples": 0
+      },
+      "seed-23/full": {
+        "work_mJ": 9.461123833349848,
+        "parts_mJ": {
+          "front_normal": 6.966611264157198,
+          "other_normal": 2.9162740411619024,
+          "friction": -0.04815696438137103,
+          "cap_adjustment": -0.3736046250735634
+        },
+        "by_depth_mJ": {
+          "-1..0": {
+            "front_normal": 0.0,
+            "other_normal": 0.0,
+            "friction": 0.0,
+            "cap_adjustment": 0.0
+          },
+          "0..1.1": {
+            "front_normal": 1.171481661987528,
+            "other_normal": 0.017569724273647225,
+            "friction": 0.027019749229435525,
+            "cap_adjustment": -0.0336072913313501
+          },
+          "1.1..3": {
+            "front_normal": 1.1844312892865707,
+            "other_normal": 0.39265659877685266,
+            "friction": -0.0028319121665051905,
+            "cap_adjustment": -0.026224241840111517
+          },
+          "3..6": {
+            "front_normal": 3.1090766896263666,
+            "other_normal": 1.7108735523493124,
+            "friction": -0.05703810237761564,
+            "cap_adjustment": -0.2993971967902631
+          },
+          "6..7": {
+            "front_normal": 1.5016216232567103,
+            "other_normal": 0.7951741657620914,
+            "friction": -0.015306699066686136,
+            "cap_adjustment": -0.014375895111840009
+          }
+        },
+        "peak_Fz_N": 3.3672534718789393,
+        "gate_active": true,
+        "allocated_budget_mJ": null,
+        "swept_area_mm2": null,
+        "sides_at_full_depth": [
+          0,
+          217,
+          215
+        ],
+        "min_J": 0.8567119836807251,
+        "particle_entries": 0,
+        "downstroke_entries": 0,
+        "downstroke_inside_steps": 0,
+        "inside_steps": 0,
+        "max_simultaneously_inside": 0,
+        "gate_budget_used_mJ": 1.9396727509501943,
+        "threshold_reached": 19,
+        "momentum_residual_Ns": 5.483050060405772e-10,
+        "cycle_energy_residual_mJ": 6.499296027366713,
+        "point_reintegration_samples": 0
+      },
+      "seed-37/indent": {
+        "work_mJ": 1.1910027771857012,
+        "parts_mJ": {
+          "front_normal": 1.1564343781388622,
+          "other_normal": 0.02511051995597311,
+          "friction": 0.009457856449626706,
+          "cap_adjustment": 0.0
+        },
+        "by_depth_mJ": {
+          "-1..0": {
+            "front_normal": 0.0,
+            "other_normal": 0.0,
+            "friction": 0.0,
+            "cap_adjustment": 0.0
+          },
+          "0..1.1": {
+            "front_normal": 1.1564343781388597,
+            "other_normal": 0.025110519955973132,
+            "friction": 0.009457856449626711,
+            "cap_adjustment": 0.0
+          }
+        },
+        "peak_Fz_N": 2.10789313132409,
+        "gate_active": false,
+        "allocated_budget_mJ": null,
+        "swept_area_mm2": null,
+        "sides_at_full_depth": [
+          432,
+          0,
+          0
+        ],
+        "min_J": 0.8934215903282166,
+        "particle_entries": 0,
+        "downstroke_entries": 0,
+        "downstroke_inside_steps": 0,
+        "inside_steps": 0,
+        "max_simultaneously_inside": 0,
+        "gate_budget_used_mJ": 0.0,
+        "threshold_reached": 0,
+        "momentum_residual_Ns": 2.416862368547996e-10,
+        "cycle_energy_residual_mJ": 0.5303389049649433,
+        "point_reintegration_samples": 0
+      },
+      "seed-37/full": {
+        "work_mJ": 11.858504152453584,
+        "parts_mJ": {
+          "front_normal": 9.796508964423072,
+          "other_normal": 3.231758106938182,
+          "friction": 0.009132789911678473,
+          "cap_adjustment": -1.1788958965780716
+        },
+        "by_depth_mJ": {
+          "-1..0": {
+            "front_normal": 0.0,
+            "other_normal": 0.0,
+            "friction": 0.0,
+            "cap_adjustment": 0.0
+          },
+          "0..1.1": {
+            "front_normal": 0.8205453636084936,
+            "other_normal": 0.023370664766630966,
+            "friction": 0.004280171018464576,
+            "cap_adjustment": -0.03455963818623786
+          },
+          "1.1..3": {
+            "front_normal": 2.369310464970753,
+            "other_normal": 0.4540131161576255,
+            "friction": 0.011691662620016974,
+            "cap_adjustment": -0.3578886863323305
+          },
+          "3..6": {
+            "front_normal": 6.236433234875838,
+            "other_normal": 1.8791839016898848,
+            "friction": -0.030565861128639682,
+            "cap_adjustment": -0.7067320357379003
+          },
+          "6..7": {
+            "front_normal": 0.3702199009680385,
+            "other_normal": 0.875190424324046,
+            "friction": 0.023726817401836797,
+            "cap_adjustment": -0.07971553632160067
+          }
+        },
+        "peak_Fz_N": 4.345738996562432,
+        "gate_active": true,
+        "allocated_budget_mJ": null,
+        "swept_area_mm2": null,
+        "sides_at_full_depth": [
+          0,
+          213,
+          219
+        ],
+        "min_J": 0.7630586624145508,
+        "particle_entries": 0,
+        "downstroke_entries": 0,
+        "downstroke_inside_steps": 0,
+        "inside_steps": 0,
+        "max_simultaneously_inside": 0,
+        "gate_budget_used_mJ": 2.509910907633639,
+        "threshold_reached": 29,
+        "momentum_residual_Ns": 5.650653055657389e-09,
+        "cycle_energy_residual_mJ": 8.308785352325865,
+        "point_reintegration_samples": 0
+      },
+      "seed-53/indent": {
+        "work_mJ": 1.0876868638635475,
+        "parts_mJ": {
+          "front_normal": 0.9402946298953119,
+          "other_normal": 0.10269857947093897,
+          "friction": 0.04469363264641025,
+          "cap_adjustment": 0.0
+        },
+        "by_depth_mJ": {
+          "-1..0": {
+            "front_normal": 0.0,
+            "other_normal": 0.0,
+            "friction": 0.0,
+            "cap_adjustment": 0.0
+          },
+          "0..1.1": {
+            "front_normal": 0.9402946298953108,
+            "other_normal": 0.10269857947093897,
+            "friction": 0.04469363264641034,
+            "cap_adjustment": 0.0
+          }
+        },
+        "peak_Fz_N": 2.048968995040923,
+        "gate_active": false,
+        "allocated_budget_mJ": null,
+        "swept_area_mm2": null,
+        "sides_at_full_depth": [
+          432,
+          0,
+          0
+        ],
+        "min_J": 0.9230397939682007,
+        "particle_entries": 0,
+        "downstroke_entries": 0,
+        "downstroke_inside_steps": 0,
+        "inside_steps": 0,
+        "max_simultaneously_inside": 0,
+        "gate_budget_used_mJ": 0.0,
+        "threshold_reached": 0,
+        "momentum_residual_Ns": 3.015919421071338e-10,
+        "cycle_energy_residual_mJ": 0.5239331459056372,
+        "point_reintegration_samples": 0
+      },
+      "seed-53/full": {
+        "work_mJ": 10.99844836692641,
+        "parts_mJ": {
+          "front_normal": 11.581742083228876,
+          "other_normal": 3.0513932501348133,
+          "friction": 0.16933057646523725,
+          "cap_adjustment": -3.8040177048414168
+        },
+        "by_depth_mJ": {
+          "-1..0": {
+            "front_normal": 0.0,
+            "other_normal": 0.0,
+            "friction": 0.0,
+            "cap_adjustment": 0.0
+          },
+          "0..1.1": {
+            "front_normal": 0.9423103888555578,
+            "other_normal": 0.0218070233314549,
+            "friction": 0.03011395733342392,
+            "cap_adjustment": -0.003635768428011943
+          },
+          "1.1..3": {
+            "front_normal": 5.320757605290227,
+            "other_normal": 0.45888122674710985,
+            "friction": 0.008552420058940968,
+            "cap_adjustment": -2.4844519034644463
+          },
+          "3..6": {
+            "front_normal": 4.154673373904849,
+            "other_normal": 1.7682032773848277,
+            "friction": 0.10646086806417043,
+            "cap_adjustment": -1.2976291353182123
+          },
+          "6..7": {
+            "front_normal": 1.1640007151783038,
+            "other_normal": 0.8025017226714226,
+            "friction": 0.024203331008700035,
+            "cap_adjustment": -0.018300897630751933
+          }
+        },
+        "peak_Fz_N": 3.514435585202591,
+        "gate_active": true,
+        "allocated_budget_mJ": null,
+        "swept_area_mm2": null,
+        "sides_at_full_depth": [
+          0,
+          219,
+          213
+        ],
+        "min_J": 0.7970620393753052,
+        "particle_entries": 0,
+        "downstroke_entries": 0,
+        "downstroke_inside_steps": 0,
+        "inside_steps": 0,
+        "max_simultaneously_inside": 0,
+        "gate_budget_used_mJ": 2.4912796943681315,
+        "threshold_reached": 25,
+        "momentum_residual_Ns": 5.245073649320322e-09,
+        "cycle_energy_residual_mJ": 7.732604658980413,
+        "point_reintegration_samples": 0
+      },
+      "seed-71/indent": {
+        "work_mJ": 1.6899990435865209,
+        "parts_mJ": {
+          "front_normal": 1.6777500449073104,
+          "other_normal": 0.0,
+          "friction": 0.012248972223051893,
+          "cap_adjustment": 0.0
+        },
+        "by_depth_mJ": {
+          "-1..0": {
+            "front_normal": 0.0,
+            "other_normal": 0.0,
+            "friction": 0.0,
+            "cap_adjustment": 0.0
+          },
+          "0..1.1": {
+            "front_normal": 1.6777500449073113,
+            "other_normal": 0.0,
+            "friction": 0.012248972223051881,
+            "cap_adjustment": 0.0
+          }
+        },
+        "peak_Fz_N": 3.0395684316317784,
+        "gate_active": false,
+        "allocated_budget_mJ": null,
+        "swept_area_mm2": null,
+        "sides_at_full_depth": [
+          432,
+          0,
+          0
+        ],
+        "min_J": 0.8764488697052002,
+        "particle_entries": 0,
+        "downstroke_entries": 0,
+        "downstroke_inside_steps": 0,
+        "inside_steps": 0,
+        "max_simultaneously_inside": 0,
+        "gate_budget_used_mJ": 0.0,
+        "threshold_reached": 0,
+        "momentum_residual_Ns": 6.183486608172624e-10,
+        "cycle_energy_residual_mJ": 0.07248742102521771,
+        "point_reintegration_samples": 0
+      },
+      "seed-71/full": {
+        "work_mJ": 9.903051387354127,
+        "parts_mJ": {
+          "front_normal": 8.20486311965331,
+          "other_normal": 2.917541272959256,
+          "friction": 0.059164382600975535,
+          "cap_adjustment": -1.2785175300974265
+        },
+        "by_depth_mJ": {
+          "-1..0": {
+            "front_normal": 0.0,
+            "other_normal": 0.0,
+            "friction": 0.0,
+            "cap_adjustment": 0.0
+          },
+          "0..1.1": {
+            "front_normal": 2.322682565119184,
+            "other_normal": 0.0,
+            "friction": 0.024419978286617836,
+            "cap_adjustment": -0.7845751327977268
+          },
+          "1.1..3": {
+            "front_normal": 2.0259861062626063,
+            "other_normal": 0.446140786139132,
+            "friction": -0.02350825509290777,
+            "cap_adjustment": -0.3327397687556549
+          },
+          "3..6": {
+            "front_normal": 3.713892440853084,
+            "other_normal": 1.671222977540765,
+            "friction": -0.004311060478223716,
+            "cap_adjustment": -0.1583831824175208
+          },
+          "6..7": {
+            "front_normal": 0.1423020074184933,
+            "other_normal": 0.800177509279365,
+            "friction": 0.06256371988548892,
+            "cap_adjustment": -0.002819446126522962
+          }
+        },
+        "peak_Fz_N": 4.0658396519575035,
+        "gate_active": true,
+        "allocated_budget_mJ": null,
+        "swept_area_mm2": null,
+        "sides_at_full_depth": [
+          0,
+          214,
+          218
+        ],
+        "min_J": 0.8226385116577148,
+        "particle_entries": 0,
+        "downstroke_entries": 0,
+        "downstroke_inside_steps": 0,
+        "inside_steps": 0,
+        "max_simultaneously_inside": 0,
+        "gate_budget_used_mJ": 2.0036277494170918,
+        "threshold_reached": 20,
+        "momentum_residual_Ns": 5.9273602220534215e-09,
+        "cycle_energy_residual_mJ": 7.229255403038681,
+        "point_reintegration_samples": 0
+      },
+      "repeat-11/full": {
+        "work_mJ": 11.282875736658704,
+        "parts_mJ": {
+          "front_normal": 10.493573281276493,
+          "other_normal": 2.8840040420378883,
+          "friction": 0.09694422138498415,
+          "cap_adjustment": -2.1916459520189093
+        },
+        "by_depth_mJ": {
+          "-1..0": {
+            "front_normal": 0.0,
+            "other_normal": 0.0,
+            "friction": 0.0,
+            "cap_adjustment": 0.0
+          },
+          "0..1.1": {
+            "front_normal": 1.3378260155379795,
+            "other_normal": 0.012259073275799892,
+            "friction": 0.009406399968384842,
+            "cap_adjustment": -0.42053823582932637
+          },
+          "1.1..3": {
+            "front_normal": 2.2275830345200642,
+            "other_normal": 0.3624071947728069,
+            "friction": -0.004526408380661762,
+            "cap_adjustment": -0.3135211420421058
+          },
+          "3..6": {
+            "front_normal": 5.650824818064493,
+            "other_normal": 1.6805102876276123,
+            "friction": 0.08268383664448153,
+            "cap_adjustment": -1.1533346211841433
+          },
+          "6..7": {
+            "front_normal": 1.2773394131539106,
+            "other_normal": 0.8288274863616607,
+            "friction": 0.009380393152780275,
+            "cap_adjustment": -0.3042519529633303
+          }
+        },
+        "peak_Fz_N": 3.930265665985644,
+        "gate_active": true,
+        "allocated_budget_mJ": null,
+        "swept_area_mm2": null,
+        "sides_at_full_depth": [
+          0,
+          219,
+          213
+        ],
+        "min_J": 0.7990300059318542,
+        "particle_entries": 0,
+        "downstroke_entries": 0,
+        "downstroke_inside_steps": 0,
+        "inside_steps": 0,
+        "max_simultaneously_inside": 0,
+        "gate_budget_used_mJ": 2.2967495169723406,
+        "threshold_reached": 27,
+        "momentum_residual_Ns": 1.4091115406818034e-09,
+        "cycle_energy_residual_mJ": 8.1720385435884,
+        "point_reintegration_samples": 0
+      },
+      "regular-uncapped/full": {
+        "work_mJ": 2.8090299515017048,
+        "parts_mJ": {
+          "front_normal": 0.0004006120953239588,
+          "other_normal": 2.1833883527159417,
+          "friction": 0.6252409781226486,
+          "cap_adjustment": 0.0
+        },
+        "by_depth_mJ": {
+          "-1..0": {
+            "front_normal": 0.0,
+            "other_normal": 0.0,
+            "friction": 0.0,
+            "cap_adjustment": 0.0
+          },
+          "0..1.1": {
+            "front_normal": 0.00040061209532395864,
+            "other_normal": 0.011891311813766459,
+            "friction": 0.0035204971659258746,
+            "cap_adjustment": 0.0
+          },
+          "1.1..3": {
+            "front_normal": 0.0,
+            "other_normal": 0.191926803100273,
+            "friction": 0.05402141691146778,
+            "cap_adjustment": 0.0
+          },
+          "3..6": {
+            "front_normal": 0.0,
+            "other_normal": 1.208790355963174,
+            "friction": 0.3463060606705426,
+            "cap_adjustment": 0.0
+          },
+          "6..7": {
+            "front_normal": 0.0,
+            "other_normal": 0.7707798818387346,
+            "friction": 0.22139300337471468,
+            "cap_adjustment": 0.0
+          }
+        },
+        "peak_Fz_N": 1.118799043524632,
+        "gate_active": false,
+        "allocated_budget_mJ": null,
+        "swept_area_mm2": null,
+        "sides_at_full_depth": [
+          0,
+          216,
+          216
+        ],
+        "min_J": 0.9242209196090698,
+        "particle_entries": 0,
+        "downstroke_entries": 0,
+        "downstroke_inside_steps": 0,
+        "inside_steps": 0,
+        "max_simultaneously_inside": 0,
+        "gate_budget_used_mJ": 0.0,
+        "threshold_reached": 0,
+        "momentum_residual_Ns": 2.938799566915294e-10,
+        "cycle_energy_residual_mJ": 1.2432053983862656,
+        "point_reintegration_samples": 0
+      },
+      "seed-11-uncapped/full": {
+        "work_mJ": 18.236746852921286,
+        "parts_mJ": {
+          "front_normal": 15.37308963806275,
+          "other_normal": 2.7625059314060727,
+          "friction": 0.10115099675866937,
+          "cap_adjustment": 0.0
+        },
+        "by_depth_mJ": {
+          "-1..0": {
+            "front_normal": 0.0,
+            "other_normal": 0.0,
+            "friction": 0.0,
+            "cap_adjustment": 0.0
+          },
+          "0..1.1": {
+            "front_normal": 0.9329282207874989,
+            "other_normal": 0.01488105574898313,
+            "friction": 0.008508045108690868,
+            "cap_adjustment": 0.0
+          },
+          "1.1..3": {
+            "front_normal": 3.3185546168357227,
+            "other_normal": 0.34234363707383864,
+            "friction": 0.005407638315624297,
+            "cap_adjustment": 0.0
+          },
+          "3..6": {
+            "front_normal": 8.95391027462864,
+            "other_normal": 1.6260290103161879,
+            "friction": 0.06163586170858659,
+            "cap_adjustment": 0.0
+          },
+          "6..7": {
+            "front_normal": 2.167696525810925,
+            "other_normal": 0.7792522282670689,
+            "friction": 0.025599451625768488,
+            "cap_adjustment": 0.0
+          }
+        },
+        "peak_Fz_N": 5.0968828418263,
+        "gate_active": false,
+        "allocated_budget_mJ": null,
+        "swept_area_mm2": null,
+        "sides_at_full_depth": [
+          0,
+          218,
+          214
+        ],
+        "min_J": 0.7694923877716064,
+        "particle_entries": 0,
+        "downstroke_entries": 0,
+        "downstroke_inside_steps": 0,
+        "inside_steps": 0,
+        "max_simultaneously_inside": 0,
+        "gate_budget_used_mJ": 0.0,
+        "threshold_reached": 0,
+        "momentum_residual_Ns": 1.87130141612627e-09,
+        "cycle_energy_residual_mJ": 14.327610017139065,
+        "point_reintegration_samples": 0
+      },
+      "regular-quad/indent": {
+        "work_mJ": 0.1390236656564834,
+        "parts_mJ": {
+          "front_normal": 3.135690457545768e-05,
+          "other_normal": 0.11658853922392183,
+          "friction": 0.022403768524351785,
+          "cap_adjustment": 0.0
+        },
+        "by_depth_mJ": {
+          "-1..0": {
+            "front_normal": 0.0,
+            "other_normal": 0.0,
+            "friction": 0.0,
+            "cap_adjustment": 0.0
+          },
+          "0..1.1": {
+            "front_normal": 3.1356904575457686e-05,
+            "other_normal": 0.11658853922392187,
+            "friction": 0.022403768524351803,
+            "cap_adjustment": 0.0
+          }
+        },
+        "peak_Fz_N": 0.3614520602468474,
+        "gate_active": false,
+        "allocated_budget_mJ": null,
+        "swept_area_mm2": null,
+        "sides_at_full_depth": [
+          432,
+          0,
+          0
+        ],
+        "min_J": 0.9940969944000244,
+        "particle_entries": 0,
+        "downstroke_entries": 0,
+        "downstroke_inside_steps": 0,
+        "inside_steps": 0,
+        "max_simultaneously_inside": 0,
+        "gate_budget_used_mJ": 0.0,
+        "threshold_reached": 0,
+        "momentum_residual_Ns": 7.960924355248774e-12,
+        "cycle_energy_residual_mJ": 0.043642711515823836,
+        "point_reintegration_samples": 0
+      },
+      "seed-11-quad/indent": {
+        "work_mJ": 0.139156538826799,
+        "parts_mJ": {
+          "front_normal": 3.1488564227963045e-05,
+          "other_normal": 0.11699166774045701,
+          "friction": 0.022133381659949446,
+          "cap_adjustment": 0.0
+        },
+        "by_depth_mJ": {
+          "-1..0": {
+            "front_normal": 0.0,
+            "other_normal": 0.0,
+            "friction": 0.0,
+            "cap_adjustment": 0.0
+          },
+          "0..1.1": {
+            "front_normal": 3.148856422796305e-05,
+            "other_normal": 0.116991667740457,
+            "friction": 0.0221333816599494,
+            "cap_adjustment": 0.0
+          }
+        },
+        "peak_Fz_N": 0.3626596587764652,
+        "gate_active": false,
+        "allocated_budget_mJ": null,
+        "swept_area_mm2": null,
+        "sides_at_full_depth": [
+          432,
+          0,
+          0
+        ],
+        "min_J": 0.9933874011039734,
+        "particle_entries": 0,
+        "downstroke_entries": 0,
+        "downstroke_inside_steps": 0,
+        "inside_steps": 0,
+        "max_simultaneously_inside": 0,
+        "gate_budget_used_mJ": 0.0,
+        "threshold_reached": 0,
+        "momentum_residual_Ns": 1.9249737659175637e-11,
+        "cycle_energy_residual_mJ": 0.043686933472687074,
+        "point_reintegration_samples": 0
+      },
+      "seed-23-quad/indent": {
+        "work_mJ": 0.1388668608086858,
+        "parts_mJ": {
+          "front_normal": 3.1648064631288615e-05,
+          "other_normal": 0.11697161286030582,
+          "friction": 0.02186359863103102,
+          "cap_adjustment": 0.0
+        },
+        "by_depth_mJ": {
+          "-1..0": {
+            "front_normal": 0.0,
+            "other_normal": 0.0,
+            "friction": 0.0,
+            "cap_adjustment": 0.0
+          },
+          "0..1.1": {
+            "front_normal": 3.164806463128861e-05,
+            "other_normal": 0.116971612860306,
+            "friction": 0.021863598631031014,
+            "cap_adjustment": 0.0
+          }
+        },
+        "peak_Fz_N": 0.362056297944946,
+        "gate_active": false,
+        "allocated_budget_mJ": null,
+        "swept_area_mm2": null,
+        "sides_at_full_depth": [
+          432,
+          0,
+          0
+        ],
+        "min_J": 0.9938417077064514,
+        "particle_entries": 0,
+        "downstroke_entries": 0,
+        "downstroke_inside_steps": 0,
+        "inside_steps": 0,
+        "max_simultaneously_inside": 0,
+        "gate_budget_used_mJ": 0.0,
+        "threshold_reached": 0,
+        "momentum_residual_Ns": 8.76515279673396e-12,
+        "cycle_energy_residual_mJ": 0.04344258516095125,
+        "point_reintegration_samples": 0
+      },
+      "seed-37-quad/indent": {
+        "work_mJ": 0.13951376015003575,
+        "parts_mJ": {
+          "front_normal": 3.1506296103967476e-05,
+          "other_normal": 0.11688421146284764,
+          "friction": 0.02259804172624369,
+          "cap_adjustment": 0.0
+        },
+        "by_depth_mJ": {
+          "-1..0": {
+            "front_normal": 0.0,
+            "other_normal": 0.0,
+            "friction": 0.0,
+            "cap_adjustment": 0.0
+          },
+          "0..1.1": {
+            "front_normal": 3.1506296103967456e-05,
+            "other_normal": 0.11688421146284766,
+            "friction": 0.022598041726243703,
+            "cap_adjustment": 0.0
+          }
+        },
+        "peak_Fz_N": 0.36283840324813355,
+        "gate_active": false,
+        "allocated_budget_mJ": null,
+        "swept_area_mm2": null,
+        "sides_at_full_depth": [
+          432,
+          0,
+          0
+        ],
+        "min_J": 0.9929839968681335,
+        "particle_entries": 0,
+        "downstroke_entries": 0,
+        "downstroke_inside_steps": 0,
+        "inside_steps": 0,
+        "max_simultaneously_inside": 0,
+        "gate_budget_used_mJ": 0.0,
+        "threshold_reached": 0,
+        "momentum_residual_Ns": 3.538666842636651e-11,
+        "cycle_energy_residual_mJ": 0.043998029909474996,
+        "point_reintegration_samples": 0
+      },
+      "seed-53-quad/indent": {
+        "work_mJ": 0.1396150390240499,
+        "parts_mJ": {
+          "front_normal": 3.1867224057974334e-05,
+          "other_normal": 0.11695436351243918,
+          "friction": 0.02262880802904709,
+          "cap_adjustment": 0.0
+        },
+        "by_depth_mJ": {
+          "-1..0": {
+            "front_normal": 0.0,
+            "other_normal": 0.0,
+            "friction": 0.0,
+            "cap_adjustment": 0.0
+          },
+          "0..1.1": {
+            "front_normal": 3.1867224057974334e-05,
+            "other_normal": 0.11695436351243926,
+            "friction": 0.02262880802904707,
+            "cap_adjustment": 0.0
+          }
+        },
+        "peak_Fz_N": 0.3631605517284697,
+        "gate_active": false,
+        "allocated_budget_mJ": null,
+        "swept_area_mm2": null,
+        "sides_at_full_depth": [
+          432,
+          0,
+          0
+        ],
+        "min_J": 0.993027925491333,
+        "particle_entries": 0,
+        "downstroke_entries": 0,
+        "downstroke_inside_steps": 0,
+        "inside_steps": 0,
+        "max_simultaneously_inside": 0,
+        "gate_budget_used_mJ": 0.0,
+        "threshold_reached": 0,
+        "momentum_residual_Ns": 1.6711805640018502e-11,
+        "cycle_energy_residual_mJ": 0.04406025210541381,
+        "point_reintegration_samples": 0
+      },
+      "seed-71-quad/indent": {
+        "work_mJ": 0.13880797131985972,
+        "parts_mJ": {
+          "front_normal": 3.2538889050364306e-05,
+          "other_normal": 0.11730959704976388,
+          "friction": 0.021465834317433975,
+          "cap_adjustment": 0.0
+        },
+        "by_depth_mJ": {
+          "-1..0": {
+            "front_normal": 0.0,
+            "other_normal": 0.0,
+            "friction": 0.0,
+            "cap_adjustment": 0.0
+          },
+          "0..1.1": {
+            "front_normal": 3.2538889050364285e-05,
+            "other_normal": 0.11730959704976396,
+            "friction": 0.02146583431743398,
+            "cap_adjustment": 0.0
+          }
+        },
+        "peak_Fz_N": 0.3628557998354154,
+        "gate_active": false,
+        "allocated_budget_mJ": null,
+        "swept_area_mm2": null,
+        "sides_at_full_depth": [
+          432,
+          0,
+          0
+        ],
+        "min_J": 0.993164598941803,
+        "particle_entries": 0,
+        "downstroke_entries": 0,
+        "downstroke_inside_steps": 0,
+        "inside_steps": 0,
+        "max_simultaneously_inside": 0,
+        "gate_budget_used_mJ": 0.0,
+        "threshold_reached": 0,
+        "momentum_residual_Ns": 2.0883138484989304e-11,
+        "cycle_energy_residual_mJ": 0.04328207435681832,
+        "point_reintegration_samples": 0
+      },
+      "seed-11-quad-reseed/indent": {
+        "work_mJ": 0.41511599865368076,
+        "parts_mJ": {
+          "front_normal": 0.24218459694427016,
+          "other_normal": 0.16319136096996065,
+          "friction": 0.009740034686081775,
+          "cap_adjustment": 0.0
+        },
+        "by_depth_mJ": {
+          "-1..0": {
+            "front_normal": 0.0,
+            "other_normal": 0.0,
+            "friction": 0.0,
+            "cap_adjustment": 0.0
+          },
+          "0..1.1": {
+            "front_normal": 0.24218459694427039,
+            "other_normal": 0.1631913609699609,
+            "friction": 0.00974003468608176,
+            "cap_adjustment": 0.0
+          }
+        },
+        "peak_Fz_N": 0.6869368221487093,
+        "gate_active": false,
+        "allocated_budget_mJ": null,
+        "swept_area_mm2": null,
+        "sides_at_full_depth": [
+          432,
+          0,
+          0
+        ],
+        "min_J": 0.9618457555770874,
+        "particle_entries": 0,
+        "downstroke_entries": 0,
+        "downstroke_inside_steps": 0,
+        "inside_steps": 0,
+        "max_simultaneously_inside": 0,
+        "gate_budget_used_mJ": 0.0,
+        "threshold_reached": 0,
+        "momentum_residual_Ns": 6.48692276507598e-11,
+        "cycle_energy_residual_mJ": 0.12067916662353599,
+        "point_reintegration_samples": 0
+      },
+      "seed-11-quad-repitch/indent": {
+        "work_mJ": 0.18252962703118095,
+        "parts_mJ": {
+          "front_normal": 0.00014437950190265833,
+          "other_normal": 0.15084084119072452,
+          "friction": 0.03154440482190788,
+          "cap_adjustment": 0.0
+        },
+        "by_depth_mJ": {
+          "-1..0": {
+            "front_normal": 0.0,
+            "other_normal": 0.0,
+            "friction": 0.0,
+            "cap_adjustment": 0.0
+          },
+          "0..1.1": {
+            "front_normal": 0.00014437950190265836,
+            "other_normal": 0.15084084119072472,
+            "friction": 0.03154440482190787,
+            "cap_adjustment": 0.0
+          }
+        },
+        "peak_Fz_N": 0.44071872434869874,
+        "gate_active": false,
+        "allocated_budget_mJ": null,
+        "swept_area_mm2": null,
+        "sides_at_full_depth": [
+          432,
+          0,
+          0
+        ],
+        "min_J": 0.9887914657592773,
+        "particle_entries": 0,
+        "downstroke_entries": 0,
+        "downstroke_inside_steps": 0,
+        "inside_steps": 0,
+        "max_simultaneously_inside": 0,
+        "gate_budget_used_mJ": 0.0,
+        "threshold_reached": 0,
+        "momentum_residual_Ns": 3.239941015438951e-11,
+        "cycle_energy_residual_mJ": 0.06197153947670901,
+        "point_reintegration_samples": 0
+      },
+      "seed-11-quad-collocated/indent": {
+        "work_mJ": 1.0160322629487462,
+        "parts_mJ": {
+          "front_normal": 0.9443931671801135,
+          "other_normal": 0.06016203291077108,
+          "friction": 0.011477045265207016,
+          "cap_adjustment": 0.0
+        },
+        "by_depth_mJ": {
+          "-1..0": {
+            "front_normal": 0.0,
+            "other_normal": 0.0,
+            "friction": 0.0,
+            "cap_adjustment": 0.0
+          },
+          "0..1.1": {
+            "front_normal": 0.9443931671801131,
+            "other_normal": 0.060162032910771046,
+            "friction": 0.011477045265207028,
+            "cap_adjustment": 0.0
+          }
+        },
+        "peak_Fz_N": 1.8636151653481647,
+        "gate_active": false,
+        "allocated_budget_mJ": null,
+        "swept_area_mm2": null,
+        "sides_at_full_depth": [
+          432,
+          0,
+          0
+        ],
+        "min_J": 0.8691092729568481,
+        "particle_entries": 0,
+        "downstroke_entries": 0,
+        "downstroke_inside_steps": 0,
+        "inside_steps": 0,
+        "max_simultaneously_inside": 0,
+        "gate_budget_used_mJ": 0.0,
+        "threshold_reached": 0,
+        "momentum_residual_Ns": 1.7838669733737039e-10,
+        "cycle_energy_residual_mJ": 0.07114999330804297,
+        "point_reintegration_samples": 64
+      },
+      "regular-area/full": {
+        "work_mJ": 2.8090076456268642,
+        "parts_mJ": {
+          "front_normal": 0.0004008650401420011,
+          "other_normal": 2.1833716021334224,
+          "friction": 0.6252351703270305,
+          "cap_adjustment": 0.0
+        },
+        "by_depth_mJ": {
+          "-1..0": {
+            "front_normal": 0.0,
+            "other_normal": 0.0,
+            "friction": 0.0,
+            "cap_adjustment": 0.0
+          },
+          "0..1.1": {
+            "front_normal": 0.0004008650401420011,
+            "other_normal": 0.011889705370343728,
+            "friction": 0.0035201004300311305,
+            "cap_adjustment": 0.0
+          },
+          "1.1..3": {
+            "front_normal": 0.0,
+            "other_normal": 0.19191955087407564,
+            "friction": 0.05401982521505977,
+            "cap_adjustment": 0.0
+          },
+          "3..6": {
+            "front_normal": 0.0,
+            "other_normal": 1.2087805791793471,
+            "friction": 0.3463026193955443,
+            "cap_adjustment": 0.0
+          },
+          "6..7": {
+            "front_normal": 0.0,
+            "other_normal": 0.7707817667096606,
+            "friction": 0.22139262528639847,
+            "cap_adjustment": 0.0
+          }
+        },
+        "peak_Fz_N": 1.1187981158400362,
+        "gate_active": true,
+        "allocated_budget_mJ": 2.880000000000001,
+        "swept_area_mm2": 36.00000000000001,
+        "sides_at_full_depth": [
+          0,
+          216,
+          216
+        ],
+        "min_J": 0.9242169857025146,
+        "particle_entries": 0,
+        "downstroke_entries": 0,
+        "downstroke_inside_steps": 0,
+        "inside_steps": 0,
+        "max_simultaneously_inside": 0,
+        "gate_budget_used_mJ": 0.00030834802622337065,
+        "threshold_reached": 0,
+        "momentum_residual_Ns": 8.807273106724062e-10,
+        "cycle_energy_residual_mJ": 1.2431868216388453,
+        "point_reintegration_samples": 0
+      },
+      "seed-11-area/full": {
+        "work_mJ": 10.118599183540855,
+        "parts_mJ": {
+          "front_normal": 8.956518199600689,
+          "other_normal": 2.7683507325428494,
+          "friction": 0.13869029334598706,
+          "cap_adjustment": -1.7449601853309422
+        },
+        "by_depth_mJ": {
+          "-1..0": {
+            "front_normal": 0.0,
+            "other_normal": 0.0,
+            "friction": 0.0,
+            "cap_adjustment": 0.0
+          },
+          "0..1.1": {
+            "front_normal": 1.413719287678994,
+            "other_normal": 0.012334303207328645,
+            "friction": 0.010811084087643013,
+            "cap_adjustment": -0.5013124512302625
+          },
+          "1.1..3": {
+            "front_normal": 2.0077375526810743,
+            "other_normal": 0.3255527525475088,
+            "friction": -0.012190835384212617,
+            "cap_adjustment": -0.17134641183282895
+          },
+          "3..6": {
+            "front_normal": 5.454918482246729,
+            "other_normal": 1.5956313822385937,
+            "friction": 0.06262257707474184,
+            "cap_adjustment": -1.0500435006825626
+          },
+          "6..7": {
+            "front_normal": 0.0801428769939605,
+            "other_normal": 0.8348322945494147,
+            "friction": 0.07744746756781495,
+            "cap_adjustment": -0.022257821585291993
+          }
+        },
+        "peak_Fz_N": 3.885066442308016,
+        "gate_active": true,
+        "allocated_budget_mJ": 2.8800000000000003,
+        "swept_area_mm2": 36.0,
+        "sides_at_full_depth": [
+          0,
+          219,
+          213
+        ],
+        "min_J": 0.7989718914031982,
+        "particle_entries": 0,
+        "downstroke_entries": 0,
+        "downstroke_inside_steps": 0,
+        "inside_steps": 0,
+        "max_simultaneously_inside": 0,
+        "gate_budget_used_mJ": 1.5373555155437708,
+        "threshold_reached": 15,
+        "momentum_residual_Ns": 1.771550812792644e-09,
+        "cycle_energy_residual_mJ": 7.082488858747573,
+        "point_reintegration_samples": 0
+      },
+      "seed-23-area/full": {
+        "work_mJ": 7.427521288137506,
+        "parts_mJ": {
+          "front_normal": 5.76559977313521,
+          "other_normal": 2.957935694130681,
+          "friction": 0.013582961476762873,
+          "cap_adjustment": -1.3095972275060344
+        },
+        "by_depth_mJ": {
+          "-1..0": {
+            "front_normal": 0.0,
+            "other_normal": 0.0,
+            "friction": 0.0,
+            "cap_adjustment": 0.0
+          },
+          "0..1.1": {
+            "front_normal": 1.352396780825016,
+            "other_normal": 0.02538625089363311,
+            "friction": 0.02795361180047409,
+            "cap_adjustment": -0.3726867676490997
+          },
+          "1.1..3": {
+            "front_normal": 1.186483613988737,
+            "other_normal": 0.38204082719488497,
+            "friction": -0.006792019860177301,
+            "cap_adjustment": -0.046827612286293174
+          },
+          "3..6": {
+            "front_normal": 3.1963315831620154,
+            "other_normal": 1.6953966531275455,
+            "friction": -0.012998139497522043,
+            "cap_adjustment": -0.890082847570639
+          },
+          "6..7": {
+            "front_normal": 0.030387795159469988,
+            "other_normal": 0.8551119629146342,
+            "friction": 0.005419509033988135,
+            "cap_adjustment": 0.0
+          }
+        },
+        "peak_Fz_N": 2.6052766279462958,
+        "gate_active": true,
+        "allocated_budget_mJ": 2.88,
+        "swept_area_mm2": 35.99999999999999,
+        "sides_at_full_depth": [
+          0,
+          217,
+          215
+        ],
+        "min_J": 0.855735719203949,
+        "particle_entries": 0,
+        "downstroke_entries": 0,
+        "downstroke_inside_steps": 0,
+        "inside_steps": 0,
+        "max_simultaneously_inside": 0,
+        "gate_budget_used_mJ": 1.3358260630980112,
+        "threshold_reached": 9,
+        "momentum_residual_Ns": 1.6845342117844748e-09,
+        "cycle_energy_residual_mJ": 4.718273166756854,
+        "point_reintegration_samples": 0
+      },
+      "seed-37-area/full": {
+        "work_mJ": 11.433931514110665,
+        "parts_mJ": {
+          "front_normal": 8.768077256265473,
+          "other_normal": 3.279679644304783,
+          "friction": -0.01647209278060401,
+          "cap_adjustment": -0.5973534399603673
+        },
+        "by_depth_mJ": {
+          "-1..0": {
+            "front_normal": 0.0,
+            "other_normal": 0.0,
+            "friction": 0.0,
+            "cap_adjustment": 0.0
+          },
+          "0..1.1": {
+            "front_normal": 0.5910148834245343,
+            "other_normal": 0.03592425978631297,
+            "friction": -0.00028411013935705776,
+            "cap_adjustment": -0.03673172361500221
+          },
+          "1.1..3": {
+            "front_normal": 2.099755211233778,
+            "other_normal": 0.4756626384633478,
+            "friction": -0.0019690090299451235,
+            "cap_adjustment": -0.13315949775147828
+          },
+          "3..6": {
+            "front_normal": 5.654790717699432,
+            "other_normal": 1.8978611132638434,
+            "friction": -0.05084435615176075,
+            "cap_adjustment": -0.37916788232124077
+          },
+          "6..7": {
+            "front_normal": 0.4225164439077389,
+            "other_normal": 0.870231632791274,
+            "friction": 0.036625382540458884,
+            "cap_adjustment": -0.04829433627264734
+          }
+        },
+        "peak_Fz_N": 4.218852545818663,
+        "gate_active": true,
+        "allocated_budget_mJ": 2.88,
+        "swept_area_mm2": 35.99999999999999,
+        "sides_at_full_depth": [
+          0,
+          212,
+          220
+        ],
+        "min_J": 0.7759877443313599,
+        "particle_entries": 0,
+        "downstroke_entries": 0,
+        "downstroke_inside_steps": 0,
+        "inside_steps": 0,
+        "max_simultaneously_inside": 0,
+        "gate_budget_used_mJ": 1.584509980744997,
+        "threshold_reached": 11,
+        "momentum_residual_Ns": 3.397423359525666e-09,
+        "cycle_energy_residual_mJ": 7.912649671363059,
+        "point_reintegration_samples": 0
+      },
+      "seed-53-area/full": {
+        "work_mJ": 10.844510995823523,
+        "parts_mJ": {
+          "front_normal": 8.8413053276062,
+          "other_normal": 2.8984558683925297,
+          "friction": -0.1629809214969004,
+          "cap_adjustment": -0.7322694605695013
+        },
+        "by_depth_mJ": {
+          "-1..0": {
+            "front_normal": 0.0,
+            "other_normal": 0.0,
+            "friction": 0.0,
+            "cap_adjustment": 0.0
+          },
+          "0..1.1": {
+            "front_normal": 1.1345473036145748,
+            "other_normal": 0.027168397340382455,
+            "friction": 0.030552766994859995,
+            "cap_adjustment": -0.28124209065936157
+          },
+          "1.1..3": {
+            "front_normal": 1.8655776646459814,
+            "other_normal": 0.34039715431219975,
+            "friction": -0.050000120356525485,
+            "cap_adjustment": -0.1510869625687583
+          },
+          "3..6": {
+            "front_normal": 4.80042755700637,
+            "other_normal": 1.7032647193389039,
+            "friction": -0.12074621145461428,
+            "cap_adjustment": -0.28418948489772333
+          },
+          "6..7": {
+            "front_normal": 1.0407528023392842,
+            "other_normal": 0.8276255974010382,
+            "friction": -0.022787356680620263,
+            "cap_adjustment": -0.015750922443658055
+          }
+        },
+        "peak_Fz_N": 5.28320440389507,
+        "gate_active": true,
+        "allocated_budget_mJ": 2.88,
+        "swept_area_mm2": 35.99999999999999,
+        "sides_at_full_depth": [
+          0,
+          218,
+          214
+        ],
+        "min_J": 0.7961392998695374,
+        "particle_entries": 0,
+        "downstroke_entries": 0,
+        "downstroke_inside_steps": 0,
+        "inside_steps": 0,
+        "max_simultaneously_inside": 0,
+        "gate_budget_used_mJ": 1.5583194499413366,
+        "threshold_reached": 12,
+        "momentum_residual_Ns": 3.8918265620085323e-10,
+        "cycle_energy_residual_mJ": 7.819645779931394,
+        "point_reintegration_samples": 0
+      },
+      "seed-71-area/full": {
+        "work_mJ": 9.414299520899172,
+        "parts_mJ": {
+          "front_normal": 7.386631578276958,
+          "other_normal": 2.9704351242553098,
+          "friction": 0.20294429424461732,
+          "cap_adjustment": -1.1457116084157433
+        },
+        "by_depth_mJ": {
+          "-1..0": {
+            "front_normal": 0.0,
+            "other_normal": 0.0,
+            "friction": 0.0,
+            "cap_adjustment": 0.0
+          },
+          "0..1.1": {
+            "front_normal": 1.5112521636717169,
+            "other_normal": 0.046502438388107414,
+            "friction": 0.019361636648012076,
+            "cap_adjustment": -0.6377209634725212
+          },
+          "1.1..3": {
+            "front_normal": 1.8266750765977724,
+            "other_normal": 0.35364600901317544,
+            "friction": 0.020020746566629805,
+            "cap_adjustment": -0.2996546738133432
+          },
+          "3..6": {
+            "front_normal": 3.9557797865796496,
+            "other_normal": 1.7144626266770047,
+            "friction": 0.10074674198428113,
+            "cap_adjustment": -0.2042830336768553
+          },
+          "6..7": {
+            "front_normal": 0.09292455142784206,
+            "other_normal": 0.8558240501770342,
+            "friction": 0.06281516904569351,
+            "cap_adjustment": -0.004052937453025152
+          }
+        },
+        "peak_Fz_N": 4.351415464043384,
+        "gate_active": true,
+        "allocated_budget_mJ": 2.8800000000000003,
+        "swept_area_mm2": 36.0,
+        "sides_at_full_depth": [
+          0,
+          215,
+          217
+        ],
+        "min_J": 0.8018579483032227,
+        "particle_entries": 0,
+        "downstroke_entries": 0,
+        "downstroke_inside_steps": 0,
+        "inside_steps": 0,
+        "max_simultaneously_inside": 0,
+        "gate_budget_used_mJ": 1.4767140402085488,
+        "threshold_reached": 11,
+        "momentum_residual_Ns": 7.986175713445474e-09,
+        "cycle_energy_residual_mJ": 6.46446773127294,
+        "point_reintegration_samples": 0
+      }
+    },
+    "0.75": {
+      "regular/indent": {
+        "work_mJ": 0.18051696912211257,
+        "parts_mJ": {
+          "front_normal": 0.00014237809023050208,
+          "other_normal": 0.15348195031479328,
+          "friction": 0.0268926396795128,
+          "cap_adjustment": 0.0
+        },
+        "by_depth_mJ": {
+          "-1..0": {
+            "front_normal": 0.0,
+            "other_normal": 0.0,
+            "friction": 0.0,
+            "cap_adjustment": 0.0
+          },
+          "0..1.1": {
+            "front_normal": 0.00014237809023050219,
+            "other_normal": 0.15348195031479328,
+            "friction": 0.02689263967951274,
+            "cap_adjustment": 0.0
+          }
+        },
+        "peak_Fz_N": 0.4457952657048736,
+        "gate_active": false,
+        "allocated_budget_mJ": null,
+        "swept_area_mm2": null,
+        "sides_at_full_depth": [
+          1024,
+          0,
+          0
+        ],
+        "min_J": 0.9893538951873779,
+        "particle_entries": 0,
+        "downstroke_entries": 0,
+        "downstroke_inside_steps": 0,
+        "inside_steps": 0,
+        "max_simultaneously_inside": 0,
+        "gate_budget_used_mJ": 0.0,
+        "threshold_reached": 0,
+        "momentum_residual_Ns": 5.656987479659469e-11,
+        "cycle_energy_residual_mJ": 0.047297057016638444,
+        "point_reintegration_samples": 0
+      },
+      "regular/full": {
+        "work_mJ": 2.8550686701140644,
+        "parts_mJ": {
+          "front_normal": 0.0001424317971360918,
+          "other_normal": 2.238275956395383,
+          "friction": 0.6166502779373213,
+          "cap_adjustment": 0.0
+        },
+        "by_depth_mJ": {
+          "-1..0": {
+            "front_normal": 0.0,
+            "other_normal": 0.0,
+            "friction": 0.0,
+            "cap_adjustment": 0.0
+          },
+          "0..1.1": {
+            "front_normal": 0.00014243179713609166,
+            "other_normal": 0.015337377448822187,
+            "friction": 0.00443341646793776,
+            "cap_adjustment": 0.0
+          },
+          "1.1..3": {
+            "front_normal": 0.0,
+            "other_normal": 0.19680713970089414,
+            "friction": 0.05194396010198554,
+            "cap_adjustment": 0.0
+          },
+          "3..6": {
+            "front_normal": 0.0,
+            "other_normal": 1.233388968276472,
+            "friction": 0.3470108950352824,
+            "cap_adjustment": 0.0
+          },
+          "6..7": {
+            "front_normal": 0.0,
+            "other_normal": 0.7927424709691877,
+            "friction": 0.21326200633211556,
+            "cap_adjustment": 0.0
+          }
+        },
+        "peak_Fz_N": 1.1302018219794263,
+        "gate_active": true,
+        "allocated_budget_mJ": null,
+        "swept_area_mm2": null,
+        "sides_at_full_depth": [
+          0,
+          512,
+          512
+        ],
+        "min_J": 0.9261483550071716,
+        "particle_entries": 0,
+        "downstroke_entries": 0,
+        "downstroke_inside_steps": 0,
+        "inside_steps": 0,
+        "max_simultaneously_inside": 0,
+        "gate_budget_used_mJ": 0.00013197919379592804,
+        "threshold_reached": 0,
+        "momentum_residual_Ns": 6.284535866232423e-09,
+        "cycle_energy_residual_mJ": 1.2495652506753847,
+        "point_reintegration_samples": 0
+      },
+      "seed-11/indent": {
+        "work_mJ": 0.9594558041206291,
+        "parts_mJ": {
+          "front_normal": 0.7623074549379056,
+          "other_normal": 0.1803306809776473,
+          "friction": 0.016817651310692783,
+          "cap_adjustment": 0.0
+        },
+        "by_depth_mJ": {
+          "-1..0": {
+            "front_normal": 0.0,
+            "other_normal": 0.0,
+            "friction": 0.0,
+            "cap_adjustment": 0.0
+          },
+          "0..1.1": {
+            "front_normal": 0.762307454937905,
+            "other_normal": 0.18033068097764726,
+            "friction": 0.016817651310692752,
+            "cap_adjustment": 0.0
+          }
+        },
+        "peak_Fz_N": 1.429039373761043,
+        "gate_active": false,
+        "allocated_budget_mJ": null,
+        "swept_area_mm2": null,
+        "sides_at_full_depth": [
+          1024,
+          0,
+          0
+        ],
+        "min_J": 0.9017154574394226,
+        "particle_entries": 0,
+        "downstroke_entries": 0,
+        "downstroke_inside_steps": 0,
+        "inside_steps": 0,
+        "max_simultaneously_inside": 0,
+        "gate_budget_used_mJ": 0.0,
+        "threshold_reached": 0,
+        "momentum_residual_Ns": 1.9923003380615852e-10,
+        "cycle_energy_residual_mJ": 0.37665747051338416,
+        "point_reintegration_samples": 0
+      },
+      "seed-11/full": {
+        "work_mJ": 7.117316537551363,
+        "parts_mJ": {
+          "front_normal": 5.01376765908899,
+          "other_normal": 2.999701599070631,
+          "friction": 0.05883715248722083,
+          "cap_adjustment": -0.9549899640463494
+        },
+        "by_depth_mJ": {
+          "-1..0": {
+            "front_normal": 0.0,
+            "other_normal": 0.0,
+            "friction": 0.0,
+            "cap_adjustment": 0.0
+          },
+          "0..1.1": {
+            "front_normal": 0.697100674402204,
+            "other_normal": 0.04820515176549023,
+            "friction": 0.0005821115658197901,
+            "cap_adjustment": -0.046084719531336304
+          },
+          "1.1..3": {
+            "front_normal": 2.0023694949648227,
+            "other_normal": 0.42436940261865175,
+            "friction": -0.0009432793393437944,
+            "cap_adjustment": -0.8022817168578777
+          },
+          "3..6": {
+            "front_normal": 1.7655974011938163,
+            "other_normal": 1.6915959162361105,
+            "friction": 0.019226006935224582,
+            "cap_adjustment": -0.0978436194944976
+          },
+          "6..7": {
+            "front_normal": 0.5487000885281645,
+            "other_normal": 0.8355311284503841,
+            "friction": 0.039972313325520314,
+            "cap_adjustment": -0.008779908162637184
+          }
+        },
+        "peak_Fz_N": 2.333059549528116,
+        "gate_active": true,
+        "allocated_budget_mJ": null,
+        "swept_area_mm2": null,
+        "sides_at_full_depth": [
+          0,
+          514,
+          510
+        ],
+        "min_J": 0.8595393896102905,
+        "particle_entries": 0,
+        "downstroke_entries": 0,
+        "downstroke_inside_steps": 0,
+        "inside_steps": 0,
+        "max_simultaneously_inside": 0,
+        "gate_budget_used_mJ": 1.9498562962709798,
+        "threshold_reached": 36,
+        "momentum_residual_Ns": 1.7287711597152305e-09,
+        "cycle_energy_residual_mJ": 3.9505179063999227,
+        "point_reintegration_samples": 0
+      },
+      "seed-23/indent": {
+        "work_mJ": 1.293286777880362,
+        "parts_mJ": {
+          "front_normal": 1.1742136600753499,
+          "other_normal": 0.11495651354067607,
+          "friction": 0.004116580799235766,
+          "cap_adjustment": 0.0
+        },
+        "by_depth_mJ": {
+          "-1..0": {
+            "front_normal": 0.0,
+            "other_normal": 0.0,
+            "friction": 0.0,
+            "cap_adjustment": 0.0
+          },
+          "0..1.1": {
+            "front_normal": 1.1742136600753517,
+            "other_normal": 0.11495651354067604,
+            "friction": 0.004116580799235761,
+            "cap_adjustment": 0.0
+          }
+        },
+        "peak_Fz_N": 2.257292825561308,
+        "gate_active": false,
+        "allocated_budget_mJ": null,
+        "swept_area_mm2": null,
+        "sides_at_full_depth": [
+          1024,
+          0,
+          0
+        ],
+        "min_J": 0.9011909365653992,
+        "particle_entries": 0,
+        "downstroke_entries": 0,
+        "downstroke_inside_steps": 0,
+        "inside_steps": 0,
+        "max_simultaneously_inside": 0,
+        "gate_budget_used_mJ": 0.0,
+        "threshold_reached": 0,
+        "momentum_residual_Ns": 8.215061004583971e-11,
+        "cycle_energy_residual_mJ": 0.6704534486258393,
+        "point_reintegration_samples": 0
+      },
+      "seed-23/full": {
+        "work_mJ": 7.611627108711383,
+        "parts_mJ": {
+          "front_normal": 4.907679923974191,
+          "other_normal": 3.067508786141453,
+          "friction": 0.08766930764279916,
+          "cap_adjustment": -0.4512309982716675
+        },
+        "by_depth_mJ": {
+          "-1..0": {
+            "front_normal": 0.0,
+            "other_normal": 0.0,
+            "friction": 0.0,
+            "cap_adjustment": 0.0
+          },
+          "0..1.1": {
+            "front_normal": 0.7753906471448441,
+            "other_normal": 0.057186279524401584,
+            "friction": 0.0004248897062852485,
+            "cap_adjustment": -0.0698361057970942
+          },
+          "1.1..3": {
+            "front_normal": 1.518682607688493,
+            "other_normal": 0.4149410288960098,
+            "friction": -0.005377025465466007,
+            "cap_adjustment": -0.04392518574292126
+          },
+          "3..6": {
+            "front_normal": 2.3875669522837653,
+            "other_normal": 1.717816976196218,
+            "friction": 0.03165341738763927,
+            "cap_adjustment": -0.33248078120049485
+          },
+          "6..7": {
+            "front_normal": 0.22603971685709046,
+            "other_normal": 0.8775645015248301,
+            "friction": 0.060968026014340815,
+            "cap_adjustment": -0.004988925531157484
+          }
+        },
+        "peak_Fz_N": 3.020077315341041,
+        "gate_active": true,
+        "allocated_budget_mJ": null,
+        "swept_area_mm2": null,
+        "sides_at_full_depth": [
+          0,
+          510,
+          514
+        ],
+        "min_J": 0.8808138370513916,
+        "particle_entries": 0,
+        "downstroke_entries": 0,
+        "downstroke_inside_steps": 0,
+        "inside_steps": 0,
+        "max_simultaneously_inside": 0,
+        "gate_budget_used_mJ": 2.0898259210007097,
+        "threshold_reached": 32,
+        "momentum_residual_Ns": 1.7268276000294145e-09,
+        "cycle_energy_residual_mJ": 4.558926688127838,
+        "point_reintegration_samples": 0
+      },
+      "seed-37/indent": {
+        "work_mJ": 1.7653574597051094,
+        "parts_mJ": {
+          "front_normal": 1.7471330883837444,
+          "other_normal": 0.009122403615435813,
+          "friction": 0.009101937621945902,
+          "cap_adjustment": 0.0
+        },
+        "by_depth_mJ": {
+          "-1..0": {
+            "front_normal": 4.304343548255929e-08,
+            "other_normal": 0.0,
+            "friction": 1.4690847279993924e-10,
+            "cap_adjustment": 0.0
+          },
+          "0..1.1": {
+            "front_normal": 1.74713304534031,
+            "other_normal": 0.009122403615435815,
+            "friction": 0.00910193747503743,
+            "cap_adjustment": 0.0
+          }
+        },
+        "peak_Fz_N": 3.0232157187128905,
+        "gate_active": false,
+        "allocated_budget_mJ": null,
+        "swept_area_mm2": null,
+        "sides_at_full_depth": [
+          1024,
+          0,
+          0
+        ],
+        "min_J": 0.8895848393440247,
+        "particle_entries": 0,
+        "downstroke_entries": 0,
+        "downstroke_inside_steps": 0,
+        "inside_steps": 0,
+        "max_simultaneously_inside": 0,
+        "gate_budget_used_mJ": 0.0,
+        "threshold_reached": 0,
+        "momentum_residual_Ns": 5.950541428343661e-10,
+        "cycle_energy_residual_mJ": 1.1567394887116549,
+        "point_reintegration_samples": 0
+      },
+      "seed-37/full": {
+        "work_mJ": 6.91671916646746,
+        "parts_mJ": {
+          "front_normal": 5.612701120425057,
+          "other_normal": 2.814566844781994,
+          "friction": 0.024464643336334926,
+          "cap_adjustment": -1.5350135283485657
+        },
+        "by_depth_mJ": {
+          "-1..0": {
+            "front_normal": 5.891332421903428e-08,
+            "other_normal": 0.0,
+            "friction": 2.0040956741351756e-10,
+            "cap_adjustment": 0.0
+          },
+          "0..1.1": {
+            "front_normal": 1.113211315874918,
+            "other_normal": 0.04254569649901896,
+            "friction": 0.00413535630765377,
+            "cap_adjustment": -0.15808563618850968
+          },
+          "1.1..3": {
+            "front_normal": 1.3062378355760962,
+            "other_normal": 0.4268331435099526,
+            "friction": -0.0040619080799719764,
+            "cap_adjustment": -0.2991489542577057
+          },
+          "3..6": {
+            "front_normal": 2.845152877492284,
+            "other_normal": 1.5861325092657808,
+            "friction": -0.014174073773884355,
+            "cap_adjustment": -1.0743310423254826
+          },
+          "6..7": {
+            "front_normal": 0.34809903256842745,
+            "other_normal": 0.7590554955072548,
+            "friction": 0.03856526868212806,
+            "cap_adjustment": -0.0034478955768690867
+          }
+        },
+        "peak_Fz_N": 2.5306582401753985,
+        "gate_active": true,
+        "allocated_budget_mJ": null,
+        "swept_area_mm2": null,
+        "sides_at_full_depth": [
+          0,
+          512,
+          512
+        ],
+        "min_J": 0.7485941052436829,
+        "particle_entries": 0,
+        "downstroke_entries": 0,
+        "downstroke_inside_steps": 0,
+        "inside_steps": 0,
+        "max_simultaneously_inside": 0,
+        "gate_budget_used_mJ": 2.3537855615813896,
+        "threshold_reached": 43,
+        "momentum_residual_Ns": 8.136347710287903e-10,
+        "cycle_energy_residual_mJ": 3.716723552374344,
+        "point_reintegration_samples": 0
+      },
+      "seed-53/indent": {
+        "work_mJ": 1.2778983707724678,
+        "parts_mJ": {
+          "front_normal": 1.1380648807533833,
+          "other_normal": 0.13429411045819967,
+          "friction": 0.005539361842200527,
+          "cap_adjustment": 0.0
+        },
+        "by_depth_mJ": {
+          "-1..0": {
+            "front_normal": 0.0,
+            "other_normal": 0.0,
+            "friction": 0.0,
+            "cap_adjustment": 0.0
+          },
+          "0..1.1": {
+            "front_normal": 1.1380648807533866,
+            "other_normal": 0.1342941104581996,
+            "friction": 0.005539361842200538,
+            "cap_adjustment": 0.0
+          }
+        },
+        "peak_Fz_N": 2.103914938743401,
+        "gate_active": false,
+        "allocated_budget_mJ": null,
+        "swept_area_mm2": null,
+        "sides_at_full_depth": [
+          1024,
+          0,
+          0
+        ],
+        "min_J": 0.8971769213676453,
+        "particle_entries": 0,
+        "downstroke_entries": 0,
+        "downstroke_inside_steps": 0,
+        "inside_steps": 0,
+        "max_simultaneously_inside": 0,
+        "gate_budget_used_mJ": 0.0,
+        "threshold_reached": 0,
+        "momentum_residual_Ns": 2.836605392168692e-10,
+        "cycle_energy_residual_mJ": 0.6071704892386797,
+        "point_reintegration_samples": 0
+      },
+      "seed-53/full": {
+        "work_mJ": 8.310925650621096,
+        "parts_mJ": {
+          "front_normal": 6.437519485143227,
+          "other_normal": 3.0393322426300036,
+          "friction": 0.014564165837101968,
+          "cap_adjustment": -1.1804903274412926
+        },
+        "by_depth_mJ": {
+          "-1..0": {
+            "front_normal": 0.0,
+            "other_normal": 0.0,
+            "friction": 0.0,
+            "cap_adjustment": 0.0
+          },
+          "0..1.1": {
+            "front_normal": 1.218760254415674,
+            "other_normal": 0.044737286771923124,
+            "friction": 0.0007935475339886089,
+            "cap_adjustment": -0.2757102906912223
+          },
+          "1.1..3": {
+            "front_normal": 1.1818362105197515,
+            "other_normal": 0.43135960013529484,
+            "friction": 0.0008182398813838532,
+            "cap_adjustment": -0.21963411339473993
+          },
+          "3..6": {
+            "front_normal": 3.0893156232924603,
+            "other_normal": 1.7353876118193057,
+            "friction": 0.008384929817731313,
+            "cap_adjustment": -0.668231719727225
+          },
+          "6..7": {
+            "front_normal": 0.9476073969153731,
+            "other_normal": 0.8278477439034759,
+            "friction": 0.004567448603998159,
+            "cap_adjustment": -0.016914203628104474
+          }
+        },
+        "peak_Fz_N": 3.1445778677152703,
+        "gate_active": true,
+        "allocated_budget_mJ": null,
+        "swept_area_mm2": null,
+        "sides_at_full_depth": [
+          0,
+          518,
+          506
+        ],
+        "min_J": 0.7383982539176941,
+        "particle_entries": 0,
+        "downstroke_entries": 0,
+        "downstroke_inside_steps": 0,
+        "inside_steps": 0,
+        "max_simultaneously_inside": 0,
+        "gate_budget_used_mJ": 2.500323806543747,
+        "threshold_reached": 48,
+        "momentum_residual_Ns": 1.3746718767645354e-09,
+        "cycle_energy_residual_mJ": 4.691029028921027,
+        "point_reintegration_samples": 0
+      },
+      "seed-71/indent": {
+        "work_mJ": 0.8485028446411497,
+        "parts_mJ": {
+          "front_normal": 0.6451679794976775,
+          "other_normal": 0.19120432360608666,
+          "friction": 0.012130527991675544,
+          "cap_adjustment": 0.0
+        },
+        "by_depth_mJ": {
+          "-1..0": {
+            "front_normal": 0.0,
+            "other_normal": 0.0,
+            "friction": 0.0,
+            "cap_adjustment": 0.0
+          },
+          "0..1.1": {
+            "front_normal": 0.6451679794976739,
+            "other_normal": 0.19120432360608675,
+            "friction": 0.012130527991675508,
+            "cap_adjustment": 0.0
+          }
+        },
+        "peak_Fz_N": 1.3348219886211155,
+        "gate_active": false,
+        "allocated_budget_mJ": null,
+        "swept_area_mm2": null,
+        "sides_at_full_depth": [
+          1024,
+          0,
+          0
+        ],
+        "min_J": 0.933716893196106,
+        "particle_entries": 0,
+        "downstroke_entries": 0,
+        "downstroke_inside_steps": 0,
+        "inside_steps": 0,
+        "max_simultaneously_inside": 0,
+        "gate_budget_used_mJ": 0.0,
+        "threshold_reached": 0,
+        "momentum_residual_Ns": 2.05913175377027e-10,
+        "cycle_energy_residual_mJ": 0.288074821999041,
+        "point_reintegration_samples": 0
+      },
+      "seed-71/full": {
+        "work_mJ": 7.978478368001122,
+        "parts_mJ": {
+          "front_normal": 5.773190129010985,
+          "other_normal": 2.9964771710936615,
+          "friction": 0.03561391241139638,
+          "cap_adjustment": -0.8268029489013973
+        },
+        "by_depth_mJ": {
+          "-1..0": {
+            "front_normal": 0.0,
+            "other_normal": 0.0,
+            "friction": 0.0,
+            "cap_adjustment": 0.0
+          },
+          "0..1.1": {
+            "front_normal": 0.6445522543577858,
+            "other_normal": 0.04703768414202614,
+            "friction": -0.003007251085180955,
+            "cap_adjustment": -0.02891902816770653
+          },
+          "1.1..3": {
+            "front_normal": 1.912700515620397,
+            "other_normal": 0.4108582933497473,
+            "friction": -0.018865038504234377,
+            "cap_adjustment": -0.46245380098683053
+          },
+          "3..6": {
+            "front_normal": 2.908370512318903,
+            "other_normal": 1.6791101419983079,
+            "friction": -0.008693347160138032,
+            "cap_adjustment": -0.3269827762032662
+          },
+          "6..7": {
+            "front_normal": 0.30756684671391366,
+            "other_normal": 0.8594710516035775,
+            "friction": 0.06617954916094959,
+            "cap_adjustment": -0.008447343543593888
+          }
+        },
+        "peak_Fz_N": 3.0843106642350904,
+        "gate_active": true,
+        "allocated_budget_mJ": null,
+        "swept_area_mm2": null,
+        "sides_at_full_depth": [
+          0,
+          515,
+          509
+        ],
+        "min_J": 0.8673584461212158,
+        "particle_entries": 0,
+        "downstroke_entries": 0,
+        "downstroke_inside_steps": 0,
+        "inside_steps": 0,
+        "max_simultaneously_inside": 0,
+        "gate_budget_used_mJ": 1.7944344565989923,
+        "threshold_reached": 25,
+        "momentum_residual_Ns": 2.214859388628233e-09,
+        "cycle_energy_residual_mJ": 4.7752911024413836,
+        "point_reintegration_samples": 0
+      },
+      "repeat-11/full": {
+        "work_mJ": 7.1192347102887465,
+        "parts_mJ": {
+          "front_normal": 5.016606840025248,
+          "other_normal": 2.999090885652114,
+          "friction": 0.058863233044800185,
+          "cap_adjustment": -0.9553263364576725
+        },
+        "by_depth_mJ": {
+          "-1..0": {
+            "front_normal": 0.0,
+            "other_normal": 0.0,
+            "friction": 0.0,
+            "cap_adjustment": 0.0
+          },
+          "0..1.1": {
+            "front_normal": 0.6966313597685625,
+            "other_normal": 0.04821112945476713,
+            "friction": 0.0006132262310908076,
+            "cap_adjustment": -0.04592569204362462
+          },
+          "1.1..3": {
+            "front_normal": 2.0049287183235287,
+            "other_normal": 0.4240364786667783,
+            "friction": -0.0007011389203115392,
+            "cap_adjustment": -0.8027172044684505
+          },
+          "3..6": {
+            "front_normal": 1.7668776984166605,
+            "other_normal": 1.6913392448827835,
+            "friction": 0.018749515170124464,
+            "cap_adjustment": -0.09792283512410904
+          },
+          "6..7": {
+            "front_normal": 0.5481690635164682,
+            "other_normal": 0.8355040326478047,
+            "friction": 0.04020163056389636,
+            "cap_adjustment": -0.008760604821489437
+          }
+        },
+        "peak_Fz_N": 2.331694799067918,
+        "gate_active": true,
+        "allocated_budget_mJ": null,
+        "swept_area_mm2": null,
+        "sides_at_full_depth": [
+          0,
+          514,
+          510
+        ],
+        "min_J": 0.8589475154876709,
+        "particle_entries": 0,
+        "downstroke_entries": 0,
+        "downstroke_inside_steps": 0,
+        "inside_steps": 0,
+        "max_simultaneously_inside": 0,
+        "gate_budget_used_mJ": 1.9498664948418565,
+        "threshold_reached": 36,
+        "momentum_residual_Ns": 2.1584871746724997e-09,
+        "cycle_energy_residual_mJ": 3.9527448346998035,
+        "point_reintegration_samples": 0
+      },
+      "regular-uncapped/full": {
+        "work_mJ": 2.8548985358112584,
+        "parts_mJ": {
+          "front_normal": 0.00013991848821027011,
+          "other_normal": 2.2381385224878696,
+          "friction": 0.6166200890038431,
+          "cap_adjustment": 0.0
+        },
+        "by_depth_mJ": {
+          "-1..0": {
+            "front_normal": 0.0,
+            "other_normal": 0.0,
+            "friction": 0.0,
+            "cap_adjustment": 0.0
+          },
+          "0..1.1": {
+            "front_normal": 0.00013991848821027011,
+            "other_normal": 0.015328918323462282,
+            "friction": 0.004430074402839981,
+            "cap_adjustment": 0.0
+          },
+          "1.1..3": {
+            "front_normal": 0.0,
+            "other_normal": 0.1967785969256397,
+            "friction": 0.05193557803662707,
+            "cap_adjustment": 0.0
+          },
+          "3..6": {
+            "front_normal": 0.0,
+            "other_normal": 1.2333135981805299,
+            "friction": 0.34699660935473275,
+            "cap_adjustment": 0.0
+          },
+          "6..7": {
+            "front_normal": 0.0,
+            "other_normal": 0.7927174090582412,
+            "friction": 0.21325782720964526,
+            "cap_adjustment": 0.0
+          }
+        },
+        "peak_Fz_N": 1.1301805488983518,
+        "gate_active": false,
+        "allocated_budget_mJ": null,
+        "swept_area_mm2": null,
+        "sides_at_full_depth": [
+          0,
+          512,
+          512
+        ],
+        "min_J": 0.926141083240509,
+        "particle_entries": 0,
+        "downstroke_entries": 0,
+        "downstroke_inside_steps": 0,
+        "inside_steps": 0,
+        "max_simultaneously_inside": 0,
+        "gate_budget_used_mJ": 0.0,
+        "threshold_reached": 0,
+        "momentum_residual_Ns": 6.182389999821635e-09,
+        "cycle_energy_residual_mJ": 1.249494245222017,
+        "point_reintegration_samples": 0
+      },
+      "seed-11-uncapped/full": {
+        "work_mJ": 11.086414619335876,
+        "parts_mJ": {
+          "front_normal": 8.024381306399562,
+          "other_normal": 3.006814479529213,
+          "friction": 0.05521867208613939,
+          "cap_adjustment": 0.0
+        },
+        "by_depth_mJ": {
+          "-1..0": {
+            "front_normal": 0.0,
+            "other_normal": 0.0,
+            "friction": 0.0,
+            "cap_adjustment": 0.0
+          },
+          "0..1.1": {
+            "front_normal": 0.758543058388883,
+            "other_normal": 0.04630809602428343,
+            "friction": 0.003326753336914401,
+            "cap_adjustment": 0.0
+          },
+          "1.1..3": {
+            "front_normal": 3.344859997844196,
+            "other_normal": 0.38935478307848825,
+            "friction": -0.011591221522999628,
+            "cap_adjustment": 0.0
+          },
+          "3..6": {
+            "front_normal": 2.8031933183662567,
+            "other_normal": 1.7597967376161705,
+            "friction": 0.03701420857020743,
+            "cap_adjustment": 0.0
+          },
+          "6..7": {
+            "front_normal": 1.1177849318002586,
+            "other_normal": 0.8113548628102762,
+            "friction": 0.02646893170201725,
+            "cap_adjustment": 0.0
+          }
+        },
+        "peak_Fz_N": 3.6622355528379558,
+        "gate_active": false,
+        "allocated_budget_mJ": null,
+        "swept_area_mm2": null,
+        "sides_at_full_depth": [
+          0,
+          508,
+          516
+        ],
+        "min_J": 0.8351609706878662,
+        "particle_entries": 0,
+        "downstroke_entries": 0,
+        "downstroke_inside_steps": 0,
+        "inside_steps": 0,
+        "max_simultaneously_inside": 0,
+        "gate_budget_used_mJ": 0.0,
+        "threshold_reached": 0,
+        "momentum_residual_Ns": 2.7436503442829915e-09,
+        "cycle_energy_residual_mJ": 7.6728286615396835,
+        "point_reintegration_samples": 0
+      },
+      "regular-quad/indent": {
+        "work_mJ": 0.13767021716207295,
+        "parts_mJ": {
+          "front_normal": 3.317503384206357e-05,
+          "other_normal": 0.11845861436446398,
+          "friction": 0.0191784266120528,
+          "cap_adjustment": 0.0
+        },
+        "by_depth_mJ": {
+          "-1..0": {
+            "front_normal": 0.0,
+            "other_normal": 0.0,
+            "friction": 0.0,
+            "cap_adjustment": 0.0
+          },
+          "0..1.1": {
+            "front_normal": 3.317503384206357e-05,
+            "other_normal": 0.11845861436446392,
+            "friction": 0.019178426612052824,
+            "cap_adjustment": 0.0
+          }
+        },
+        "peak_Fz_N": 0.3525244851516618,
+        "gate_active": false,
+        "allocated_budget_mJ": null,
+        "swept_area_mm2": null,
+        "sides_at_full_depth": [
+          1024,
+          0,
+          0
+        ],
+        "min_J": 0.9943934679031372,
+        "particle_entries": 0,
+        "downstroke_entries": 0,
+        "downstroke_inside_steps": 0,
+        "inside_steps": 0,
+        "max_simultaneously_inside": 0,
+        "gate_budget_used_mJ": 0.0,
+        "threshold_reached": 0,
+        "momentum_residual_Ns": 8.928499813668496e-12,
+        "cycle_energy_residual_mJ": 0.034649325030780026,
+        "point_reintegration_samples": 0
+      },
+      "seed-11-quad/indent": {
+        "work_mJ": 0.1376306846013187,
+        "parts_mJ": {
+          "front_normal": 3.335392149425924e-05,
+          "other_normal": 0.11839081146196583,
+          "friction": 0.019206519732912968,
+          "cap_adjustment": 0.0
+        },
+        "by_depth_mJ": {
+          "-1..0": {
+            "front_normal": 0.0,
+            "other_normal": 0.0,
+            "friction": 0.0,
+            "cap_adjustment": 0.0
+          },
+          "0..1.1": {
+            "front_normal": 3.3353921494259225e-05,
+            "other_normal": 0.11839081146196584,
+            "friction": 0.019206519732913,
+            "cap_adjustment": 0.0
+          }
+        },
+        "peak_Fz_N": 0.35236083124345896,
+        "gate_active": false,
+        "allocated_budget_mJ": null,
+        "swept_area_mm2": null,
+        "sides_at_full_depth": [
+          1024,
+          0,
+          0
+        ],
+        "min_J": 0.9936143159866333,
+        "particle_entries": 0,
+        "downstroke_entries": 0,
+        "downstroke_inside_steps": 0,
+        "inside_steps": 0,
+        "max_simultaneously_inside": 0,
+        "gate_budget_used_mJ": 0.0,
+        "threshold_reached": 0,
+        "momentum_residual_Ns": 1.7724558876275823e-11,
+        "cycle_energy_residual_mJ": 0.03462335821073826,
+        "point_reintegration_samples": 0
+      },
+      "seed-23-quad/indent": {
+        "work_mJ": 0.1377247654050222,
+        "parts_mJ": {
+          "front_normal": 3.400113868424649e-05,
+          "other_normal": 0.11842381420801275,
+          "friction": 0.019266950235574568,
+          "cap_adjustment": 0.0
+        },
+        "by_depth_mJ": {
+          "-1..0": {
+            "front_normal": 0.0,
+            "other_normal": 0.0,
+            "friction": 0.0,
+            "cap_adjustment": 0.0
+          },
+          "0..1.1": {
+            "front_normal": 3.400113868424646e-05,
+            "other_normal": 0.11842381420801296,
+            "friction": 0.019266950235574593,
+            "cap_adjustment": 0.0
+          }
+        },
+        "peak_Fz_N": 0.35247612765942904,
+        "gate_active": false,
+        "allocated_budget_mJ": null,
+        "swept_area_mm2": null,
+        "sides_at_full_depth": [
+          1024,
+          0,
+          0
+        ],
+        "min_J": 0.9933561682701111,
+        "particle_entries": 0,
+        "downstroke_entries": 0,
+        "downstroke_inside_steps": 0,
+        "inside_steps": 0,
+        "max_simultaneously_inside": 0,
+        "gate_budget_used_mJ": 0.0,
+        "threshold_reached": 0,
+        "momentum_residual_Ns": 5.742715832124071e-12,
+        "cycle_energy_residual_mJ": 0.03473846197906218,
+        "point_reintegration_samples": 0
+      },
+      "seed-37-quad/indent": {
+        "work_mJ": 0.13777211187902785,
+        "parts_mJ": {
+          "front_normal": 3.359786248783073e-05,
+          "other_normal": 0.11840917292988977,
+          "friction": 0.01932934021927051,
+          "cap_adjustment": 0.0
+        },
+        "by_depth_mJ": {
+          "-1..0": {
+            "front_normal": 0.0,
+            "other_normal": 0.0,
+            "friction": 0.0,
+            "cap_adjustment": 0.0
+          },
+          "0..1.1": {
+            "front_normal": 3.359786248783073e-05,
+            "other_normal": 0.11840917292988973,
+            "friction": 0.019329340219270484,
+            "cap_adjustment": 0.0
+          }
+        },
+        "peak_Fz_N": 0.3524938250620835,
+        "gate_active": false,
+        "allocated_budget_mJ": null,
+        "swept_area_mm2": null,
+        "sides_at_full_depth": [
+          1024,
+          0,
+          0
+        ],
+        "min_J": 0.9931749701499939,
+        "particle_entries": 2,
+        "downstroke_entries": 2,
+        "downstroke_inside_steps": 2212,
+        "inside_steps": 4521,
+        "max_simultaneously_inside": 2,
+        "gate_budget_used_mJ": 0.0,
+        "threshold_reached": 0,
+        "momentum_residual_Ns": 1.1816794002237538e-11,
+        "cycle_energy_residual_mJ": 0.03483920713038356,
+        "point_reintegration_samples": 0
+      },
+      "seed-53-quad/indent": {
+        "work_mJ": 0.13768978345402375,
+        "parts_mJ": {
+          "front_normal": 3.362050287281312e-05,
+          "other_normal": 0.11839415855918754,
+          "friction": 0.01926200412724965,
+          "cap_adjustment": 0.0
+        },
+        "by_depth_mJ": {
+          "-1..0": {
+            "front_normal": 0.0,
+            "other_normal": 0.0,
+            "friction": 0.0,
+            "cap_adjustment": 0.0
+          },
+          "0..1.1": {
+            "front_normal": 3.36205028728131e-05,
+            "other_normal": 0.11839415855918745,
+            "friction": 0.019262004127249672,
+            "cap_adjustment": 0.0
+          }
+        },
+        "peak_Fz_N": 0.3523950317685376,
+        "gate_active": false,
+        "allocated_budget_mJ": null,
+        "swept_area_mm2": null,
+        "sides_at_full_depth": [
+          1024,
+          0,
+          0
+        ],
+        "min_J": 0.9935846328735352,
+        "particle_entries": 0,
+        "downstroke_entries": 0,
+        "downstroke_inside_steps": 0,
+        "inside_steps": 0,
+        "max_simultaneously_inside": 0,
+        "gate_budget_used_mJ": 0.0,
+        "threshold_reached": 0,
+        "momentum_residual_Ns": 1.5596610478956003e-11,
+        "cycle_energy_residual_mJ": 0.03473467290244993,
+        "point_reintegration_samples": 0
+      },
+      "seed-71-quad/indent": {
+        "work_mJ": 0.13765122166964902,
+        "parts_mJ": {
+          "front_normal": 3.3139838730980226e-05,
+          "other_normal": 0.11841026662981465,
+          "friction": 0.019207814569208795,
+          "cap_adjustment": 0.0
+        },
+        "by_depth_mJ": {
+          "-1..0": {
+            "front_normal": 0.0,
+            "other_normal": 0.0,
+            "friction": 0.0,
+            "cap_adjustment": 0.0
+          },
+          "0..1.1": {
+            "front_normal": 3.313983873098024e-05,
+            "other_normal": 0.1184102666298148,
+            "friction": 0.019207814569208767,
+            "cap_adjustment": 0.0
+          }
+        },
+        "peak_Fz_N": 0.35244739888184995,
+        "gate_active": false,
+        "allocated_budget_mJ": null,
+        "swept_area_mm2": null,
+        "sides_at_full_depth": [
+          1024,
+          0,
+          0
+        ],
+        "min_J": 0.9935725927352905,
+        "particle_entries": 0,
+        "downstroke_entries": 0,
+        "downstroke_inside_steps": 0,
+        "inside_steps": 0,
+        "max_simultaneously_inside": 0,
+        "gate_budget_used_mJ": 0.0,
+        "threshold_reached": 0,
+        "momentum_residual_Ns": 2.408483409120283e-11,
+        "cycle_energy_residual_mJ": 0.03465518919116929,
+        "point_reintegration_samples": 0
+      },
+      "seed-11-quad-reseed/indent": {
+        "work_mJ": 0.4175331225906298,
+        "parts_mJ": {
+          "front_normal": 0.23457130348075725,
+          "other_normal": 0.168725383751678,
+          "friction": 0.014236430921630537,
+          "cap_adjustment": 0.0
+        },
+        "by_depth_mJ": {
+          "-1..0": {
+            "front_normal": 0.0,
+            "other_normal": 0.0,
+            "friction": 0.0,
+            "cap_adjustment": 0.0
+          },
+          "0..1.1": {
+            "front_normal": 0.23457130348075728,
+            "other_normal": 0.16872538375167778,
+            "friction": 0.01423643092163054,
+            "cap_adjustment": 0.0
+          }
+        },
+        "peak_Fz_N": 0.7048746531381767,
+        "gate_active": false,
+        "allocated_budget_mJ": null,
+        "swept_area_mm2": null,
+        "sides_at_full_depth": [
+          1024,
+          0,
+          0
+        ],
+        "min_J": 0.9618540406227112,
+        "particle_entries": 0,
+        "downstroke_entries": 0,
+        "downstroke_inside_steps": 0,
+        "inside_steps": 0,
+        "max_simultaneously_inside": 0,
+        "gate_budget_used_mJ": 0.0,
+        "threshold_reached": 0,
+        "momentum_residual_Ns": 7.527475005227921e-11,
+        "cycle_energy_residual_mJ": 0.11808285222500957,
+        "point_reintegration_samples": 0
+      },
+      "seed-11-quad-repitch/indent": {
+        "work_mJ": 0.18053652727468866,
+        "parts_mJ": {
+          "front_normal": 0.00014330037674658422,
+          "other_normal": 0.15346645647622537,
+          "friction": 0.026926769139664433,
+          "cap_adjustment": 0.0
+        },
+        "by_depth_mJ": {
+          "-1..0": {
+            "front_normal": 0.0,
+            "other_normal": 0.0,
+            "friction": 0.0,
+            "cap_adjustment": 0.0
+          },
+          "0..1.1": {
+            "front_normal": 0.0001433003767465843,
+            "other_normal": 0.1534664564762256,
+            "friction": 0.026926769139664405,
+            "cap_adjustment": 0.0
+          }
+        },
+        "peak_Fz_N": 0.44585292539522925,
+        "gate_active": false,
+        "allocated_budget_mJ": null,
+        "swept_area_mm2": null,
+        "sides_at_full_depth": [
+          1024,
+          0,
+          0
+        ],
+        "min_J": 0.9880421757698059,
+        "particle_entries": 0,
+        "downstroke_entries": 0,
+        "downstroke_inside_steps": 0,
+        "inside_steps": 0,
+        "max_simultaneously_inside": 0,
+        "gate_budget_used_mJ": 0.0,
+        "threshold_reached": 0,
+        "momentum_residual_Ns": 8.059102812597255e-12,
+        "cycle_energy_residual_mJ": 0.047297754290739236,
+        "point_reintegration_samples": 0
+      },
+      "seed-11-quad-collocated/indent": {
+        "work_mJ": 0.9598705874745428,
+        "parts_mJ": {
+          "front_normal": 0.7628144044536591,
+          "other_normal": 0.18022816823446428,
+          "friction": 0.016827999622149526,
+          "cap_adjustment": 0.0
+        },
+        "by_depth_mJ": {
+          "-1..0": {
+            "front_normal": 0.0,
+            "other_normal": 0.0,
+            "friction": 0.0,
+            "cap_adjustment": 0.0
+          },
+          "0..1.1": {
+            "front_normal": 0.76281440445366,
+            "other_normal": 0.1802281682344642,
+            "friction": 0.016827999622149453,
+            "cap_adjustment": 0.0
+          }
+        },
+        "peak_Fz_N": 1.428947562999383,
+        "gate_active": false,
+        "allocated_budget_mJ": null,
+        "swept_area_mm2": null,
+        "sides_at_full_depth": [
+          1024,
+          0,
+          0
+        ],
+        "min_J": 0.9014983773231506,
+        "particle_entries": 0,
+        "downstroke_entries": 0,
+        "downstroke_inside_steps": 0,
+        "inside_steps": 0,
+        "max_simultaneously_inside": 0,
+        "gate_budget_used_mJ": 0.0,
+        "threshold_reached": 0,
+        "momentum_residual_Ns": 2.916718974005359e-10,
+        "cycle_energy_residual_mJ": 0.37704969144041267,
+        "point_reintegration_samples": 64
+      }
+    },
+    "0.5": {
+      "regular/indent": {
+        "work_mJ": 0.13786778337655628,
+        "parts_mJ": {
+          "front_normal": 3.224508441398812e-05,
+          "other_normal": 0.11798482232564504,
+          "friction": 0.01985071471009648,
+          "cap_adjustment": 0.0
+        },
+        "by_depth_mJ": {
+          "-1..0": {
+            "front_normal": 0.0,
+            "other_normal": 0.0,
+            "friction": 0.0,
+            "cap_adjustment": 0.0
+          },
+          "0..1.1": {
+            "front_normal": 3.224508441398814e-05,
+            "other_normal": 0.11798482232564522,
+            "friction": 0.019850714710096497,
+            "cap_adjustment": 0.0
+          }
+        },
+        "peak_Fz_N": 0.34981017404334125,
+        "gate_active": false,
+        "allocated_budget_mJ": null,
+        "swept_area_mm2": null,
+        "sides_at_full_depth": [
+          3456,
+          0,
+          0
+        ],
+        "min_J": 0.9939736127853394,
+        "particle_entries": 0,
+        "downstroke_entries": 0,
+        "downstroke_inside_steps": 0,
+        "inside_steps": 0,
+        "max_simultaneously_inside": 0,
+        "gate_budget_used_mJ": 0.0,
+        "threshold_reached": 0,
+        "momentum_residual_Ns": 2.1217827338337626e-11,
+        "cycle_energy_residual_mJ": 0.03514770410122304,
+        "point_reintegration_samples": 0
+      },
+      "regular/full": {
+        "work_mJ": 2.6456743666297546,
+        "parts_mJ": {
+          "front_normal": 2.8708490025313414e-05,
+          "other_normal": 2.1154784516141008,
+          "friction": 0.5301672080300047,
+          "cap_adjustment": 0.0
+        },
+        "by_depth_mJ": {
+          "-1..0": {
+            "front_normal": 0.0,
+            "other_normal": 0.0,
+            "friction": 0.0,
+            "cap_adjustment": 0.0
+          },
+          "0..1.1": {
+            "front_normal": 2.8708490025313414e-05,
+            "other_normal": 0.014221097510513925,
+            "friction": 0.0021542885726972064,
+            "cap_adjustment": 0.0
+          },
+          "1.1..3": {
+            "front_normal": 0.0,
+            "other_normal": 0.1839643909896438,
+            "friction": 0.04651686602546723,
+            "cap_adjustment": 0.0
+          },
+          "3..6": {
+            "front_normal": 0.0,
+            "other_normal": 1.1675299166171271,
+            "friction": 0.2932388967124666,
+            "cap_adjustment": 0.0
+          },
+          "6..7": {
+            "front_normal": 0.0,
+            "other_normal": 0.7497630464968097,
+            "friction": 0.1882571567193736,
+            "cap_adjustment": 0.0
+          }
+        },
+        "peak_Fz_N": 1.0558373414824018,
+        "gate_active": true,
+        "allocated_budget_mJ": null,
+        "swept_area_mm2": null,
+        "sides_at_full_depth": [
+          0,
+          1728,
+          1728
+        ],
+        "min_J": 0.9192336797714233,
+        "particle_entries": 0,
+        "downstroke_entries": 0,
+        "downstroke_inside_steps": 0,
+        "inside_steps": 0,
+        "max_simultaneously_inside": 0,
+        "gate_budget_used_mJ": 3.260776483961052e-05,
+        "threshold_reached": 0,
+        "momentum_residual_Ns": 8.266601625206248e-10,
+        "cycle_energy_residual_mJ": 1.0952902186475475,
+        "point_reintegration_samples": 0
+      },
+      "seed-11/indent": {
+        "work_mJ": 0.5498861582349626,
+        "parts_mJ": {
+          "front_normal": 0.3609081889170302,
+          "other_normal": 0.17592147100733407,
+          "friction": 0.013056492600790665,
+          "cap_adjustment": 0.0
+        },
+        "by_depth_mJ": {
+          "-1..0": {
+            "front_normal": 0.0,
+            "other_normal": 0.0,
+            "friction": 0.0,
+            "cap_adjustment": 0.0
+          },
+          "0..1.1": {
+            "front_normal": 0.3609081889170296,
+            "other_normal": 0.17592147100733424,
+            "friction": 0.01305649260079068,
+            "cap_adjustment": 0.0
+          }
+        },
+        "peak_Fz_N": 0.8293965938719339,
+        "gate_active": false,
+        "allocated_budget_mJ": null,
+        "swept_area_mm2": null,
+        "sides_at_full_depth": [
+          3456,
+          0,
+          0
+        ],
+        "min_J": 0.9626948237419128,
+        "particle_entries": 6,
+        "downstroke_entries": 5,
+        "downstroke_inside_steps": 3273,
+        "inside_steps": 6487,
+        "max_simultaneously_inside": 2,
+        "gate_budget_used_mJ": 0.0,
+        "threshold_reached": 0,
+        "momentum_residual_Ns": 1.3097006721853898e-10,
+        "cycle_energy_residual_mJ": 0.19353848879971625,
+        "point_reintegration_samples": 0
+      },
+      "seed-11/full": {
+        "work_mJ": 4.771370425866697,
+        "parts_mJ": {
+          "front_normal": 2.253669116699973,
+          "other_normal": 2.7048223069423094,
+          "friction": 0.08964762876920736,
+          "cap_adjustment": -0.27676865834891384
+        },
+        "by_depth_mJ": {
+          "-1..0": {
+            "front_normal": 0.0,
+            "other_normal": 0.0,
+            "friction": 0.0,
+            "cap_adjustment": 0.0
+          },
+          "0..1.1": {
+            "front_normal": 0.34651910424511445,
+            "other_normal": 0.040182889244455566,
+            "friction": -0.00408533379418506,
+            "cap_adjustment": -0.002445629276337513
+          },
+          "1.1..3": {
+            "front_normal": 0.6524873406803328,
+            "other_normal": 0.3523460833960712,
+            "friction": -0.002924576654389152,
+            "cap_adjustment": -0.0897666549143139
+          },
+          "3..6": {
+            "front_normal": 1.1500628384981573,
+            "other_normal": 1.5178538756515536,
+            "friction": 0.03818131536905689,
+            "cap_adjustment": -0.18415828969651216
+          },
+          "6..7": {
+            "front_normal": 0.10459983327635314,
+            "other_normal": 0.7944394586502312,
+            "friction": 0.05847622384872464,
+            "cap_adjustment": -0.0003980844617501589
+          }
+        },
+        "peak_Fz_N": 1.6053560693762847,
+        "gate_active": true,
+        "allocated_budget_mJ": null,
+        "swept_area_mm2": null,
+        "sides_at_full_depth": [
+          0,
+          1730,
+          1726
+        ],
+        "min_J": 0.8824994564056396,
+        "particle_entries": 0,
+        "downstroke_entries": 0,
+        "downstroke_inside_steps": 0,
+        "inside_steps": 0,
+        "max_simultaneously_inside": 0,
+        "gate_budget_used_mJ": 1.4312305467036879,
+        "threshold_reached": 35,
+        "momentum_residual_Ns": 1.479548951579732e-09,
+        "cycle_energy_residual_mJ": 2.0690161461739263,
+        "point_reintegration_samples": 0
+      },
+      "seed-23/indent": {
+        "work_mJ": 0.41762835738465526,
+        "parts_mJ": {
+          "front_normal": 0.23660600576392884,
+          "other_normal": 0.16787451575055468,
+          "friction": 0.013147831038882049,
+          "cap_adjustment": 0.0
+        },
+        "by_depth_mJ": {
+          "-1..0": {
+            "front_normal": 0.0,
+            "other_normal": 0.0,
+            "friction": 0.0,
+            "cap_adjustment": 0.0
+          },
+          "0..1.1": {
+            "front_normal": 0.23660600576392907,
+            "other_normal": 0.16787451575055456,
+            "friction": 0.013147831038882049,
+            "cap_adjustment": 0.0
+          }
+        },
+        "peak_Fz_N": 0.7012010885318887,
+        "gate_active": false,
+        "allocated_budget_mJ": null,
+        "swept_area_mm2": null,
+        "sides_at_full_depth": [
+          3456,
+          0,
+          0
+        ],
+        "min_J": 0.9553564190864563,
+        "particle_entries": 0,
+        "downstroke_entries": 0,
+        "downstroke_inside_steps": 0,
+        "inside_steps": 0,
+        "max_simultaneously_inside": 0,
+        "gate_budget_used_mJ": 0.0,
+        "threshold_reached": 0,
+        "momentum_residual_Ns": 8.046686109086936e-11,
+        "cycle_energy_residual_mJ": 0.11914408205312174,
+        "point_reintegration_samples": 0
+      },
+      "seed-23/full": {
+        "work_mJ": 4.525446469121866,
+        "parts_mJ": {
+          "front_normal": 1.849478031375987,
+          "other_normal": 2.652429935585944,
+          "friction": 0.11234913284046748,
+          "cap_adjustment": -0.08881065214119135
+        },
+        "by_depth_mJ": {
+          "-1..0": {
+            "front_normal": 0.0,
+            "other_normal": 0.0,
+            "friction": 0.0,
+            "cap_adjustment": 0.0
+          },
+          "0..1.1": {
+            "front_normal": 0.23436539631743122,
+            "other_normal": 0.04153927121457457,
+            "friction": -0.003115045315927581,
+            "cap_adjustment": 0.0
+          },
+          "1.1..3": {
+            "front_normal": 0.6341084941797706,
+            "other_normal": 0.33408633283613653,
+            "friction": 0.004972885042484054,
+            "cap_adjustment": -0.042905688426131405
+          },
+          "3..6": {
+            "front_normal": 0.7095072938366636,
+            "other_normal": 1.4689839549362205,
+            "friction": 0.05220529987879294,
+            "cap_adjustment": -0.041529187164002224
+          },
+          "6..7": {
+            "front_normal": 0.27149684704212973,
+            "other_normal": 0.8078203765990111,
+            "friction": 0.05828599323511874,
+            "cap_adjustment": -0.004375776551057697
+          }
+        },
+        "peak_Fz_N": 1.926769558849628,
+        "gate_active": true,
+        "allocated_budget_mJ": null,
+        "swept_area_mm2": null,
+        "sides_at_full_depth": [
+          0,
+          1729,
+          1727
+        ],
+        "min_J": 0.8890728950500488,
+        "particle_entries": 0,
+        "downstroke_entries": 0,
+        "downstroke_inside_steps": 0,
+        "inside_steps": 0,
+        "max_simultaneously_inside": 0,
+        "gate_budget_used_mJ": 1.0811789094011537,
+        "threshold_reached": 21,
+        "momentum_residual_Ns": 4.6197634545715345e-09,
+        "cycle_energy_residual_mJ": 1.920273665918762,
+        "point_reintegration_samples": 0
+      },
+      "seed-37/indent": {
+        "work_mJ": 0.6716212836649706,
+        "parts_mJ": {
+          "front_normal": 0.48905479447569067,
+          "other_normal": 0.16787718508624028,
+          "friction": 0.014689296813390498,
+          "cap_adjustment": 0.0
+        },
+        "by_depth_mJ": {
+          "-1..0": {
+            "front_normal": 0.0,
+            "other_normal": 0.0,
+            "friction": 0.0,
+            "cap_adjustment": 0.0
+          },
+          "0..1.1": {
+            "front_normal": 0.48905479447569067,
+            "other_normal": 0.1678771850862404,
+            "friction": 0.0146892968133905,
+            "cap_adjustment": 0.0
+          }
+        },
+        "peak_Fz_N": 1.050430167651939,
+        "gate_active": false,
+        "allocated_budget_mJ": null,
+        "swept_area_mm2": null,
+        "sides_at_full_depth": [
+          3456,
+          0,
+          0
+        ],
+        "min_J": 0.9386455416679382,
+        "particle_entries": 3,
+        "downstroke_entries": 3,
+        "downstroke_inside_steps": 1316,
+        "inside_steps": 2653,
+        "max_simultaneously_inside": 2,
+        "gate_budget_used_mJ": 0.0,
+        "threshold_reached": 0,
+        "momentum_residual_Ns": 5.870304230643836e-11,
+        "cycle_energy_residual_mJ": 0.2740663115366124,
+        "point_reintegration_samples": 0
+      },
+      "seed-37/full": {
+        "work_mJ": 4.669469979770375,
+        "parts_mJ": {
+          "front_normal": 2.027320811287008,
+          "other_normal": 2.6569136967630516,
+          "friction": 0.09383850385806718,
+          "cap_adjustment": -0.10860305063538095
+        },
+        "by_depth_mJ": {
+          "-1..0": {
+            "front_normal": 0.0,
+            "other_normal": 0.0,
+            "friction": 0.0,
+            "cap_adjustment": 0.0
+          },
+          "0..1.1": {
+            "front_normal": 0.4238467529785017,
+            "other_normal": 0.05032404385545419,
+            "friction": -0.00593469443640009,
+            "cap_adjustment": -0.007589477876024375
+          },
+          "1.1..3": {
+            "front_normal": 0.5292166341510929,
+            "other_normal": 0.35146874844826925,
+            "friction": -0.0014664823505927682,
+            "cap_adjustment": -0.07133261793477175
+          },
+          "3..6": {
+            "front_normal": 1.0676657359138213,
+            "other_normal": 1.4731480246211959,
+            "friction": 0.03401792198878262,
+            "cap_adjustment": -0.02968095482458466
+          },
+          "6..7": {
+            "front_normal": 0.006591688243595684,
+            "other_normal": 0.781972879838122,
+            "friction": 0.06722175865627733,
+            "cap_adjustment": 0.0
+          }
+        },
+        "peak_Fz_N": 1.7056630404113093,
+        "gate_active": true,
+        "allocated_budget_mJ": null,
+        "swept_area_mm2": null,
+        "sides_at_full_depth": [
+          0,
+          1728,
+          1728
+        ],
+        "min_J": 0.8615702986717224,
+        "particle_entries": 0,
+        "downstroke_entries": 0,
+        "downstroke_inside_steps": 0,
+        "inside_steps": 0,
+        "max_simultaneously_inside": 0,
+        "gate_budget_used_mJ": 1.2784501511564628,
+        "threshold_reached": 32,
+        "momentum_residual_Ns": 1.3363321934132372e-09,
+        "cycle_energy_residual_mJ": 2.1155429528444865,
+        "point_reintegration_samples": 0
+      },
+      "seed-53/indent": {
+        "work_mJ": 0.4851972961218316,
+        "parts_mJ": {
+          "front_normal": 0.2950255580847882,
+          "other_normal": 0.17664875486804751,
+          "friction": 0.013522976737596783,
+          "cap_adjustment": 0.0
+        },
+        "by_depth_mJ": {
+          "-1..0": {
+            "front_normal": 0.0,
+            "other_normal": 0.0,
+            "friction": 0.0,
+            "cap_adjustment": 0.0
+          },
+          "0..1.1": {
+            "front_normal": 0.29502555808478825,
+            "other_normal": 0.17664875486804732,
+            "friction": 0.013522976737596762,
+            "cap_adjustment": 0.0
+          }
+        },
+        "peak_Fz_N": 0.773720259530819,
+        "gate_active": false,
+        "allocated_budget_mJ": null,
+        "swept_area_mm2": null,
+        "sides_at_full_depth": [
+          3456,
+          0,
+          0
+        ],
+        "min_J": 0.9641362428665161,
+        "particle_entries": 2,
+        "downstroke_entries": 2,
+        "downstroke_inside_steps": 1713,
+        "inside_steps": 3857,
+        "max_simultaneously_inside": 2,
+        "gate_budget_used_mJ": 0.0,
+        "threshold_reached": 0,
+        "momentum_residual_Ns": 2.0228339776183568e-10,
+        "cycle_energy_residual_mJ": 0.14351082810552634,
+        "point_reintegration_samples": 0
+      },
+      "seed-53/full": {
+        "work_mJ": 4.551171789864677,
+        "parts_mJ": {
+          "front_normal": 2.005022818556245,
+          "other_normal": 2.684336336703627,
+          "friction": 0.1068669396238143,
+          "cap_adjustment": -0.2450543254798988
+        },
+        "by_depth_mJ": {
+          "-1..0": {
+            "front_normal": 0.0,
+            "other_normal": 0.0,
+            "friction": 0.0,
+            "cap_adjustment": 0.0
+          },
+          "0..1.1": {
+            "front_normal": 0.2965141352317374,
+            "other_normal": 0.043696124682046644,
+            "friction": -0.004799314237577878,
+            "cap_adjustment": 0.0
+          },
+          "1.1..3": {
+            "front_normal": 0.7243944628941721,
+            "other_normal": 0.360331994559715,
+            "friction": -0.004217098497127925,
+            "cap_adjustment": -0.17828355857290035
+          },
+          "3..6": {
+            "front_normal": 0.8463637375518627,
+            "other_normal": 1.4886593752635235,
+            "friction": 0.05331366133606852,
+            "cap_adjustment": -0.06658613890877518
+          },
+          "6..7": {
+            "front_normal": 0.1377504828784737,
+            "other_normal": 0.7916488421983559,
+            "friction": 0.06256969102245158,
+            "cap_adjustment": -0.00018462799822316356
+          }
+        },
+        "peak_Fz_N": 1.6282463034258399,
+        "gate_active": true,
+        "allocated_budget_mJ": null,
+        "swept_area_mm2": null,
+        "sides_at_full_depth": [
+          0,
+          1729,
+          1727
+        ],
+        "min_J": 0.891838788986206,
+        "particle_entries": 0,
+        "downstroke_entries": 0,
+        "downstroke_inside_steps": 0,
+        "inside_steps": 0,
+        "max_simultaneously_inside": 0,
+        "gate_budget_used_mJ": 1.2497526083810329,
+        "threshold_reached": 27,
+        "momentum_residual_Ns": 2.5062020835070428e-09,
+        "cycle_energy_residual_mJ": 1.930368711916956,
+        "point_reintegration_samples": 0
+      },
+      "seed-71/indent": {
+        "work_mJ": 0.4911012787696921,
+        "parts_mJ": {
+          "front_normal": 0.3085006260328268,
+          "other_normal": 0.16866219025875034,
+          "friction": 0.013938455464130979,
+          "cap_adjustment": 0.0
+        },
+        "by_depth_mJ": {
+          "-1..0": {
+            "front_normal": 0.0,
+            "other_normal": 0.0,
+            "friction": 0.0,
+            "cap_adjustment": 0.0
+          },
+          "0..1.1": {
+            "front_normal": 0.3085006260328274,
+            "other_normal": 0.1686621902587504,
+            "friction": 0.013938455464130986,
+            "cap_adjustment": 0.0
+          }
+        },
+        "peak_Fz_N": 1.0376833274676756,
+        "gate_active": false,
+        "allocated_budget_mJ": null,
+        "swept_area_mm2": null,
+        "sides_at_full_depth": [
+          3456,
+          0,
+          0
+        ],
+        "min_J": 0.960472047328949,
+        "particle_entries": 0,
+        "downstroke_entries": 0,
+        "downstroke_inside_steps": 0,
+        "inside_steps": 0,
+        "max_simultaneously_inside": 0,
+        "gate_budget_used_mJ": 0.0,
+        "threshold_reached": 0,
+        "momentum_residual_Ns": 1.0354409988844844e-10,
+        "cycle_energy_residual_mJ": 0.14572175263648757,
+        "point_reintegration_samples": 0
+      },
+      "seed-71/full": {
+        "work_mJ": 4.7979424105227455,
+        "parts_mJ": {
+          "front_normal": 2.144363619673111,
+          "other_normal": 2.681565429720203,
+          "friction": 0.10159349503487629,
+          "cap_adjustment": -0.12958016940878322
+        },
+        "by_depth_mJ": {
+          "-1..0": {
+            "front_normal": 0.0,
+            "other_normal": 0.0,
+            "friction": 0.0,
+            "cap_adjustment": 0.0
+          },
+          "0..1.1": {
+            "front_normal": 0.3103657714027048,
+            "other_normal": 0.04409939986018685,
+            "friction": -0.005772153074314361,
+            "cap_adjustment": 0.0
+          },
+          "1.1..3": {
+            "front_normal": 0.5653664075728024,
+            "other_normal": 0.3343001200178719,
+            "friction": -0.00022957343854684842,
+            "cap_adjustment": -0.06961724721463725
+          },
+          "3..6": {
+            "front_normal": 1.1357297919160287,
+            "other_normal": 1.500404541292255,
+            "friction": 0.04431491914294872,
+            "cap_adjustment": -0.059227309560228036
+          },
+          "6..7": {
+            "front_normal": 0.1329016487815693,
+            "other_normal": 0.8027613685499091,
+            "friction": 0.06328030240478899,
+            "cap_adjustment": -0.0007356126339175262
+          }
+        },
+        "peak_Fz_N": 1.5784436818648828,
+        "gate_active": true,
+        "allocated_budget_mJ": null,
+        "swept_area_mm2": null,
+        "sides_at_full_depth": [
+          0,
+          1726,
+          1730
+        ],
+        "min_J": 0.899971067905426,
+        "particle_entries": 0,
+        "downstroke_entries": 0,
+        "downstroke_inside_steps": 0,
+        "inside_steps": 0,
+        "max_simultaneously_inside": 0,
+        "gate_budget_used_mJ": 1.2328435641927002,
+        "threshold_reached": 29,
+        "momentum_residual_Ns": 1.882165576767167e-09,
+        "cycle_energy_residual_mJ": 2.158388953184526,
+        "point_reintegration_samples": 0
+      },
+      "repeat-11/full": {
+        "work_mJ": 4.773033235561212,
+        "parts_mJ": {
+          "front_normal": 2.254627121743167,
+          "other_normal": 2.704789287533239,
+          "friction": 0.08957717789301081,
+          "cap_adjustment": -0.2759603896272718
+        },
+        "by_depth_mJ": {
+          "-1..0": {
+            "front_normal": 0.0,
+            "other_normal": 0.0,
+            "friction": 0.0,
+            "cap_adjustment": 0.0
+          },
+          "0..1.1": {
+            "front_normal": 0.3487445314181603,
+            "other_normal": 0.04012605809595726,
+            "friction": -0.004050312667866268,
+            "cap_adjustment": -0.002230075665465847
+          },
+          "1.1..3": {
+            "front_normal": 0.6522353635916023,
+            "other_normal": 0.35238529666088425,
+            "friction": -0.0029705516652708125,
+            "cap_adjustment": -0.0898311132328189
+          },
+          "3..6": {
+            "front_normal": 1.149077055332485,
+            "other_normal": 1.5178429567527019,
+            "friction": 0.038168382830383596,
+            "cap_adjustment": -0.18350171403120896
+          },
+          "6..7": {
+            "front_normal": 0.10457017140090841,
+            "other_normal": 0.7944349760236946,
+            "friction": 0.0584296593957645,
+            "cap_adjustment": -0.0003974866977785041
+          }
+        },
+        "peak_Fz_N": 1.605291177838808,
+        "gate_active": true,
+        "allocated_budget_mJ": null,
+        "swept_area_mm2": null,
+        "sides_at_full_depth": [
+          0,
+          1730,
+          1726
+        ],
+        "min_J": 0.8813534379005432,
+        "particle_entries": 0,
+        "downstroke_entries": 0,
+        "downstroke_inside_steps": 0,
+        "inside_steps": 0,
+        "max_simultaneously_inside": 0,
+        "gate_budget_used_mJ": 1.4320014381059565,
+        "threshold_reached": 35,
+        "momentum_residual_Ns": 1.027375001716281e-09,
+        "cycle_energy_residual_mJ": 2.070488987446553,
+        "point_reintegration_samples": 0
+      },
+      "regular-uncapped/full": {
+        "work_mJ": 2.6457136837507815,
+        "parts_mJ": {
+          "front_normal": 2.899013053202509e-05,
+          "other_normal": 2.115514538091708,
+          "friction": 0.5301701584945656,
+          "cap_adjustment": 0.0
+        },
+        "by_depth_mJ": {
+          "-1..0": {
+            "front_normal": 0.0,
+            "other_normal": 0.0,
+            "friction": 0.0,
+            "cap_adjustment": 0.0
+          },
+          "0..1.1": {
+            "front_normal": 2.899013053202508e-05,
+            "other_normal": 0.014223119371398196,
+            "friction": 0.002154572058351455,
+            "cap_adjustment": 0.0
+          },
+          "1.1..3": {
+            "front_normal": 0.0,
+            "other_normal": 0.18397289071074852,
+            "friction": 0.04651907190725835,
+            "cap_adjustment": 0.0
+          },
+          "3..6": {
+            "front_normal": 0.0,
+            "other_normal": 1.1675487421683783,
+            "friction": 0.29323950939108556,
+            "cap_adjustment": 0.0
+          },
+          "6..7": {
+            "front_normal": 0.0,
+            "other_normal": 0.7497697858411811,
+            "friction": 0.1882570051378707,
+            "cap_adjustment": 0.0
+          }
+        },
+        "peak_Fz_N": 1.055842633377324,
+        "gate_active": false,
+        "allocated_budget_mJ": null,
+        "swept_area_mm2": null,
+        "sides_at_full_depth": [
+          0,
+          1728,
+          1728
+        ],
+        "min_J": 0.9192368984222412,
+        "particle_entries": 0,
+        "downstroke_entries": 0,
+        "downstroke_inside_steps": 0,
+        "inside_steps": 0,
+        "max_simultaneously_inside": 0,
+        "gate_budget_used_mJ": 0.0,
+        "threshold_reached": 0,
+        "momentum_residual_Ns": 2.5397202955928525e-10,
+        "cycle_energy_residual_mJ": 1.0953044240079406,
+        "point_reintegration_samples": 0
+      },
+      "seed-11-uncapped/full": {
+        "work_mJ": 5.5430903290589955,
+        "parts_mJ": {
+          "front_normal": 2.7670742257791856,
+          "other_normal": 2.7019863549961465,
+          "friction": 0.07402971171345747,
+          "cap_adjustment": 0.0
+        },
+        "by_depth_mJ": {
+          "-1..0": {
+            "front_normal": 0.0,
+            "other_normal": 0.0,
+            "friction": 0.0,
+            "cap_adjustment": 0.0
+          },
+          "0..1.1": {
+            "front_normal": 0.3594449850317826,
+            "other_normal": 0.04069113788975898,
+            "friction": -0.0040179505757674885,
+            "cap_adjustment": 0.0
+          },
+          "1.1..3": {
+            "front_normal": 0.956941111246222,
+            "other_normal": 0.35007984441506323,
+            "friction": -0.012683754313198847,
+            "cap_adjustment": 0.0
+          },
+          "3..6": {
+            "front_normal": 1.3380460996507206,
+            "other_normal": 1.5214478929635789,
+            "friction": 0.03416827297929026,
+            "cap_adjustment": 0.0
+          },
+          "6..7": {
+            "front_normal": 0.11264202985046268,
+            "other_normal": 0.7897674797277432,
+            "friction": 0.05656314362313397,
+            "cap_adjustment": 0.0
+          }
+        },
+        "peak_Fz_N": 1.5976461818354437,
+        "gate_active": false,
+        "allocated_budget_mJ": null,
+        "swept_area_mm2": null,
+        "sides_at_full_depth": [
+          0,
+          1730,
+          1726
+        ],
+        "min_J": 0.8716152310371399,
+        "particle_entries": 0,
+        "downstroke_entries": 0,
+        "downstroke_inside_steps": 0,
+        "inside_steps": 0,
+        "max_simultaneously_inside": 0,
+        "gate_budget_used_mJ": 0.0,
+        "threshold_reached": 0,
+        "momentum_residual_Ns": 2.239191190079953e-09,
+        "cycle_energy_residual_mJ": 2.80086118561959,
+        "point_reintegration_samples": 0
+      },
+      "regular-quad/indent": {
+        "work_mJ": 0.13784899889105534,
+        "parts_mJ": {
+          "front_normal": 3.189015507550769e-05,
+          "other_normal": 0.11796857519856817,
+          "friction": 0.019848532393099413,
+          "cap_adjustment": 0.0
+        },
+        "by_depth_mJ": {
+          "-1..0": {
+            "front_normal": 0.0,
+            "other_normal": 0.0,
+            "friction": 0.0,
+            "cap_adjustment": 0.0
+          },
+          "0..1.1": {
+            "front_normal": 3.189015507550769e-05,
+            "other_normal": 0.11796857519856818,
+            "friction": 0.019848532393099378,
+            "cap_adjustment": 0.0
+          }
+        },
+        "peak_Fz_N": 0.34978516225692147,
+        "gate_active": false,
+        "allocated_budget_mJ": null,
+        "swept_area_mm2": null,
+        "sides_at_full_depth": [
+          3456,
+          0,
+          0
+        ],
+        "min_J": 0.9939740300178528,
+        "particle_entries": 0,
+        "downstroke_entries": 0,
+        "downstroke_inside_steps": 0,
+        "inside_steps": 0,
+        "max_simultaneously_inside": 0,
+        "gate_budget_used_mJ": 0.0,
+        "threshold_reached": 0,
+        "momentum_residual_Ns": 8.149723237504331e-11,
+        "cycle_energy_residual_mJ": 0.035143509220703216,
+        "point_reintegration_samples": 0
+      },
+      "seed-11-quad/indent": {
+        "work_mJ": 0.13802377718005895,
+        "parts_mJ": {
+          "front_normal": 3.1526892976720796e-05,
+          "other_normal": 0.11809522434715877,
+          "friction": 0.019897025164476497,
+          "cap_adjustment": 0.0
+        },
+        "by_depth_mJ": {
+          "-1..0": {
+            "front_normal": 0.0,
+            "other_normal": 0.0,
+            "friction": 0.0,
+            "cap_adjustment": 0.0
+          },
+          "0..1.1": {
+            "front_normal": 3.1526892976720816e-05,
+            "other_normal": 0.11809522434715891,
+            "friction": 0.01989702516447644,
+            "cap_adjustment": 0.0
+          }
+        },
+        "peak_Fz_N": 0.35033964809372264,
+        "gate_active": false,
+        "allocated_budget_mJ": null,
+        "swept_area_mm2": null,
+        "sides_at_full_depth": [
+          3456,
+          0,
+          0
+        ],
+        "min_J": 0.9932372570037842,
+        "particle_entries": 2,
+        "downstroke_entries": 2,
+        "downstroke_inside_steps": 4084,
+        "inside_steps": 8267,
+        "max_simultaneously_inside": 2,
+        "gate_budget_used_mJ": 0.0,
+        "threshold_reached": 0,
+        "momentum_residual_Ns": 4.198003026576964e-11,
+        "cycle_energy_residual_mJ": 0.035249110997889646,
+        "point_reintegration_samples": 0
+      },
+      "seed-23-quad/indent": {
+        "work_mJ": 0.13800585891002093,
+        "parts_mJ": {
+          "front_normal": 3.212533498527199e-05,
+          "other_normal": 0.11808149081767845,
+          "friction": 0.019892242051758467,
+          "cap_adjustment": 0.0
+        },
+        "by_depth_mJ": {
+          "-1..0": {
+            "front_normal": 0.0,
+            "other_normal": 0.0,
+            "friction": 0.0,
+            "cap_adjustment": 0.0
+          },
+          "0..1.1": {
+            "front_normal": 3.212533498527198e-05,
+            "other_normal": 0.1180814908176786,
+            "friction": 0.019892242051758442,
+            "cap_adjustment": 0.0
+          }
+        },
+        "peak_Fz_N": 0.3502354179545364,
+        "gate_active": false,
+        "allocated_budget_mJ": null,
+        "swept_area_mm2": null,
+        "sides_at_full_depth": [
+          3456,
+          0,
+          0
+        ],
+        "min_J": 0.9933668971061707,
+        "particle_entries": 0,
+        "downstroke_entries": 0,
+        "downstroke_inside_steps": 0,
+        "inside_steps": 0,
+        "max_simultaneously_inside": 0,
+        "gate_budget_used_mJ": 0.0,
+        "threshold_reached": 0,
+        "momentum_residual_Ns": 5.6523744192437384e-11,
+        "cycle_energy_residual_mJ": 0.03522948259288465,
+        "point_reintegration_samples": 0
+      },
+      "seed-37-quad/indent": {
+        "work_mJ": 0.13812372744899684,
+        "parts_mJ": {
+          "front_normal": 3.303459764727232e-05,
+          "other_normal": 0.11817778116545156,
+          "friction": 0.01991291076793199,
+          "cap_adjustment": 0.0
+        },
+        "by_depth_mJ": {
+          "-1..0": {
+            "front_normal": 0.0,
+            "other_normal": 0.0,
+            "friction": 0.0,
+            "cap_adjustment": 0.0
+          },
+          "0..1.1": {
+            "front_normal": 3.303459764727231e-05,
+            "other_normal": 0.11817778116545163,
+            "friction": 0.01991291076793197,
+            "cap_adjustment": 0.0
+          }
+        },
+        "peak_Fz_N": 0.3505332282429663,
+        "gate_active": false,
+        "allocated_budget_mJ": null,
+        "swept_area_mm2": null,
+        "sides_at_full_depth": [
+          3456,
+          0,
+          0
+        ],
+        "min_J": 0.9931009411811829,
+        "particle_entries": 4,
+        "downstroke_entries": 4,
+        "downstroke_inside_steps": 7829,
+        "inside_steps": 15858,
+        "max_simultaneously_inside": 4,
+        "gate_budget_used_mJ": 0.0,
+        "threshold_reached": 0,
+        "momentum_residual_Ns": 2.7690545230669015e-11,
+        "cycle_energy_residual_mJ": 0.03527535744429117,
+        "point_reintegration_samples": 0
+      },
+      "seed-53-quad/indent": {
+        "work_mJ": 0.13805823928756447,
+        "parts_mJ": {
+          "front_normal": 3.243547361509413e-05,
+          "other_normal": 0.11812662805816271,
+          "friction": 0.01989917561672414,
+          "cap_adjustment": 0.0
+        },
+        "by_depth_mJ": {
+          "-1..0": {
+            "front_normal": 0.0,
+            "other_normal": 0.0,
+            "friction": 0.0,
+            "cap_adjustment": 0.0
+          },
+          "0..1.1": {
+            "front_normal": 3.243547361509412e-05,
+            "other_normal": 0.11812662805816276,
+            "friction": 0.019899175616724128,
+            "cap_adjustment": 0.0
+          }
+        },
+        "peak_Fz_N": 0.3503891355194355,
+        "gate_active": false,
+        "allocated_budget_mJ": null,
+        "swept_area_mm2": null,
+        "sides_at_full_depth": [
+          3456,
+          0,
+          0
+        ],
+        "min_J": 0.9932680726051331,
+        "particle_entries": 2,
+        "downstroke_entries": 2,
+        "downstroke_inside_steps": 3050,
+        "inside_steps": 6201,
+        "max_simultaneously_inside": 2,
+        "gate_budget_used_mJ": 0.0,
+        "threshold_reached": 0,
+        "momentum_residual_Ns": 4.6913441466648526e-11,
+        "cycle_energy_residual_mJ": 0.03525015867487729,
+        "point_reintegration_samples": 0
+      },
+      "seed-71-quad/indent": {
+        "work_mJ": 0.13802501625649674,
+        "parts_mJ": {
+          "front_normal": 3.205459406649598e-05,
+          "other_normal": 0.11809591551836801,
+          "friction": 0.019897045738826762,
+          "cap_adjustment": 0.0
+        },
+        "by_depth_mJ": {
+          "-1..0": {
+            "front_normal": 0.0,
+            "other_normal": 0.0,
+            "friction": 0.0,
+            "cap_adjustment": 0.0
+          },
+          "0..1.1": {
+            "front_normal": 3.2054594066495976e-05,
+            "other_normal": 0.11809591551836807,
+            "friction": 0.01989704573882677,
+            "cap_adjustment": 0.0
+          }
+        },
+        "peak_Fz_N": 0.3503210058397599,
+        "gate_active": false,
+        "allocated_budget_mJ": null,
+        "swept_area_mm2": null,
+        "sides_at_full_depth": [
+          3456,
+          0,
+          0
+        ],
+        "min_J": 0.993466317653656,
+        "particle_entries": 0,
+        "downstroke_entries": 0,
+        "downstroke_inside_steps": 0,
+        "inside_steps": 0,
+        "max_simultaneously_inside": 0,
+        "gate_budget_used_mJ": 0.0,
+        "threshold_reached": 0,
+        "momentum_residual_Ns": 3.1424113667126356e-11,
+        "cycle_energy_residual_mJ": 0.035239534867149355,
+        "point_reintegration_samples": 0
+      },
+      "seed-11-quad-reseed/indent": {
+        "work_mJ": 0.4175924357741052,
+        "parts_mJ": {
+          "front_normal": 0.23639728143376454,
+          "other_normal": 0.16800209881218078,
+          "friction": 0.013193049653355668,
+          "cap_adjustment": 0.0
+        },
+        "by_depth_mJ": {
+          "-1..0": {
+            "front_normal": 0.0,
+            "other_normal": 0.0,
+            "friction": 0.0,
+            "cap_adjustment": 0.0
+          },
+          "0..1.1": {
+            "front_normal": 0.23639728143376448,
+            "other_normal": 0.1680020988121811,
+            "friction": 0.013193049653355687,
+            "cap_adjustment": 0.0
+          }
+        },
+        "peak_Fz_N": 0.7016604988621111,
+        "gate_active": false,
+        "allocated_budget_mJ": null,
+        "swept_area_mm2": null,
+        "sides_at_full_depth": [
+          3456,
+          0,
+          0
+        ],
+        "min_J": 0.9571633338928223,
+        "particle_entries": 4,
+        "downstroke_entries": 4,
+        "downstroke_inside_steps": 3965,
+        "inside_steps": 8830,
+        "max_simultaneously_inside": 4,
+        "gate_budget_used_mJ": 0.0,
+        "threshold_reached": 0,
+        "momentum_residual_Ns": 4.57122595136641e-11,
+        "cycle_energy_residual_mJ": 0.11903559132019027,
+        "point_reintegration_samples": 0
+      },
+      "seed-11-quad-repitch/indent": {
+        "work_mJ": 0.18051822953647204,
+        "parts_mJ": {
+          "front_normal": 0.00014541020775561697,
+          "other_normal": 0.1528457152481175,
+          "friction": 0.027527102738734308,
+          "cap_adjustment": 0.0
+        },
+        "by_depth_mJ": {
+          "-1..0": {
+            "front_normal": 0.0,
+            "other_normal": 0.0,
+            "friction": 0.0,
+            "cap_adjustment": 0.0
+          },
+          "0..1.1": {
+            "front_normal": 0.00014541020775561686,
+            "other_normal": 0.15284571524811774,
+            "friction": 0.027527102738734294,
+            "cap_adjustment": 0.0
+          }
+        },
+        "peak_Fz_N": 0.4460186205506034,
+        "gate_active": false,
+        "allocated_budget_mJ": null,
+        "swept_area_mm2": null,
+        "sides_at_full_depth": [
+          3456,
+          0,
+          0
+        ],
+        "min_J": 0.9869681000709534,
+        "particle_entries": 2,
+        "downstroke_entries": 2,
+        "downstroke_inside_steps": 4002,
+        "inside_steps": 8165,
+        "max_simultaneously_inside": 2,
+        "gate_budget_used_mJ": 0.0,
+        "threshold_reached": 0,
+        "momentum_residual_Ns": 2.2968010350206093e-11,
+        "cycle_energy_residual_mJ": 0.04735817204011973,
+        "point_reintegration_samples": 0
+      },
+      "seed-11-quad-collocated/indent": {
+        "work_mJ": 0.5498662028983609,
+        "parts_mJ": {
+          "front_normal": 0.36094332254590644,
+          "other_normal": 0.1758684163268408,
+          "friction": 0.013054456692990032,
+          "cap_adjustment": 0.0
+        },
+        "by_depth_mJ": {
+          "-1..0": {
+            "front_normal": 0.0,
+            "other_normal": 0.0,
+            "friction": 0.0,
+            "cap_adjustment": 0.0
+          },
+          "0..1.1": {
+            "front_normal": 0.36094332254590633,
+            "other_normal": 0.17586841632684092,
+            "friction": 0.01305445669299004,
+            "cap_adjustment": 0.0
+          }
+        },
+        "peak_Fz_N": 0.8294222097902093,
+        "gate_active": false,
+        "allocated_budget_mJ": null,
+        "swept_area_mm2": null,
+        "sides_at_full_depth": [
+          3456,
+          0,
+          0
+        ],
+        "min_J": 0.9626913070678711,
+        "particle_entries": 4,
+        "downstroke_entries": 3,
+        "downstroke_inside_steps": 3274,
+        "inside_steps": 6489,
+        "max_simultaneously_inside": 2,
+        "gate_budget_used_mJ": 0.0,
+        "threshold_reached": 0,
+        "momentum_residual_Ns": 1.4705275734723877e-10,
+        "cycle_energy_residual_mJ": 0.19352048656492782,
+        "point_reintegration_samples": 64
+      },
+      "regular-area/full": {
+        "work_mJ": 2.645645180067691,
+        "parts_mJ": {
+          "front_normal": 2.8808638174353602e-05,
+          "other_normal": 2.115454017469119,
+          "friction": 0.5301623579210636,
+          "cap_adjustment": 0.0
+        },
+        "by_depth_mJ": {
+          "-1..0": {
+            "front_normal": 0.0,
+            "other_normal": 0.0,
+            "friction": 0.0,
+            "cap_adjustment": 0.0
+          },
+          "0..1.1": {
+            "front_normal": 2.88086381743536e-05,
+            "other_normal": 0.014221783484852368,
+            "friction": 0.0021544468765643133,
+            "cap_adjustment": 0.0
+          },
+          "1.1..3": {
+            "front_normal": 0.0,
+            "other_normal": 0.18396327377132593,
+            "friction": 0.0465154750987018,
+            "cap_adjustment": 0.0
+          },
+          "3..6": {
+            "front_normal": 0.0,
+            "other_normal": 1.1675109560684405,
+            "friction": 0.2932361165470354,
+            "cap_adjustment": 0.0
+          },
+          "6..7": {
+            "front_normal": 0.0,
+            "other_normal": 0.7497580041444962,
+            "friction": 0.18825631939876075,
+            "cap_adjustment": 0.0
+          }
+        },
+        "peak_Fz_N": 1.055830474342656,
+        "gate_active": true,
+        "allocated_budget_mJ": 2.880000000000001,
+        "swept_area_mm2": 36.00000000000001,
+        "sides_at_full_depth": [
+          0,
+          1728,
+          1728
+        ],
+        "min_J": 0.9192420840263367,
+        "particle_entries": 0,
+        "downstroke_entries": 0,
+        "downstroke_inside_steps": 0,
+        "inside_steps": 0,
+        "max_simultaneously_inside": 0,
+        "gate_budget_used_mJ": 3.271409986372979e-05,
+        "threshold_reached": 0,
+        "momentum_residual_Ns": 4.2711125341262685e-10,
+        "cycle_energy_residual_mJ": 1.0952857693421287,
+        "point_reintegration_samples": 0
+      },
+      "seed-11-area/full": {
+        "work_mJ": 4.364975251321922,
+        "parts_mJ": {
+          "front_normal": 1.8084790002446152,
+          "other_normal": 2.7181970626912815,
+          "friction": 0.10345162916689564,
+          "cap_adjustment": -0.26515246517171964
+        },
+        "by_depth_mJ": {
+          "-1..0": {
+            "front_normal": 0.0,
+            "other_normal": 0.0,
+            "friction": 0.0,
+            "cap_adjustment": 0.0
+          },
+          "0..1.1": {
+            "front_normal": 0.32259185812719554,
+            "other_normal": 0.04401081377807259,
+            "friction": -0.004599290343756772,
+            "cap_adjustment": -0.0240602623937769
+          },
+          "1.1..3": {
+            "front_normal": 0.46830445523192016,
+            "other_normal": 0.34634107149145166,
+            "friction": 0.003456828921187538,
+            "cap_adjustment": -0.11236364407218313
+          },
+          "3..6": {
+            "front_normal": 0.9150274248418161,
+            "other_normal": 1.5275420448801924,
+            "friction": 0.04395228766915088,
+            "cap_adjustment": -0.1282376127360152
+          },
+          "6..7": {
+            "front_normal": 0.10255526204367982,
+            "other_normal": 0.8003031325415577,
+            "friction": 0.06064180292031374,
+            "cap_adjustment": -0.0004909459697444163
+          }
+        },
+        "peak_Fz_N": 1.4544815667250077,
+        "gate_active": true,
+        "allocated_budget_mJ": 2.88,
+        "swept_area_mm2": 35.99999999999999,
+        "sides_at_full_depth": [
+          0,
+          1730,
+          1726
+        ],
+        "min_J": 0.8830880522727966,
+        "particle_entries": 0,
+        "downstroke_entries": 0,
+        "downstroke_inside_steps": 0,
+        "inside_steps": 0,
+        "max_simultaneously_inside": 0,
+        "gate_budget_used_mJ": 0.9900885663718384,
+        "threshold_reached": 3,
+        "momentum_residual_Ns": 8.561730784166372e-10,
+        "cycle_energy_residual_mJ": 1.679908791700894,
+        "point_reintegration_samples": 0
+      },
+      "seed-23-area/full": {
+        "work_mJ": 4.302970946487048,
+        "parts_mJ": {
+          "front_normal": 1.7096743938094214,
+          "other_normal": 2.6360483436169577,
+          "friction": 0.11930775983474111,
+          "cap_adjustment": -0.16205958006058957
+        },
+        "by_depth_mJ": {
+          "-1..0": {
+            "front_normal": 0.0,
+            "other_normal": 0.0,
+            "friction": 0.0,
+            "cap_adjustment": 0.0
+          },
+          "0..1.1": {
+            "front_normal": 0.2362628715702378,
+            "other_normal": 0.04141924252305529,
+            "friction": -0.003042329892375111,
+            "cap_adjustment": -0.00504860605002877
+          },
+          "1.1..3": {
+            "front_normal": 0.4446944165103786,
+            "other_normal": 0.3185452887180418,
+            "friction": 0.009586870761099653,
+            "cap_adjustment": -0.10590346020325908
+          },
+          "3..6": {
+            "front_normal": 0.7751567987727553,
+            "other_normal": 1.4666573846056963,
+            "friction": 0.055090565446958006,
+            "cap_adjustment": -0.04534865826446577
+          },
+          "6..7": {
+            "front_normal": 0.2535603069560466,
+            "other_normal": 0.8094264277701768,
+            "friction": 0.05767265351905859,
+            "cap_adjustment": -0.005758855542836727
+          }
+        },
+        "peak_Fz_N": 1.9289463380118832,
+        "gate_active": true,
+        "allocated_budget_mJ": 2.8800000000000003,
+        "swept_area_mm2": 36.0,
+        "sides_at_full_depth": [
+          0,
+          1729,
+          1727
+        ],
+        "min_J": 0.8932220339775085,
+        "particle_entries": 0,
+        "downstroke_entries": 0,
+        "downstroke_inside_steps": 0,
+        "inside_steps": 0,
+        "max_simultaneously_inside": 0,
+        "gate_budget_used_mJ": 0.8083203692781371,
+        "threshold_reached": 5,
+        "momentum_residual_Ns": 6.184295852035711e-09,
+        "cycle_energy_residual_mJ": 1.7271063018837436,
+        "point_reintegration_samples": 0
+      },
+      "seed-37-area/full": {
+        "work_mJ": 4.454593030385141,
+        "parts_mJ": {
+          "front_normal": 1.9768847964168121,
+          "other_normal": 2.659242234792813,
+          "friction": 0.08739463006858064,
+          "cap_adjustment": -0.268928658100526
+        },
+        "by_depth_mJ": {
+          "-1..0": {
+            "front_normal": 0.0,
+            "other_normal": 0.0,
+            "friction": 0.0,
+            "cap_adjustment": 0.0
+          },
+          "0..1.1": {
+            "front_normal": 0.46180404265528247,
+            "other_normal": 0.05238300341368074,
+            "friction": -0.0066044139922998395,
+            "cap_adjustment": -0.07427663380107918
+          },
+          "1.1..3": {
+            "front_normal": 0.49332629949736806,
+            "other_normal": 0.35216879288242353,
+            "friction": -0.0032040931090982633,
+            "cap_adjustment": -0.1383518432062969
+          },
+          "3..6": {
+            "front_normal": 1.014015776557864,
+            "other_normal": 1.4763627684601488,
+            "friction": 0.029491410581408,
+            "cap_adjustment": -0.056300181093149604
+          },
+          "6..7": {
+            "front_normal": 0.007738677706292663,
+            "other_normal": 0.7783276700365604,
+            "friction": 0.06771172658857072,
+            "cap_adjustment": 0.0
+          }
+        },
+        "peak_Fz_N": 1.708026604319457,
+        "gate_active": true,
+        "allocated_budget_mJ": 2.880000000000001,
+        "swept_area_mm2": 36.00000000000001,
+        "sides_at_full_depth": [
+          0,
+          1729,
+          1727
+        ],
+        "min_J": 0.8926791548728943,
+        "particle_entries": 0,
+        "downstroke_entries": 0,
+        "downstroke_inside_steps": 0,
+        "inside_steps": 0,
+        "max_simultaneously_inside": 0,
+        "gate_budget_used_mJ": 0.9446026287410619,
+        "threshold_reached": 2,
+        "momentum_residual_Ns": 4.2559178555856536e-10,
+        "cycle_energy_residual_mJ": 1.9075637947520898,
+        "point_reintegration_samples": 0
+      },
+      "seed-53-area/full": {
+        "work_mJ": 4.3048215911468715,
+        "parts_mJ": {
+          "front_normal": 1.777183414004396,
+          "other_normal": 2.682620507567179,
+          "friction": 0.10724101783994705,
+          "cap_adjustment": -0.26222338128232214
+        },
+        "by_depth_mJ": {
+          "-1..0": {
+            "front_normal": 0.0,
+            "other_normal": 0.0,
+            "friction": 0.0,
+            "cap_adjustment": 0.0
+          },
+          "0..1.1": {
+            "front_normal": 0.29795582875179644,
+            "other_normal": 0.04439070052271177,
+            "friction": -0.005038788215924609,
+            "cap_adjustment": -0.01369821810031091
+          },
+          "1.1..3": {
+            "front_normal": 0.5510909773100314,
+            "other_normal": 0.3499463047972995,
+            "friction": -0.002096845138076231,
+            "cap_adjustment": -0.13838465402324918
+          },
+          "3..6": {
+            "front_normal": 0.7998707201705508,
+            "other_normal": 1.4925360869881388,
+            "friction": 0.051388324918766326,
+            "cap_adjustment": -0.1094765359786809
+          },
+          "6..7": {
+            "front_normal": 0.12826588777201664,
+            "other_normal": 0.7957474152590294,
+            "friction": 0.0629883262751818,
+            "cap_adjustment": -0.0006639731800817117
+          }
+        },
+        "peak_Fz_N": 1.619229922653176,
+        "gate_active": true,
+        "allocated_budget_mJ": 2.880000000000001,
+        "swept_area_mm2": 36.00000000000001,
+        "sides_at_full_depth": [
+          0,
+          1729,
+          1727
+        ],
+        "min_J": 0.8944001793861389,
+        "particle_entries": 0,
+        "downstroke_entries": 0,
+        "downstroke_inside_steps": 0,
+        "inside_steps": 0,
+        "max_simultaneously_inside": 0,
+        "gate_budget_used_mJ": 0.9081365595134949,
+        "threshold_reached": 2,
+        "momentum_residual_Ns": 1.7335741967689442e-09,
+        "cycle_energy_residual_mJ": 1.6913582304282127,
+        "point_reintegration_samples": 0
+      },
+      "seed-71-area/full": {
+        "work_mJ": 4.674483344347077,
+        "parts_mJ": {
+          "front_normal": 2.100596050306923,
+          "other_normal": 2.6876210903671063,
+          "friction": 0.10223902848781126,
+          "cap_adjustment": -0.21597286117012723
+        },
+        "by_depth_mJ": {
+          "-1..0": {
+            "front_normal": 0.0,
+            "other_normal": 0.0,
+            "friction": 0.0,
+            "cap_adjustment": 0.0
+          },
+          "0..1.1": {
+            "front_normal": 0.32966430475352276,
+            "other_normal": 0.043878461459279094,
+            "friction": -0.005186645017803571,
+            "cap_adjustment": -0.02340176396634086
+          },
+          "1.1..3": {
+            "front_normal": 0.5050060669651579,
+            "other_normal": 0.33264967813124713,
+            "friction": -0.0018662718071937867,
+            "cap_adjustment": -0.06862036466563914
+          },
+          "3..6": {
+            "front_normal": 1.130913659965128,
+            "other_normal": 1.5054090768671813,
+            "friction": 0.04424655199774252,
+            "cap_adjustment": -0.12301201372524329
+          },
+          "6..7": {
+            "front_normal": 0.13501201862311518,
+            "other_normal": 0.8056838739094019,
+            "friction": 0.06504539331506631,
+            "cap_adjustment": -0.0009387188129039714
+          }
+        },
+        "peak_Fz_N": 1.5742675896035507,
+        "gate_active": true,
+        "allocated_budget_mJ": 2.88,
+        "swept_area_mm2": 35.99999999999999,
+        "sides_at_full_depth": [
+          0,
+          1725,
+          1731
+        ],
+        "min_J": 0.8982867002487183,
+        "particle_entries": 0,
+        "downstroke_entries": 0,
+        "downstroke_inside_steps": 0,
+        "inside_steps": 0,
+        "max_simultaneously_inside": 0,
+        "gate_budget_used_mJ": 0.9251783726091922,
+        "threshold_reached": 4,
+        "momentum_residual_Ns": 1.4297290751153446e-09,
+        "cycle_energy_residual_mJ": 2.0130393411344802,
+        "point_reintegration_samples": 0
+      }
+    }
+  },
+  "same_path_recut": {
+    "first_external_work_mJ": 10.151217975124332,
+    "repeat_external_work_mJ": 3.433444537716374,
+    "repeat_additional_gate_work_mJ": 0.0,
+    "cumulative_gate_work_mJ": 1.5288639219548372,
+    "allocated_budget_mJ": 2.8800000000000003,
+    "entries_entire_cycle": 0
+  },
+  "spread": {
+    "1": {
+      "indent-seeded": {
+        "n": 5,
+        "mean_mJ": 1.2517477263820591,
+        "sd_mJ": 0.26398415947045983,
+        "min_mJ": 1.0159883094603417,
+        "max_mJ": 1.6899990435865209,
+        "cv_pct": 21.089246172106602,
+        "max_same_depth_spread_N": 2.3080709422629297,
+        "depth_at_max_spread_mm": 1.1
+      },
+      "indent-all": {
+        "n": 6,
+        "mean_mJ": 1.0726491854698483,
+        "sd_mJ": 0.49820460987666226,
+        "min_mJ": 0.17715648090879405,
+        "max_mJ": 1.6899990435865209,
+        "cv_pct": 46.446183582233886,
+        "max_same_depth_spread_N": 2.5211657612089766,
+        "depth_at_max_spread_mm": 1.1
+      },
+      "full-seeded": {
+        "n": 5,
+        "mean_mJ": 10.698381803615172,
+        "sd_mJ": 0.9908232336009216,
+        "min_mJ": 9.461123833349848,
+        "max_mJ": 11.858504152453584,
+        "cv_pct": 9.261430857385413,
+        "max_same_depth_spread_N": 3.843321074555206,
+        "depth_at_max_spread_mm": 3.7000000000000006
+      },
+      "full-all": {
+        "n": 6,
+        "mean_mJ": 9.38349081037409,
+        "sd_mJ": 3.340511111915931,
+        "min_mJ": 2.8090358441686853,
+        "max_mJ": 11.858504152453584,
+        "cv_pct": 35.599876201964925,
+        "max_same_depth_spread_N": 4.01753880760225,
+        "depth_at_max_spread_mm": 3.65
+      },
+      "indent-quad-seeded": {
+        "n": 5,
+        "mean_mJ": 0.13919203402588604,
+        "sd_mJ": 0.000366381843141429,
+        "min_mJ": 0.13880797131985972,
+        "max_mJ": 0.1396150390240499,
+        "cv_pct": 0.2632204103528595,
+        "max_same_depth_spread_N": 0.0028790871624551073,
+        "depth_at_max_spread_mm": 0.7000000000000007
+      },
+      "indent-quad-all": {
+        "n": 6,
+        "mean_mJ": 0.1391639726309856,
+        "sd_mJ": 0.0003348330558495075,
+        "min_mJ": 0.13880797131985972,
+        "max_mJ": 0.1396150390240499,
+        "cv_pct": 0.24060326068541332,
+        "max_same_depth_spread_N": 0.0028790871624551073,
+        "depth_at_max_spread_mm": 0.7000000000000007
+      },
+      "full-area-seeded": {
+        "n": 5,
+        "mean_mJ": 9.847772500502343,
+        "sd_mJ": 1.5514710673866277,
+        "min_mJ": 7.427521288137506,
+        "max_mJ": 11.433931514110665,
+        "cv_pct": 15.754538067440995,
+        "max_same_depth_spread_N": 4.678392558162159,
+        "depth_at_max_spread_mm": 3.6000000000000005
+      },
+      "full-area-all": {
+        "n": 6,
+        "mean_mJ": 8.674645024689763,
+        "sd_mJ": 3.191084208445245,
+        "min_mJ": 2.8090076456268642,
+        "max_mJ": 11.433931514110665,
+        "cv_pct": 36.78633764681766,
+        "max_same_depth_spread_N": 4.95500720239761,
+        "depth_at_max_spread_mm": 3.65
+      }
+    },
+    "0.75": {
+      "indent-seeded": {
+        "n": 5,
+        "mean_mJ": 1.2289002514239435,
+        "sd_mJ": 0.35764342370414853,
+        "min_mJ": 0.8485028446411497,
+        "max_mJ": 1.7653574597051094,
+        "cv_pct": 29.10272198982319,
+        "max_same_depth_spread_N": 2.157417824264485,
+        "depth_at_max_spread_mm": 1.0000000000000007
+      },
+      "indent-all": {
+        "n": 6,
+        "mean_mJ": 1.0541697043736384,
+        "sd_mJ": 0.5343328917913004,
+        "min_mJ": 0.18051696912211257,
+        "max_mJ": 1.7653574597051094,
+        "cv_pct": 50.687559087916284,
+        "max_same_depth_spread_N": 2.6055147200167994,
+        "depth_at_max_spread_mm": 1.0500000000000003
+      },
+      "full-seeded": {
+        "n": 5,
+        "mean_mJ": 7.587013366270485,
+        "sd_mJ": 0.5804759048679393,
+        "min_mJ": 6.91671916646746,
+        "max_mJ": 8.310925650621096,
+        "cv_pct": 7.650914488282776,
+        "max_same_depth_spread_N": 2.4047171950769552,
+        "depth_at_max_spread_mm": 3.2
+      },
+      "full-all": {
+        "n": 6,
+        "mean_mJ": 6.798355916911081,
+        "sd_mJ": 2.000361281240537,
+        "min_mJ": 2.8550686701140644,
+        "max_mJ": 8.310925650621096,
+        "cv_pct": 29.42419175590069,
+        "max_same_depth_spread_N": 2.748134466969532,
+        "depth_at_max_spread_mm": 3.25
+      },
+      "indent-quad-seeded": {
+        "n": 5,
+        "mean_mJ": 0.1376937134018083,
+        "sd_mJ": 5.6798260573246025e-05,
+        "min_mJ": 0.1376306846013187,
+        "max_mJ": 0.13777211187902785,
+        "cv_pct": 0.04124971225628962,
+        "max_same_depth_spread_N": 0.00036153517157799797,
+        "depth_at_max_spread_mm": 1.0000000000000007
+      },
+      "indent-quad-all": {
+        "n": 6,
+        "mean_mJ": 0.1376897973618524,
+        "sd_mJ": 5.169957579065769e-05,
+        "min_mJ": 0.1376306846013187,
+        "max_mJ": 0.13777211187902785,
+        "cv_pct": 0.037547862500508906,
+        "max_same_depth_spread_N": 0.00036153517157799797,
+        "depth_at_max_spread_mm": 1.0000000000000007
+      }
+    },
+    "0.5": {
+      "indent-seeded": {
+        "n": 5,
+        "mean_mJ": 0.5230868748352224,
+        "sd_mJ": 0.09534263163815998,
+        "min_mJ": 0.41762835738465526,
+        "max_mJ": 0.6716212836649706,
+        "cv_pct": 18.22692103834451,
+        "max_same_depth_spread_N": 0.8503132000896585,
+        "depth_at_max_spread_mm": 0.5000000000000002
+      },
+      "indent-all": {
+        "n": 6,
+        "mean_mJ": 0.45888369292544473,
+        "sd_mJ": 0.17889791874192368,
+        "min_mJ": 0.13786778337655628,
+        "max_mJ": 0.6716212836649706,
+        "cv_pct": 38.98546004139428,
+        "max_same_depth_spread_N": 0.9405289489450297,
+        "depth_at_max_spread_mm": 0.5000000000000002
+      },
+      "full-seeded": {
+        "n": 5,
+        "mean_mJ": 4.6630802150292725,
+        "sd_mJ": 0.12391726500502714,
+        "min_mJ": 4.525446469121866,
+        "max_mJ": 4.7979424105227455,
+        "cv_pct": 2.6574122530776423,
+        "max_same_depth_spread_N": 1.1956986170389428,
+        "depth_at_max_spread_mm": 6.200000000000002
+      },
+      "full-all": {
+        "n": 6,
+        "mean_mJ": 4.326845906962686,
+        "sd_mJ": 0.8310267446834411,
+        "min_mJ": 2.6456743666297546,
+        "max_mJ": 4.7979424105227455,
+        "cv_pct": 19.206293973773533,
+        "max_same_depth_spread_N": 1.2223041873085094,
+        "depth_at_max_spread_mm": 4.050000000000001
+      },
+      "indent-quad-seeded": {
+        "n": 5,
+        "mean_mJ": 0.1380473238166276,
+        "sd_mJ": 4.6712076483431014e-05,
+        "min_mJ": 0.13800585891002093,
+        "max_mJ": 0.13812372744899684,
+        "cv_pct": 0.03383772694172621,
+        "max_same_depth_spread_N": 0.00029781028842990054,
+        "depth_at_max_spread_mm": 1.1
+      },
+      "indent-quad-all": {
+        "n": 6,
+        "mean_mJ": 0.13801426966236555,
+        "sd_mJ": 9.111024725785772e-05,
+        "min_mJ": 0.13784899889105534,
+        "max_mJ": 0.13812372744899684,
+        "cv_pct": 0.06601509212108822,
+        "max_same_depth_spread_N": 0.0007480659860448213,
+        "depth_at_max_spread_mm": 1.1
+      },
+      "full-area-seeded": {
+        "n": 5,
+        "mean_mJ": 4.420368832737612,
+        "sd_mJ": 0.15487685294494447,
+        "min_mJ": 4.302970946487048,
+        "max_mJ": 4.674483344347077,
+        "cv_pct": 3.503708826238975,
+        "max_same_depth_spread_N": 1.2166566896212316,
+        "depth_at_max_spread_mm": 4.6000000000000005
+      },
+      "full-area-all": {
+        "n": 6,
+        "mean_mJ": 4.124581557292625,
+        "sd_mJ": 0.7376517779776003,
+        "min_mJ": 2.645645180067691,
+        "max_mJ": 4.674483344347077,
+        "cv_pct": 17.884281538168803,
+        "max_same_depth_spread_N": 1.218347458916469,
+        "depth_at_max_spread_mm": 4.6000000000000005
+      }
+    }
+  },
+  "area_check": [
+    {
+      "spacing_mm": 1.0,
+      "seed": null,
+      "partial_mm2": 17.999999750963614,
+      "extension_mm2": 18.000000249036397,
+      "repeated_mm2": 0.0,
+      "total_mm2": 36.00000000000001,
+      "allocated_budget_mJ": 2.880000000000001,
+      "max_single_point_budget_uJ": 40.000000000000036
+    },
+    {
+      "spacing_mm": 1.0,
+      "seed": 11,
+      "partial_mm2": 17.999999750963614,
+      "extension_mm2": 18.000000249036397,
+      "repeated_mm2": 0.0,
+      "total_mm2": 36.00000000000001,
+      "allocated_budget_mJ": 2.880000000000001,
+      "max_single_point_budget_uJ": 73.93439139721998
+    },
+    {
+      "spacing_mm": 1.0,
+      "seed": 23,
+      "partial_mm2": 17.999999750963614,
+      "extension_mm2": 18.000000249036397,
+      "repeated_mm2": 0.0,
+      "total_mm2": 36.00000000000001,
+      "allocated_budget_mJ": 2.880000000000001,
+      "max_single_point_budget_uJ": 71.40252977365421
+    },
+    {
+      "spacing_mm": 1.0,
+      "seed": 37,
+      "partial_mm2": 17.999999750963614,
+      "extension_mm2": 18.000000249036397,
+      "repeated_mm2": 0.0,
+      "total_mm2": 36.00000000000001,
+      "allocated_budget_mJ": 2.880000000000001,
+      "max_single_point_budget_uJ": 74.60424640497811
+    },
+    {
+      "spacing_mm": 1.0,
+      "seed": 53,
+      "partial_mm2": 17.999999750963614,
+      "extension_mm2": 18.000000249036397,
+      "repeated_mm2": 0.0,
+      "total_mm2": 36.000000000000014,
+      "allocated_budget_mJ": 2.8800000000000012,
+      "max_single_point_budget_uJ": 75.87725689759921
+    },
+    {
+      "spacing_mm": 1.0,
+      "seed": 71,
+      "partial_mm2": 17.999999750963614,
+      "extension_mm2": 18.000000249036397,
+      "repeated_mm2": 0.0,
+      "total_mm2": 36.000000000000014,
+      "allocated_budget_mJ": 2.8800000000000012,
+      "max_single_point_budget_uJ": 73.2044525283891
+    },
+    {
+      "spacing_mm": 0.75,
+      "seed": null,
+      "partial_mm2": 17.999999810183112,
+      "extension_mm2": 18.00000018981689,
+      "repeated_mm2": 0.0,
+      "total_mm2": 36.00000000000001,
+      "allocated_budget_mJ": 2.880000000000001,
+      "max_single_point_budget_uJ": 22.50000000000002
+    },
+    {
+      "spacing_mm": 0.75,
+      "seed": 11,
+      "partial_mm2": 17.999999810183112,
+      "extension_mm2": 18.00000018981689,
+      "repeated_mm2": 0.0,
+      "total_mm2": 36.00000000000001,
+      "allocated_budget_mJ": 2.880000000000001,
+      "max_single_point_budget_uJ": 41.97700239154089
+    },
+    {
+      "spacing_mm": 0.75,
+      "seed": 23,
+      "partial_mm2": 17.999999810183112,
+      "extension_mm2": 18.00000018981689,
+      "repeated_mm2": 0.0,
+      "total_mm2": 36.00000000000001,
+      "allocated_budget_mJ": 2.880000000000001,
+      "max_single_point_budget_uJ": 42.23066370193092
+    },
+    {
+      "spacing_mm": 0.75,
+      "seed": 37,
+      "partial_mm2": 17.999999810183112,
+      "extension_mm2": 18.00000018981689,
+      "repeated_mm2": 0.0,
+      "total_mm2": 36.00000000000001,
+      "allocated_budget_mJ": 2.880000000000001,
+      "max_single_point_budget_uJ": 42.53915858731809
+    },
+    {
+      "spacing_mm": 0.75,
+      "seed": 53,
+      "partial_mm2": 17.999999810183112,
+      "extension_mm2": 18.00000018981689,
+      "repeated_mm2": 0.0,
+      "total_mm2": 36.00000000000001,
+      "allocated_budget_mJ": 2.880000000000001,
+      "max_single_point_budget_uJ": 42.68095700489956
+    },
+    {
+      "spacing_mm": 0.75,
+      "seed": 71,
+      "partial_mm2": 17.999999810183112,
+      "extension_mm2": 18.00000018981689,
+      "repeated_mm2": 0.0,
+      "total_mm2": 36.00000000000001,
+      "allocated_budget_mJ": 2.880000000000001,
+      "max_single_point_budget_uJ": 41.29509632495508
+    },
+    {
+      "spacing_mm": 0.5,
+      "seed": null,
+      "partial_mm2": 17.999999871429594,
+      "extension_mm2": 18.000000128570427,
+      "repeated_mm2": 0.0,
+      "total_mm2": 36.00000000000002,
+      "allocated_budget_mJ": 2.8800000000000017,
+      "max_single_point_budget_uJ": 10.000000000000009
+    },
+    {
+      "spacing_mm": 0.5,
+      "seed": 11,
+      "partial_mm2": 17.999999871429594,
+      "extension_mm2": 18.000000128570427,
+      "repeated_mm2": 0.0,
+      "total_mm2": 36.00000000000002,
+      "allocated_budget_mJ": 2.8800000000000017,
+      "max_single_point_budget_uJ": 18.935845759714063
+    },
+    {
+      "spacing_mm": 0.5,
+      "seed": 23,
+      "partial_mm2": 17.999999871429594,
+      "extension_mm2": 18.000000128570427,
+      "repeated_mm2": 0.0,
+      "total_mm2": 36.00000000000002,
+      "allocated_budget_mJ": 2.8800000000000017,
+      "max_single_point_budget_uJ": 18.864018017748577
+    },
+    {
+      "spacing_mm": 0.5,
+      "seed": 37,
+      "partial_mm2": 17.999999871429594,
+      "extension_mm2": 18.000000128570427,
+      "repeated_mm2": 0.0,
+      "total_mm2": 36.00000000000002,
+      "allocated_budget_mJ": 2.8800000000000017,
+      "max_single_point_budget_uJ": 18.906292705474712
+    },
+    {
+      "spacing_mm": 0.5,
+      "seed": 53,
+      "partial_mm2": 17.999999871429594,
+      "extension_mm2": 18.000000128570427,
+      "repeated_mm2": 0.0,
+      "total_mm2": 36.00000000000002,
+      "allocated_budget_mJ": 2.8800000000000017,
+      "max_single_point_budget_uJ": 18.969314224399824
+    },
+    {
+      "spacing_mm": 0.5,
+      "seed": 71,
+      "partial_mm2": 17.999999871429594,
+      "extension_mm2": 18.000000128570427,
+      "repeated_mm2": 0.0,
+      "total_mm2": 36.00000000000002,
+      "allocated_budget_mJ": 2.8800000000000017,
+      "max_single_point_budget_uJ": 18.95805010383615
+    }
+  ],
+  "area_scope": "Undeformed reference coupon, mid-strip projected XZ area along a single vertically translating knife. A historical minimum suppresses repeated area. In the full-area runs the budget caps the existing directional impulse; extra area alone adds no force. The area geometry omits material deformation and natural fracture."
+}

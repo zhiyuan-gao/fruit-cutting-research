@@ -1,0 +1,28 @@
+{
+  "seed": 3,
+  "force_feedback": true,
+  "reset": {
+    "fruit": "avocado",
+    "lane_mm": -0.49722099942765074,
+    "height_offset_mm": -0.21055159472312024,
+    "pitch_offset_deg": 1.2050978608255876
+  },
+  "policy": "recover",
+  "steps": 10,
+  "terminated": false,
+  "truncated": true,
+  "min_J": -0.4130759537220001,
+  "knife_entries": 0,
+  "inside_particle_steps": 0,
+  "max_displacement_mm": 106.09937036942571,
+  "reward": 0.0,
+  "scores": null,
+  "elapsed_sim_s": 0.028572,
+  "diagnostics": {
+    "min_J": -0.4130759537220001,
+    "knife_entries": 0,
+    "inside_particle_steps": 0,
+    "peak_force_N": 15.606359738740139,
+    "signed_tool_work_J": 0.03245881357977498
+  }
+}

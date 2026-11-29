@@ -1,11 +1,40 @@
 # 水果切割仿真研究交接
 
-更新于 2026-11-26。八种水果模型发布于 v0.1.0。本次 v0.2.0 归档三轮切割物理实验，包括整根黄瓜的切后操纵、CRESSim-MPM 对照，以及均匀果肉试块的力与力矩测量。
+[完整黄瓜样本和复跑](records/peeling-env/franka/resolution-material-probe/full-60mm-2mm-4us/README.md) · [切割与削皮论文的粒距、步长和控制设置](records/peeling-env/paper-settings.md)
+
+同一条 60 mm 刀路，2 mm 粒距、4 µs 子步、4,282 个点的全区 MPM 在 116 s 内走完，得到 46 mm 独立带肉皮条。按策略频率比较，逐 100 ms 平均力向量相对 1 mm 参考的均方根差为 10.8 N。这个设置仍需实机和重复测试。按同粒距生成整瓜路线的 23,104 个点，已在 RTX 4070 上连续执行前 0.55 s；依初段平削速度外推，整条材料计算约 21.6 分钟。[短刀路与策略信号](records/peeling-env/franka/speed-study.md#粗采样走到出刀时的结果) · [整瓜计时与换卡估算](records/peeling-env/franka/speed-study.md#整瓜-2-mm-采样与换卡估算)
+
+60 mm 黄瓜刀路已做四组 MPM 提速对照。仅在 GPU 上汇总同一参考单元的网格写入，保留全部 32,846 个材料点，用时 217 s，得到 49 mm 独立带肉皮。原设置本次复跑用时 320 s，果皮仍与瓜身相连；此前的同设置归档曾得到 49 mm。两个启用移动区域的回合都在出刀后段 58.4 mm 附近出现局部体积翻转。各组同用 4 µs 物理子步。[提速与稳定性记录](records/peeling-env/franka/speed-study.md) · [四组同步录像](records/peeling-env/franka/optimization-60mm/comparison.mp4)
+
+固定黄瓜上的 Franka 标称专家现在开刀前保存整条刀路。途中丢失果肉接触时继续按计划走，到预定终点才正常结束。在 314.4 mm 长的黄瓜上得到 299.46 mm 的上表面中线路线，已离线核对关节角和速度。已用这条路线启动三维 MPM。首次在 10 分钟预算内轴向前进 17.60 mm，切口上方约 14 mm 连续瓜皮仍与瓜身相连。计入启动和写盘耗时 586 s，回合因时间预算结束，整条路线的最终皮长仍未知。[整瓜 MPM 回放](records/peeling-env/franka/preplanned/full-mpm/nominal.mp4) · [皮条测量](records/peeling-env/franka/preplanned/full-mpm/strip-length.json) · [整瓜预定路线动画](records/peeling-env/franka/preplanned/full-franka/planned-path.mp4) · [运行和验收](records/peeling-env/franka/README.md#开刀前规划整条路线)
+
+60 mm 三维 MPM 刀路已完整执行，形成一条完全脱离瓜身的 49 mm 连续带肉瓜皮。出刀时曾采样到刀对果肉的接触冲量为零，此后仍按计划前进 2.1 mm 到达终点。本次用时 333 s，峰值反力 205 N 待实测校验。另一次 84 mm 试刀在 72.2 mm 处发生材料局部体积翻转，保留为失败记录。[60 mm 录像](records/peeling-env/franka/preplanned/60mm/nominal.mp4) · [皮条测量](records/peeling-env/franka/preplanned/60mm/strip-length.json) · [84 mm 失败回放](records/peeling-env/franka/preplanned/84mm/nominal.mp4)
+
+早期按进肉信号决定走刀的实验最长试到 74 mm。刀刃中段掀起约 64 mm 连续瓜皮；黄瓜掉头后向变细的一端水平出刀，约 50 mm 的皮肉仅剩 3 条连接，初始 1 mm 的点距已拉到 40–54 mm。上述长片仍与瓜身连通。完整切下并确认独立的带肉皮条基线为约 19 mm。[长刀路录像、连接核验与复现](records/peeling-env/franka/README.md#沿瓜轴削长条) · [19 mm 基线及进肉判据](records/peeling-env/franka/README.md#固定刀路斜向进肉后转为平削)
+
+Isaac Sim 已接入单臂 Franka Panda 和固定装刀。首轮黄瓜试块有空载、轻压、平削及控制器对照，可查看实际刀路和回传反力。[机器人视频、数据与复现](records/peeling-env/franka/README.md)。新增以实测刀位为起点的 10 Hz 前进、压入、俯仰动作接口及七关节指令力矩、反馈力矩与腕力的同步记录。[三维动作与黄瓜回合验证](records/peeling-env/franka/README.md#实测刀位三维动作)
+
+
+当前削皮研究采用三维 MPM。瓜身活动区和已掀起的皮条都保留材料点、速度和形变状态，通过刀口断开的连接识别削片。采集目标为 50 mm/s、10 Hz 控制、整条 352 mm 黄瓜刀路和每回合 600 秒墙钟上限。历史二维薄带实验仅归档。[MPM 预算验证](records/peeling-env/mpm-budget/README.md)
+
+2026-11-28 起，削皮环境与单刀 demo 沿长轴以 50 mm/s 走刀。新视频先按真实仿真时间播放，再以四分之一速度回放。[三果 50 mm/s 回放](demo/peeling-50mm-s.html)
+
+2026-11-27 的削皮环境默认加载 `literature-v2`，按组织记录实测强度参照并按最快材料波速限制子步。[强度、硬度、物理步长和三果检查](records/peeling-env/strength-and-timestep.md)
+
+黄瓜刀面摩擦现取静摩擦 0.34、滑动摩擦 0.11。附加法向阻尼已做开关对照，默认关闭。落片的回弹明显减少，整刀仍出现果皮飞离。[对照视频、数值和复算](records/peeling-env/blade-damping.md)
+
+归档视频采用旧资产参数。富士薄皮在当前粒距下覆盖不连续，成熟牛油果皮模量仍待测。[实测依据、两版参数及验证顺序](records/peeling-env/material-baseline.md)
+
+2026-11-26 的归档记录如下。八种水果模型发布于 v0.1.0。本次 v0.2.0 归档三轮切割物理实验，包括整根黄瓜的切后操纵、CRESSim-MPM 对照，以及均匀果肉试块的力与力矩测量。
+
+无扰动的 Franka 标称平削已保存录像、动作、腕力、七关节力矩和双视角 RGB-D。固定刀路试验出现切口，但尚未获得独立的带肉皮条。详见[标称轨迹、录像与核验](records/peeling-env/franka/README.md#无扰动的黄瓜标称轨迹)。
 
 ## 先找到成果
 
 | 想做什么 | 入口 |
 | --- | --- |
+| 训练接口与三种水果的单刀回归 | [Gymnasium 削皮环境、动作和评分](records/peeling-env/README.md) |
+| 查看单刀削黄瓜皮 | [近景视频、Isaac Sim 回放和单刀物理验收](records/peeling-demo/README.md) |
 | 看半切、全切和切后操纵 | [三轮实验的视频与测量](README.md#cutting-physics-experiments) · [五个可在 Isaac Sim 中打开的回放](https://github.com/zhiyuan-gao/fruit-cutting-research/releases/tag/v0.2.0) |
 | 查看当前试块的力和力矩 | [实验图](records/coupon-results.png) · [三组曲线 CSV](records/coupon-wrench) · [参数、验收结果及后续研究](CUTTING_PHYSICS_PLAN.md) |
 | 看八种水果的外观与内部结构 | 下载[演示 HTML](demo/fruit-cutting-films.html) 并在浏览器打开。32.25 秒的双倍速合集可离线播放。 |
@@ -57,7 +86,11 @@ Isaac Sim 5.1 已打开归档复跑的 88 帧时间线，逐帧检查可见节�
 
 ## 果肉试块与下一轮工作
 
-固定刀速和材料后，刀在两排粒子中间下切与横移 0.5 mm 下切的做功分别为 2.81 和 8.40 mJ。下一轮要先降低这种对粒子排列的敏感性，再评估实机切割阻力。现有试块使用纯弹性材料和一条竖直刀路。整瓜多组织的新后端、应力驱动的自然裂纹和实机校准仍待验证。[试块记录](records/cutting-physics-coupon.json) · [研究计划](CUTTING_PHYSICS_PLAN.md)
+当前研究主线已回到 BladeMaster 的单刀粒子接触、持续摩擦历史和 MUSL 二次动量传递。可用同一套输入复现浅压、全切和撤刀后推一块的对照。常规分辨率下，20 种粒子排法的切透做功为 6.61–10.48 mJ，加密组为 4.00 mJ。切片已有间隙后只推右块，另一块的额外位移接近零。启用推进功阈值时，排法 11 在两种分辨率均出现接触净供能，因而本轮力与能量尚不能用于材料标定。原有浅压面积积分试验作为对照保留。[方法、进度与复现命令](CUTTING_PHYSICS_PLAN.md#blademaster-单刀复现) · [逐次力曲线](records/blademaster-coupon/forces.png)
+
+早期全切时，刀在两排粒子中间下切与横移 0.5 mm 下切的做功分别为 2.81 和 8.40 mJ。固定刀具、试块和刀路后，仅改变粒子排法，在还没切开时就测到了力的差异。[原试块记录](records/cutting-physics-coupon.json) · [采样与切割功对照](CUTTING_PHYSICS_PLAN.md#固定刀路的采样对照)
+
+上一轮浅压对照按刀面与果肉接触的面积计算压力。网格 2 mm、材料点间距 0.5 mm 时，六种排法在同一深度的最大力差从 0.941 N 降到 0.023 N，六组的粒子中心都留在刀外。进一步细化到 0.5 mm 网格和 0.25 mm 材料点后，最大压深 1.1 mm 时观察到一次进入。压到 0.8 mm 后撤回，两种表面分辨率均通过粒子不进刀检查。背景网格还会改变下压功。该浅压分支的测试范围和几何失效对照见[浅压实验](CUTTING_PHYSICS_PLAN.md#浅压时按刀面接触面积积分)和[力与间隙对照图](records/surface-indentation/grid-and-penetration.png)。
 
 ## 从哪里继续
 

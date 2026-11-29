@@ -1,0 +1,83 @@
+{
+  "solver": "3D reference-grid TLMPM / MUSL",
+  "setting": "coarser-grid",
+  "cached_neighbors_and_poll_graph": false,
+  "scope": "fixed local patch, first two control intervals of archive path",
+  "particle_spacing_m": 0.00062,
+  "tissue_profile": "literature-v2",
+  "grid_m": 0.002108,
+  "dt_s": 9.999999999999999e-06,
+  "requested_dt_s": 9.999999999999999e-06,
+  "default_cfl_limit_s": 3.561403771522874e-06,
+  "step_courant": 0.5615763132481859,
+  "experimental_cfl_factor": 0.6,
+  "first_fault_replay": true,
+  "stop_reason": {
+    "kind": "particle_travel_exceeds_spacing",
+    "first_step": 11686,
+    "max_speed_m_s": 62.688350677490234
+  },
+  "cfl_limit_s": 1.0684211314568621e-05,
+  "particles": 5931,
+  "skin_particles": 2817,
+  "sampled_span_mm": [
+    15.5,
+    6.2,
+    15.5
+  ],
+  "feed_m_s": 0.05,
+  "control_hz": 10,
+  "intervals": [
+    {
+      "physical_s": 0.09999999999999999,
+      "wall_s": 3.52952597301919,
+      "min_J": 0.7617226839065552,
+      "finite": true,
+      "contact_overflow": false,
+      "entries": 0,
+      "inside_particle_steps": 0,
+      "broken_total": 0,
+      "components": 1,
+      "mean_force_N": [
+        0.03725406934479106,
+        3.9301282589010893,
+        0.221666295942328
+      ],
+      "mean_torque_Nm": [
+        0.1426283792623959,
+        -0.0010594209508741187,
+        -0.006617902709715418
+      ],
+      "work_J": 0.018147394512061155,
+      "peak_force_N": 38.823974609375,
+      "contact_steps": 3090
+    },
+    {
+      "physical_s": 0.11685999999999999,
+      "wall_s": 1.0606035799719393,
+      "min_J": 0.4578585922718048,
+      "finite": true,
+      "contact_overflow": false,
+      "entries": 0,
+      "inside_particle_steps": 0,
+      "broken_total": 1,
+      "components": 1,
+      "mean_force_N": [
+        -0.47024704183618654,
+        56.86296631744041,
+        2.1417402439258555
+      ],
+      "mean_torque_Nm": [
+        2.0690170957807403,
+        0.018061818673730197,
+        0.020730449933164353
+      ],
+      "work_J": 0.02864944218003984,
+      "peak_force_N": 147.66452026367188,
+      "contact_steps": 1686
+    }
+  ],
+  "full_length_episode": false,
+  "wall_time_s": 7.0982586439931765,
+  "wall_limit_s": 150
+}
