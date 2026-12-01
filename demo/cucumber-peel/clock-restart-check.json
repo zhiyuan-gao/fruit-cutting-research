@@ -1,0 +1,14 @@
+{
+  "from_sim_s": 1.0,
+  "fine_until_s": 1.02,
+  "coarse_until_s": 1.04,
+  "step_us": [
+    4,
+    2,
+    4
+  ],
+  "accepted_particle_samples_match": true,
+  "accepted_joint_torques_match": true,
+  "prior_cut_timestamps_match": true,
+  "minimum_volume_ratio_including_prefix": 0.6727936863899231
+}

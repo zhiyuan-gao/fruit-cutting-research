@@ -1,0 +1,160 @@
+"""Cross-check an exported single-stroke replay against its material and torque logs."""
+
+import csv
+import os
+import json
+from importlib.metadata import version
+import subprocess
+from pathlib import Path
+import sys
+import numpy as np
+from numba import njit
+from scipy.sparse import coo_matrix
+from scipy.sparse.csgraph import connected_components
+from material import dump
+
+
+def read(case, name):
+    return json.loads((case / name).read_text())
+
+
+@njit(cache=True)
+def shared_nodes_of_intact_bonds(edges, broken, original, actual):
+    checked = 0
+    for pair in range(len(edges)):
+        if broken[pair] != 0:
+            continue
+        a, b = edges[pair]
+        j, k = 0, 0
+        while j < 27 and k < 27:
+            left, right = original[a, j], original[b, k]
+            if left == right:
+                if actual[a, j] != actual[b, k]:
+                    raise ValueError("An intact bond uses separate grid nodes")
+                checked += 1
+            if left <= right:
+                j += 1
+            if right <= left:
+                k += 1
+    return checked
+
+
+def verify(case):
+    cfg = read(case, "config.json")
+    result = read(case, "result.json")
+    video = read(case, "video-check.json")
+    mesh = read(case, "opening-audit.json")
+    quality = read(case, "peel-quality.json")
+    summary = read(case, "stroke-summary.json")
+    clock = read(case, "clock-history.json")
+    assert result["status"] == "complete" and result["blade_clearance_confirmed"]
+    assert result["min_J"] > 0 and result["pulp_entry"] is not None
+    assert mesh["frames"] == video["frames"] == quality["frame_count"]
+    assert video["last_sim_s"] == result["valid_sim_s"]
+    assert not any(v["frames_over_threshold"] for v in mesh["all_frames"].values())
+    assert quality["intact_skin_neighbor_audit"]["first_time_over_5x_spacing_s"] is None
+    with np.load(case / "stroke.npz") as s, np.load(case / "material-end.npz") as m:
+        rest, edges, skin = s["rest"], s["edges"], s["skin"]
+        final_positions = m["x"]
+        cut = m["broken"] > 0
+        alive = edges[~cut]
+        g = coo_matrix((np.ones(len(alive), bool), alive.T), shape=(len(rest), len(rest)))
+        _, labels = connected_components(g, directed=False)
+        core = np.bincount(labels).argmax()
+        spans = [
+            1000 * float(np.ptp(rest[(labels == k) & skin, 2]))
+            for k in np.unique(labels[skin])
+            if k != core
+        ]
+    with np.load(case / "cleanup.npz") as cleanup, np.load(case / "lineage.npz") as lineage:
+        retained_tethers = len(cleanup["magic_edge_ids"])
+        tether_edges = edges[np.isin(lineage["eids"], cleanup["magic_edge_ids"])]
+        tether_lengths = (
+            np.linalg.norm(
+                final_positions[tether_edges[:, 0]] - final_positions[tether_edges[:, 1]], axis=1
+            )
+            * 1000
+        ).tolist()
+        cleaned_flap = skin & np.isin(lineage["pids"], cleanup["magic_particle_ids"])
+        cleaned_span = 1000 * float(np.ptp(rest[cleaned_flap, 2])) if cleaned_flap.any() else 0.0
+    with np.load(case / "rollout.npz") as r, np.load(case / "joint-torques.npz") as joint:
+        assert np.array_equal(cut, r["break_tick"] > 0)
+        np.testing.assert_allclose(
+            joint["time_s"][r["idx"]], r["idx"] * cfg["control_s"], rtol=0, atol=1e-10
+        )
+        np.testing.assert_array_equal(joint["time_s"][1:], joint["interval_end_s"])
+        assert joint["applied_Nm"].shape == (result["completed_intervals"], 4, 7)
+        assert np.isfinite(joint["commanded_Nm"]).all() and np.isfinite(joint["applied_Nm"]).all()
+        # The longest bridge in the original first stroke, identified in original particle coordinates.
+        with np.load(case / "lineage.npz") as lineage:
+            match = np.all(np.sort(lineage["pids"][edges], axis=1) == [50848, 50976], axis=1)
+        (bridge,) = np.flatnonzero(match)
+        idx = r["idx"]
+        tick = int(r["break_tick"][bridge])
+        keep = (idx * cfg["substeps_per_interval"] < tick) if tick else np.ones(len(idx), bool)
+        x = r["particles"][:, edges[bridge]]
+        old_pair = dict(
+            original_ids=[50848, 50976],
+            cut_at_s=tick * cfg["dt_s"] if tick else None,
+            max_mm_while_intact=1000
+            * float(np.max(np.linalg.norm(x[keep, 1] - x[keep, 0], axis=1))),
+        )
+    checks = []
+    with np.load(case / "initial.npz") as initial:
+        original = initial["index"]
+    for state in sorted((case / "clock-attempts").glob("*/data/state-*.npz")):
+        with np.load(state) as ck:
+            checked = shared_nodes_of_intact_bonds(edges, ck["broken"], original, ck["index"])
+            checks.append(
+                dict(checkpoint=str(state.relative_to(case)), shared_nodes_checked=int(checked))
+            )
+    assert checks
+    peak = 0.0
+    for path in (case / "clock-attempts").glob("*/data/physics-resources.csv"):
+        with path.open() as f:
+            peak = max(peak, max(float(row["pid_vram_MiB"]) for row in csv.DictReader(f)))
+    report = dict(
+        simulated_s=result["valid_sim_s"],
+        particles=cfg["particles"],
+        spacing_mm=cfg["spacing_mm"],
+        frames=video["frames"],
+        solver_s=result["solver_s"],
+        physics_wall_s=clock["total_process_s"],
+        peak_gpu_memory_MiB=peak,
+        minimum_J=result["min_J"],
+        peak_velocity_ratio=summary["peak_velocity_ratio"],
+        peak_force_N=result["peak_force_N"],
+        motor_saturation_fraction=summary["motor_saturation_fraction"],
+        natural_detached_middle_cm2=summary["removed_without_magic_central_cm2"],
+        cleanup_detached_middle_cm2=summary["removed_after_tether_release_central_cm2"],
+        longest_natural_strip_axial_span_mm=max(spans, default=0.0),
+        logged_cleanup_flap_axial_span_mm=cleaned_span,
+        longest_rind_extent_including_one_spacing_mm=summary["longest_connected_removed_rind_mm"],
+        cleanup_tether_count=retained_tethers,
+        final_tether_lengths_mm=tether_lengths,
+        all_frames=mesh["all_frames"],
+        previous_worst_bond=old_pair,
+        checkpoint_checks=checks,
+        clock_attempts=clock["attempts"],
+    )
+    render_env = Path(os.environ.get("MPM_RENDER_PYTHON", Path.cwd() / ".cache/isaac61/bin/python"))
+    if render_env.exists():
+        render_version = subprocess.check_output(
+            [
+                str(render_env),
+                "-c",
+                "from importlib.metadata import version;print(version('isaacsim'))",
+            ],
+            text=True,
+        ).strip()
+        report["software"] = dict(
+            material_taichi=version("taichi"),
+            robot_mujoco=version("mujoco"),
+            isaac_rtx_renderer=render_version,
+        )
+    dump(case / "validation.json", report)
+    return report
+
+
+if __name__ == "__main__":
+    print(json.dumps(verify(Path(sys.argv[1])), indent=2))

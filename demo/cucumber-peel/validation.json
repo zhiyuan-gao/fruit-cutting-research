@@ -1,0 +1,113 @@
+{
+  "simulated_s": 8.0,
+  "particles": 63085,
+  "spacing_mm": 2.0,
+  "frames": 401,
+  "solver_s": 2134.975402768003,
+  "physics_wall_s": 2164.4946108859986,
+  "peak_gpu_memory_MiB": 1380.0,
+  "minimum_J": 0.24421970546245575,
+  "peak_velocity_ratio": 0.9847507220255057,
+  "peak_force_N": 118.95010948049243,
+  "motor_saturation_fraction": 0.2895,
+  "natural_detached_middle_cm2": 1.5992059502893627,
+  "cleanup_detached_middle_cm2": 93.73040039244437,
+  "longest_natural_strip_axial_span_mm": 6.000000000000005,
+  "logged_cleanup_flap_axial_span_mm": 276.0,
+  "longest_rind_extent_including_one_spacing_mm": 278.0,
+  "cleanup_tether_count": 1,
+  "final_tether_lengths_mm": [
+    2.116816759109497
+  ],
+  "all_frames": {
+    "intact_bond_mm": {
+      "max_mm": 4.74143648147583,
+      "peak_time_s": 5.0200000000000005,
+      "frames_over_threshold": 0
+    },
+    "ActiveSkin_mm": {
+      "max_mm": 3.555792808532715,
+      "peak_time_s": 7.819999999999999,
+      "frames_over_threshold": 0
+    },
+    "CutFlesh_mm": {
+      "max_mm": 3.7475101947784424,
+      "peak_time_s": 7.9799999999999995,
+      "frames_over_threshold": 0
+    }
+  },
+  "previous_worst_bond": {
+    "original_ids": [
+      50848,
+      50976
+    ],
+    "cut_at_s": 0.8639319999999999,
+    "max_mm_while_intact": 2.1826813463121653
+  },
+  "checkpoint_checks": [
+    {
+      "checkpoint": "clock-attempts/001/data/state-1000.npz",
+      "shared_nodes_checked": 3258531
+    },
+    {
+      "checkpoint": "clock-attempts/001/data/state-1500.npz",
+      "shared_nodes_checked": 3251511
+    },
+    {
+      "checkpoint": "clock-attempts/001/data/state-2000.npz",
+      "shared_nodes_checked": 3244635
+    },
+    {
+      "checkpoint": "clock-attempts/001/data/state-2500.npz",
+      "shared_nodes_checked": 3236895
+    },
+    {
+      "checkpoint": "clock-attempts/001/data/state-3000.npz",
+      "shared_nodes_checked": 3230289
+    },
+    {
+      "checkpoint": "clock-attempts/001/data/state-3400.npz",
+      "shared_nodes_checked": 3227148
+    },
+    {
+      "checkpoint": "clock-attempts/001/data/state-3500.npz",
+      "shared_nodes_checked": 3226374
+    },
+    {
+      "checkpoint": "clock-attempts/001/data/state-3550.npz",
+      "shared_nodes_checked": 3226176
+    },
+    {
+      "checkpoint": "clock-attempts/001/data/state-3620.npz",
+      "shared_nodes_checked": 3226158
+    },
+    {
+      "checkpoint": "clock-attempts/001/data/state-3670.npz",
+      "shared_nodes_checked": 3226122
+    },
+    {
+      "checkpoint": "clock-attempts/001/data/state-4000.npz",
+      "shared_nodes_checked": 3225852
+    },
+    {
+      "checkpoint": "clock-attempts/001/data/state-500.npz",
+      "shared_nodes_checked": 3264993
+    }
+  ],
+  "clock_attempts": [
+    {
+      "attempt": 1,
+      "from_interval": 0,
+      "to_interval": 4000,
+      "step_us": 4.0,
+      "status": "complete",
+      "failure": null,
+      "process_wall_s": 2164.4946108859986
+    }
+  ],
+  "software": {
+    "material_taichi": "1.7.4",
+    "robot_mujoco": "3.11.0",
+    "isaac_rtx_renderer": "6.1.0.0"
+  }
+}

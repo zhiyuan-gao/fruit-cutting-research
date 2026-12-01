@@ -78,9 +78,21 @@ def render(path, rgbd):
             b.Set(a.Get(t))
         for _ in range(4 if k == 0 else 1):
             rep.orchestrator.step(rt_subframes=3, delta_time=0.0)
+        # A newly loaded scene may have render products before their first RGB
+        # buffers are ready. Keep both cameras on the same recorded pose.
+        for attempt in range(48):
+            captures = {name: np.asarray(readers[name, "rgb"].get_data()) for name in paths}
+            if all(img.ndim == 3 and img.shape[:2] == (height, width) and img.shape[2] >= 3
+                   and np.ptp(img[:, :, :3]) > 10 for img in captures.values()):
+                break
+            app.update()
+            rep.orchestrator.step(rt_subframes=3, delta_time=0.0)
+        else:
+            raise RuntimeError(f"No valid synchronized RGB buffers at {t}: "
+                               f"{ {name: img.shape for name, img in captures.items()} }")
         images = []
         for name, prim_path in paths.items():
-            color = np.asarray(readers[name, "rgb"].get_data())[:, :, :3]
+            color = captures[name][:, :, :3]
             if color.shape != (height, width, 3) or np.ptp(color) <= 10:
                 raise ValueError(f"Invalid {name} RGB capture")
             images.append(color)
@@ -134,7 +146,7 @@ if __name__ == "__main__":
             "limit_cpu_threads": 8,
             "extra_args": ["--/app/extensions/registryEnabled=false"],
         },
-        experience="/isaac-sim/apps/isaacsim.exp.base.python.kit",
+        experience=str(Path(os.environ["EXP_PATH"]) / "isaacsim.exp.base.python.kit"),
     )
     try:
         render(path, args.rgbd)

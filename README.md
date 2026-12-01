@@ -6,6 +6,56 @@ Generate eight fruits with separate anatomical meshes and simulate their soft ti
 
 **[Download the eight USDZ models for Isaac Sim](https://github.com/zhiyuan-gao/fruit-cutting-research/releases/download/v0.1.0/fruit-models-usdz-v0.1.0.zip)**. Extract the ZIP and open any fruit's USDZ directly in Isaac Sim. All textures are embedded. These are the reference samples generated with seed 2026 and index 0.
 
+## Long cucumber peel with the Taichi solver
+
+This branch adds a reproducible 2 mm cucumber peeling demo. A Franka Panda makes an angled entry, follows the length of a straight, tapered cucumber, and lifts clear. The planner uses the cucumber surface. A 500 Hz controller adjusts the cutting depth when the edge loses contact. The gripper is shifted 30 mm toward the blade and rolled −25° about the handle in the model frame. [Reference video](demo/cucumber-peel/demo.mp4) · [Measured results](demo/cucumber-peel/validation.json)
+
+**Changes from main**
+
+- The material solver uses Taichi CUDA with direct particle registration in spatial buckets. A 12 mm shell extends around the whole cucumber. It contains 63,085 particles at 2 mm spacing, including 16,323 rind particles. The omitted core supplies the fixed support.
+- Broken blade-cut bonds now determine which nearby particles can share a grid node during motion and which surfaces open in the replay. The all-frame audit measures intact material connections and mesh edges on both the skin and exposed flesh.
+- The regular material timestep is 4 µs. A detected volume inversion rejects the failed segment. The runner restores a valid checkpoint, retries with 2 µs steps until the next regular checkpoint boundary (500 control intervals), then returns to 4 µs. If the fine retry fails, collection stops and records the failure.
+- MuJoCo drives the seven Franka joints at 0.5 ms per substep and receives the preceding measured blade wrench every 2 ms. Taichi advances the material using the resulting blade motion. OpenUSD writes the scene and Isaac Sim 6.1 renders the recorded motion. Each control interval stores **both commanded and applied joint torques** in N·m, shaped as four substeps by seven joints.
+- Later strokes can rotate the remaining cucumber in simulation, select an overlapping route and start from the retained deformed material. Every stroke has its own output directory. Simulation-only rotation, tool reset and optional light-tether cleanup occur between recordings. Physical detachment and cleanup are reported separately.
+
+### Run the reference stroke
+
+The tested machine uses Linux, an RTX 5090 and NVIDIA driver 595.99.02. Install Git, curl, FFmpeg (including ffprobe), and the Noto CJK font (Ubuntu package `fonts-noto-cjk`). Use separate Python environments for physics and for the Isaac RTX renderer. The following commands run from the root of this branch.
+
+```bash
+git clone --branch feature/taichi-cucumber-peeling --single-branch https://github.com/zhiyuan-gao/fruit-cutting-research.git
+cd fruit-cutting-research
+uv venv --python 3.11 .venv
+uv pip install --python .venv/bin/python -r configs/cucumber-peel/requirements.txt
+uv venv --python 3.12 .cache/isaac61
+uv pip install --python .cache/isaac61/bin/python --extra-index-url https://pypi.nvidia.com 'isaacsim[all,extscache]==6.1.0.0'
+.venv/bin/python scripts/cucumber_peel/run.py collect --strokes 1
+```
+
+If Isaac Sim 6.1 is already installed in a Python environment, set `MPM_RENDER_PYTHON` to its absolute Python executable path. The headless renderer sets the Isaac Sim EULA acceptance flag. The first run downloads the public v0.1.0 fruit archive and the pinned Franka and kitchen assets. Each input is checked against SHA-256. The scene builder relinks the upstream kitchen island textures to their pinned copies, so the counter and stand can look different from the archived video. The model builder verifies the calibrated vertices and normals in all three cucumber layers. The repository includes the solver's initial grid, bond graph, joint reference and surface ownership map as ordinary Git files. [Input checksums](configs/cucumber-peel/inputs.sha256.json) · [External robot and scene assets](configs/cucumber-peel/assets.lock.json)
+
+For separate stages, use the same Python entry point with `prepare`, `simulate`, and `render` in that order. `inspect` rebuilds and checks the geometric centre section. To also regenerate every particle centre and its rind label, install `open3d==0.19.0` into the physics environment and run `inspect --check-shell`. An existing copy of the exact fruit ZIP can be supplied with `--reference-archive PATH` to `prepare`, `inspect` or `collect`.
+
+### Outputs and interpretation
+
+The first stroke is written to `outputs/cucumber-peel/stroke-001/data/`. Supply `--output DIR` to choose another collection directory. Allow several GB per stroke for checkpoints, particle frames and the USD scene.
+
+| File | Recorded contents |
+| --- | --- |
+| `joint-torques.npz` | Joint positions and velocities, reference angles, commanded and applied motor torques, effort limits, blade wrench and link poses |
+| `controls.npz`, `rollout.npz` | Executed blade poses, cutting phase, contact and depth corrections, sampled particle states and bond-cut times |
+| `material-end.npz`, `lineage.npz`, `cleanup.npz` | Final material state, original particle and edge IDs, naturally detached material and simulated cleanup events |
+| `clock-history.json`, `physics-resources.csv` | Attempt wall times and step sizes, process GPU memory, device utilization and power |
+| `scene.usdc`, `demo.mp4`, `validation.json` | Isaac replay scene, two synchronized views at 50 Hz, and the first-stroke audit |
+
+The bundled reference covers **8.000 s of action** in 401 frames. Physics took **36 min 04 s** wall time on the RTX 5090, excluding rendering. Peak process GPU memory was **1,380 MiB**. The longest lifted strip measured about **27.8 cm** including one particle spacing. One 2.12 mm tether remained at the end of the recorded motion. Cleanup released that tether before reuse of the material. The observed middle-area removal was 1.60 cm² by natural separation plus 93.73 cm² from the lightly attached flap. At least one motor hit its torque limit in 28.95% of control intervals. CUDA atomics can produce run-to-run differences. [Stroke summary](demo/cucumber-peel/stroke-summary.json) · [Replay and physics audit](demo/cucumber-peel/validation.json)
+
+`collect --strokes N` plans up to N strokes on the same material and stops when the cleaned area reaches 80% of original skin area between the two 10 mm end margins. The verified recording on this branch covers the complete **first stroke**. Full multi-stroke coverage with the updated solver still needs validation. You can check the clock transitions on a completed first stroke using the command below. It runs two short real segments, compares the accepted particle frames, joint torques and cut times across both transitions, and writes `clock-restart-check.json`.
+
+```bash
+PYTHONPATH=src .venv/bin/python scripts/cucumber_peel/check_clock_restart.py outputs/cucumber-peel/stroke-001/data
+```
+
 ## Peeling with MPM and a Franka arm
 
 The Gymnasium environment covers cucumber, apple and avocado. The Isaac Sim environment adds a single Franka Panda, a fixed knife mount and a supported cucumber, with fixed-view and wrist-view RGB-D cameras. [Three-fruit environment](records/peeling-env/README.md) · [Franka controls and sensors](records/peeling-env/franka/README.md)

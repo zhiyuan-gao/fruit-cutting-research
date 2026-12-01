@@ -11,3 +11,5 @@ assets/tissues/*.npz
 *.usdz
 *.mp4
 templates/*/base.sha256
+!demo/cucumber-peel/demo.mp4
+.venv/
