@@ -3,6 +3,7 @@
 import json
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 import numpy as np
@@ -29,6 +30,14 @@ class Clip:
             self.clock = s["executed_trace"][:, 0]
             self.phase = s["phase"]
             self.offset = s["vertical_correction_m"] * 1000
+            self.short_exit = None
+            if cfg.get("early_withdrawal"):
+                from geometry import blade_contact_span_mm
+
+                span = blade_contact_span_mm(s)
+                reason = cfg["early_withdrawal"].get("reason", "mechanical_stall")
+                label = "受阻后出刀" if reason == "mechanical_stall" else "调整出刀位置"
+                self.short_exit = f"{label}    刀口接触跨度 {span / 10:.1f} 厘米" if span is not None else label
         self.files = sorted((folder / "frames").glob("*.jpg"))
         assert len(self.stamps) == len(self.files) > 1 and self.stamps[-1] == self.clock[-1]
         assert [f.stem for f in self.files] == [f"{i:04d}" for i in range(len(self.files))]
@@ -50,6 +59,8 @@ class Clip:
             desc = f"{sample:.3f} 秒    " + (
                 "到达终点" if self.result["status"] == "complete" else "提前停止，保留最后实测帧"
             )
+        if self.short_exit and self.phase[j] == "exit":
+            desc = f"{sample:.3f} 秒    {self.short_exit}"
         draw.text((470, 10), desc, font=small, fill="#f0f4ef")
         with Image.open(self.files[k]) as rgb:
             assert rgb.size == (1280, 416)
@@ -151,4 +162,9 @@ if __name__ == "__main__":
     case = Path(sys.argv[1])
     clip = Clip(case)
     result = encode([clip], case / "demo.mp4", clip.stamps)
+    start = json.loads((case / "render-start.json").read_text())["monotonic_s"]
+    result["render_pipeline_s"] = time.monotonic() - start
     (case / "video-check.json").write_text(json.dumps(result, indent=2) + "\n")
+    from recording_audit import audit
+
+    audit(case)

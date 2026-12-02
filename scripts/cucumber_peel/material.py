@@ -27,9 +27,9 @@ def first_lineage(case):
         )
 
 
-def removed_mask(case):
+def removed_mask(case, *, state_file=None):
     """Select the actual graph side of physically detached or lightly tethered material."""
-    with np.load(case / "stroke.npz") as s, np.load(case / "material-end.npz") as end:
+    with np.load(case / "stroke.npz") as s, np.load(state_file or case / "material-end.npz") as end:
         rest, skin, depth, edges = s["rest"], s["skin"], s["depths"], s["edges"]
         pos = end["x"]
         intact = end["broken"] == 0
@@ -130,6 +130,12 @@ def evaluate(case):
         raise ValueError("Incomplete physical stroke")
     cfg = json.loads((case / "config.json").read_text())
     keep, report, (free, magic, tethers) = removed_mask(case)
+    with np.load(case / "stroke.npz") as stroke, np.load(case / "initial.npz") as initial:
+        pulp = ~stroke["skin"]
+        report["removed_pulp_particles"] = int(np.count_nonzero(~keep & pulp))
+        report["removed_pulp_rest_cm3"] = (
+            float(initial["volume"]) * 1e6 * report["removed_pulp_particles"]
+        )
     with np.load(case / "lineage.npz") as lin, np.load(BASE / "surface.npz") as surface:
         pids = lin["pids"]
         original_count = 63085
@@ -176,9 +182,13 @@ def evaluate(case):
         np.testing.assert_array_equal(times, c["executed_trace"][:, 0])
         np.testing.assert_allclose(
             applied,
-            np.clip(cmd, -arm["effort_limits_Nm"], arm["effort_limits_Nm"]),
+            np.clip(cmd, -arm["effort_limits_Nm"], arm["effort_limits_Nm"]).astype(np.float32),
             atol=1e-8,
             rtol=0,
+        )
+        assert (
+            arm["measured_projected_Nm"].shape == cmd.shape
+            and np.isfinite(arm["measured_projected_Nm"]).all()
         )
         assert np.isfinite(arm["q_rad"]).all() and np.isfinite(arm["wrench_solver_N_Nm"]).all()
         target = (
@@ -187,7 +197,9 @@ def evaluate(case):
         target[:, 1] -= c["vertical_correction_m"]
         err = np.linalg.norm(c["executed_trace"][:, 1:4] - target, axis=1)
         report.update(
-            motor_saturation_fraction=float((abs(cmd - applied) > 1e-8).any(axis=(1, 2)).mean()),
+            motor_saturation_fraction=float(
+                (abs(cmd) >= arm["effort_limits_Nm"]).any(axis=(1, 2)).mean()
+            ),
             working_contact_fraction=float(
                 (c["edge_body_pulp_contacts"][phase == "peel"] > 0).mean()
             ),
@@ -221,7 +233,7 @@ def evaluate(case):
     return report
 
 
-def select_angle(case, surface, overlap=0.10):
+def angle_candidates(case, surface, overlap=0.10, excluded=(), count=1):
     with np.load(case / "lineage.npz") as lin, np.load(case / "cleanup.npz") as clean:
         angle = float(lin["angle"])
         pids = lin["pids"]
@@ -258,12 +270,40 @@ def select_angle(case, surface, overlap=0.10):
         )
     desire = angle + 2 * half * (1 - overlap)
     scores = []
+    gains = []
     choices = np.radians(np.arange(0, 360, 2))
     for k, target in enumerate(choices):
         pred = np.roll(footprint, k - int(round(np.degrees(angle) / 2)), axis=1) * grid
+        gains.append(float((pred * (1 - old)).sum() * 1e4))
+        if any(abs(wrap(target - failed)) < half for failed in excluded):
+            scores.append(-np.inf)
+            continue
+        if excluded and (pred * (1 - old)).sum() <= 1e-14:
+            scores.append(-np.inf)
+            continue
         shared = (pred * old).sum() / max(pred.sum(), 1e-14)
         scores.append(-abs(shared - overlap) - 0.095 * abs(wrap(target - desire)) / np.pi)
-    return float(choices[np.argmax(scores)])
+    if not np.any(np.isfinite(scores)):
+        raise ValueError("No distinct untried angular lane remains on this fruit state")
+    result = []
+    for idx in np.argsort(-np.asarray(scores), kind="stable"):
+        if not np.isfinite(scores[idx]) or gains[idx] <= 0:
+            continue
+        target = float(choices[idx])
+        if any(abs(wrap(target - row["angle_rad"])) < half for row in result):
+            continue
+        result.append(
+            dict(angle_rad=target, predicted_new_cm2=gains[idx], overlap_score=float(scores[idx]))
+        )
+        if len(result) == count:
+            break
+    if not result:
+        raise ValueError("No candidate covers surviving rind")
+    return result
+
+
+def select_angle(case, surface, overlap=0.10, excluded=()):
+    return angle_candidates(case, surface, overlap, excluded)[0]["angle_rad"]
 
 
 def remap_pairs(state, keep, turn):

@@ -30,7 +30,12 @@ def render(case):
         case,
         case / "opening-audit.json",
     )
-    env = dict(os.environ, PYTHONNOUSERSITE="1", PYTHONUNBUFFERED="1", OMNI_KIT_ACCEPT_EULA="YES")
+    env = dict(
+        os.environ,
+        PYTHONNOUSERSITE="1",
+        PYTHONUNBUFFERED="1",
+        OMNI_KIT_ACCEPT_EULA="YES",
+    )
     for key in ("LD_LIBRARY_PATH", "LD_PRELOAD", "PYTHONHOME"):
         env.pop(key, None)
     for key, name in [
@@ -42,7 +47,10 @@ def render(case):
         folder.mkdir(parents=True, exist_ok=True)
         env[key] = str(folder)
     execute(
-        ROOT / "scripts/peeling/franka_camera.py", case / "scene.usdc", python=renderer, env=env
+        ROOT / "scripts/peeling/franka_camera.py",
+        case / "scene.usdc",
+        python=renderer,
+        env=env,
     )
     execute(HERE / "movie.py", case)
     if json.loads((case / "config.json").read_text())["stroke_id"] == 1:
@@ -72,7 +80,9 @@ def main():
         "--strokes", type=int, default=1, help="Maximum number of strokes for collect"
     )
     parser.add_argument(
-        "--check-shell", action="store_true", help="Regenerate particle centres during inspect"
+        "--check-shell",
+        action="store_true",
+        help="Regenerate particle centres during inspect",
     )
     args = parser.parse_args()
     output = args.output.resolve()
@@ -95,7 +105,8 @@ def main():
     elif args.action == "render":
         render(data(args.stroke))
     else:
-        from next_stroke import prepare as next_stroke
+        from next_stroke import prepare as next_stroke, try_another_lane
+        from recording_audit import audit
         from withdraw import extended
 
         prepare(data(1), archive)
@@ -105,11 +116,78 @@ def main():
                 if not case.exists():
                     next_stroke(data(index - 1), case)
                 extended(case)
-            summary = simulate(case)
-            if not (case / "video-check.json").exists() or (
-                index == 1 and not (case / "validation.json").exists()
-            ):
-                render(case)
+            while True:
+                try:
+                    summary = simulate(case)
+                except RuntimeError as err:
+                    cfg = json.loads((case / "config.json").read_text())
+                    history = case / "clock-history.json"
+                    if not history.is_file():
+                        raise
+                    last = json.loads(history.read_text())["attempts"][-1]
+                    reason = str(last.get("failure") or "")
+                    attempt = case / "clock-attempts" / f"{last['attempt']:03d}" / "data"
+                    if index == 1:
+                        from early_exit import retry as try_early_exit
+
+                        if cfg.get("online_unjam") and (
+                            "mechanical feed" in reason or ("min J" in reason and last["step_us"] == 1)
+                        ) and try_early_exit(case, attempt):
+                            continue
+                        raise
+                    if reason == "measured joint speed exceeded the rated limit":
+                        try_another_lane(data(index - 1), case)
+                        continue
+                    if "min J" in reason and last["step_us"] == 1:
+                        from early_exit import retry as try_early_exit
+
+                        if not try_early_exit(case, attempt):
+                            try_another_lane(data(index - 1), case)
+                        continue
+                    if "mechanical feed" in reason:
+                        from bulk_surface import retry_raised_rind
+                        from early_exit import retry as try_early_exit
+                        from posture import retry_stalled
+
+                        if cfg.get("early_withdrawal"):
+                            try_another_lane(data(index - 1), case)
+                            continue
+                        if try_early_exit(case, attempt):
+                            continue
+                        if retry_raised_rind(case, attempt):
+                            continue
+                        if cfg.get("route_variant") == "inset_shoulder":
+                            if cfg.get("posture_retry") or not retry_stalled(case, attempt):
+                                try_another_lane(data(index - 1), case)
+                            continue
+                    if cfg.get("route_variant") == "inset_shoulder" or not (
+                        "mechanical feed" in reason or ("min J" in reason and last["step_us"] == 2)
+                    ):
+                        raise
+                    rejected = output / "diagnostics" / f"{case.parent.name}-long-route"
+                    rejected.parent.mkdir(parents=True, exist_ok=True)
+                    case.parent.rename(rejected)
+                    print(f"Saved rejected route at {rejected}: {err}", flush=True)
+                    next_stroke(data(index - 1), case, inset_caps=True)
+                    extended(case)
+                    continue
+                try:
+                    if not (case / "video-check.json").exists() or (
+                        index == 1 and not (case / "validation.json").exists()
+                    ):
+                        render(case)
+                    else:
+                        audit(case)
+                except (RuntimeError, subprocess.CalledProcessError):
+                    report = case / "recording-audit.json"
+                    if index == 1 or not report.is_file():
+                        raise
+                    flags = json.loads(report.read_text()).get("review_flags")
+                    if flags != ["most displaced rind was still attached after admissible tether cleanup"]:
+                        raise
+                    try_another_lane(data(index - 1), case)
+                    continue
+                break
             if summary["coverage_middle"] >= 0.80:
                 break
 

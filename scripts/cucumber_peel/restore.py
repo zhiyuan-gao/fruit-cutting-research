@@ -1,7 +1,6 @@
 """Restore a measured end-of-interval state; optionally refine only the material clock."""
 
 import json
-import mujoco as mj
 import numpy as np
 
 REGULAR_CHECKPOINT_INTERVALS = 500
@@ -96,6 +95,10 @@ def load_state(parent, step, case, sim, robot, recovery, factor):
             else:
                 gpu.from_numpy(np.ascontiguousarray(value))
         sim.labels = ck["labels"]
+        if sim.compensated_advection and "position_remainder" in ck:
+            sim.position_remainder.from_numpy(ck["position_remainder"])
+        if sim.has_support:
+            sim.support_primary[None] = int(np.bincount(sim.labels).argmax())
         sim.edges_old = ck["edges_old"]
         if sim.cut_stencil:
             stencil = sim.stencil
@@ -104,13 +107,9 @@ def load_state(parent, step, case, sim, robot, recovery, factor):
             stencil.near = np.any(stencil.slots != stencil.raw, axis=1).astype(np.int32)
             stencil.next_slot = max(sim.original_nodes, int(stencil.slots.max()) + 1)
             sim.split_near.from_numpy(stencil.near)
-        robot.d.qpos[:] = ck["qpos"]
-        robot.d.qvel[:] = ck["qvel"]
-        robot.d.ctrl[:] = ck["ctrl"]
-        robot.d.qfrc_applied[:] = ck["qfrc_applied"]
-        robot.d.time = float(ck["robot_time"])
-        mj.mj_forward(robot.model, robot.d)
-        robot.d.qacc_warmstart[:] = ck["qacc_warmstart"]
+        if str(ck["robot_backend"]) != "isaac61_physx":
+            raise ValueError("Incompatible robot checkpoint")
+        robot.reset(ck["qpos"], ck["qvel"], float(ck["robot_time"]))
         robot.prev_ref = ck["prev_ref"]
         robot.prev_vel = ck["prev_vel"]
         recovery.__dict__.update(json.loads(str(ck["controller"])))
@@ -132,7 +131,7 @@ def load_state(parent, step, case, sim, robot, recovery, factor):
         labels = list(r["sample_pieces"][snaps])
         np.testing.assert_array_equal(frames[-1], sim.positions())
         geom = list(c["executed_trace"][: step + 1])
-        np.testing.assert_allclose(geom[-1][1:4], robot.pose()[0], atol=1e-10)
+        np.testing.assert_allclose(geom[-1][1:4], robot.pose()[0], rtol=0, atol=1e-6)
         contacts, offsets, depth, fresh = (
             list(c[k][: step + 1])
             for k in (
@@ -145,9 +144,15 @@ def load_state(parent, step, case, sim, robot, recovery, factor):
         poses, joint, vel, desired = (
             list(a[k][: step + 1]) for k in ("links", "q_rad", "qd_rad_s", "reference_q_rad")
         )
-        req, applied, speed, wrenches = (
+        req, applied, measured, speed, wrenches = (
             list(a[k][:step])
-            for k in ("commanded_Nm", "applied_Nm", "peak_velocity_ratio", "wrench_solver_N_Nm")
+            for k in (
+                "commanded_Nm",
+                "applied_Nm",
+                "measured_projected_Nm",
+                "peak_velocity_ratio",
+                "wrench_solver_N_Nm",
+            )
         )
         np.testing.assert_array_equal(wrenches[-1], lastw)
         js = list(r["trace"][:step, -1])
@@ -163,6 +168,7 @@ def load_state(parent, step, case, sim, robot, recovery, factor):
         desired,
         req,
         applied,
+        measured,
         speed,
         wrenches,
         js,

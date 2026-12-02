@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
+import numpy as np
 
 from adaptive_stroke import run
 from material import dump
@@ -59,7 +60,48 @@ def check(fail_fine):
                 assert seen == expected
 
 
+def check_load_recovery():
+    with TemporaryDirectory() as tmp:
+        case = Path(tmp) / "stroke" / "data"
+        case.mkdir(parents=True)
+        dump(
+            case / "config.json",
+            dict(dt_s=4e-6, control_s=0.002, intervals=2500, load_feedback=True),
+        )
+        (case.parent / "reference.npz").touch()
+        observed = []
+
+        def solver(argv, **kwargs):
+            work = Path(argv[5])
+            config = json.loads((work / "config.json").read_text())
+            mode = (config.get("flatten_under_load", False), config.get("balance_rake", False))
+            observed.append((int(argv[7]), mode))
+            start = int(argv[7])
+            for step, force in [(start + 500, 60), (start + 1000, 170)]:
+                np.savez(
+                    work / f"state-{step}.npz",
+                    wrench=[0, force, 0, 0, 0, 0],
+                    controller=json.dumps({"feed_state": {"lag": 0.0002, "rate": 1.0}}),
+                )
+            complete = len(observed) == 3
+            dump(
+                work / "result.json",
+                dict(
+                    status="complete" if complete else "partial",
+                    completed_intervals=2500 if complete else start + 1100,
+                    failure=None if complete else "mechanical feed stalled",
+                ),
+            )
+            dump(work / "physics-process.json", dict(wall_s=1, exit_code=0))
+
+        with patch("adaptive_stroke.subprocess.run", side_effect=solver):
+            run(case)
+            run(case)
+        assert observed == [(0, (False, False)), (1000, (True, False)), (1500, (True, True))]
+
+
 if __name__ == "__main__":
     check(False)
     check(True)
-    print("Checkpoint retry, normal-step recovery, restart, and repeat-failure checks passed")
+    check_load_recovery()
+    print("Inversion, normal clock, saved prefix and load-feedback retry checks passed")

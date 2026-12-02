@@ -1,6 +1,7 @@
 """Reconstruct both lips of a sampled MPM cut from its timestamped lattice bonds."""
 
 from functools import lru_cache
+import heapq
 
 import numpy as np
 
@@ -35,6 +36,42 @@ class CutSurface:
             return best
 
         self.local_lifetime = local_lifetime
+
+        @lru_cache(maxsize=None)
+        def surface_lifetime(a, b):
+            direct = local_lifetime(a, b)
+            if direct:
+                return direct
+            # At the outer surface a straight lattice path can cross an empty
+            # site. Look for an actual bonded route in the adjacent material
+            # cells and retain the face only while at least one route survives.
+            low = np.minimum(lattice[a], lattice[b]) - 1
+            high = np.maximum(lattice[a], lattice[b]) + 1
+            best = {a: self.forever}
+            queue = [(-self.forever, a)]
+            while queue:
+                neg, node = heapq.heappop(queue)
+                until = -neg
+                if node == b:
+                    return until
+                if until < best[node]:
+                    continue
+                for axis in range(3):
+                    for direction in (-1, 1):
+                        coord = lattice[node].copy()
+                        coord[axis] += direction
+                        if not low[axis] <= coord[axis] <= high[axis]:
+                            continue
+                        other = sites.get(tuple(coord))
+                        if other is None:
+                            continue
+                        time = min(until, bonds.get(tuple(sorted((node, other))), 0))
+                        if time > best.get(other, 0):
+                            best[other] = time
+                            heapq.heappush(queue, (-time, other))
+            return 0
+
+        self.surface_lifetime = surface_lifetime
         cut = edges[break_tick > 0]
         self.ticks = break_tick[break_tick > 0]
         if not len(cut):
@@ -75,9 +112,10 @@ class CutSurface:
             through = np.minimum(self.connection[:, :, k, None], self.connection[:, None, k, :])
             np.maximum(self.connection, through, out=self.connection)
 
-    def lifetimes(self, pairs):
+    def lifetimes(self, pairs, *, outer_surface=False):
         unique, index = np.unique(np.sort(pairs.reshape(-1, 2), axis=1), axis=0, return_inverse=True)
-        times = np.array([self.local_lifetime(int(a), int(b)) for a, b in unique])
+        lifetime = self.surface_lifetime if outer_surface else self.local_lifetime
+        times = np.array([lifetime(int(a), int(b)) for a, b in unique])
         return times[index].reshape(pairs.shape[:-1])
 
     def geometry(self, points, tick):

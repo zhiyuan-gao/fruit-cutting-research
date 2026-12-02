@@ -62,7 +62,7 @@ def hit(start,end,a,b,c):
 
 @ti.data_oriented
 class TaichiPeel:
-    def __init__(self,src,d,intervals=1642,arch=ti.cuda,trace_inversions=False,cut_stencil=False):
+    def __init__(self,src,d,intervals=1642,arch=ti.cuda,trace_inversions=False,cut_stencil=False,filter_contact_first=True,support_map=None,compensated_advection=False):
         ti.init(arch=arch,cpu_max_num_threads=2,enable_fallback=False,default_fp=ti.f32,fast_math=False,default_gpu_block_dim=256,device_memory_GB=1.0)
         self.sync=ti.sync
         with np.load(d/'initial.npz') as a:
@@ -78,6 +78,21 @@ class TaichiPeel:
             self.mesh=Mesh(a['verts'],a['faces'])
         self.count=N=len(xyz);self.nodes=len(self.raw_anchor);self.cells=self.offset.shape[0]-1
         self.trace_inversions=trace_inversions
+        self.filter_contact_first = filter_contact_first
+        self.has_support = support_map is not None
+        self.compensated_advection = bool(compensated_advection)
+        if self.compensated_advection:
+            if not self.has_support:
+                raise ValueError("Detached-particle advection requires the kitchen contact model")
+            self.position_remainder = vec(N)
+        if self.has_support:
+            with np.load(support_map) as surface:
+                self.support_y = field(surface["height_m"])
+                self.support_xz = tuple(surface["origin_xz_m"])
+                self.support_pitch = float(surface["pitch_m"])
+                self.floor_y = float(surface["floor_y_m"])
+            self.support_primary = ti.field(ti.i32, ())
+            self.support_friction = 0.30
         self.cut_stencil = cut_stencil
         if cut_stencil:
             from mpm_cutting.cut_stencil import CutStencil
@@ -169,7 +184,17 @@ class TaichiPeel:
         overlap=2.*self.radius-d.norm()
         n=unit(d);rel=self.v[i]-self.v[k]
         overlap-=self.dt*ti.min(0.,rel.dot(n))
-        if overlap>0. and (self.has_separate_grid(i,k) or self.piece[i]!=self.piece[k] or (self.rest[i]-self.rest[k]).norm()>self.exclusion):
+        accepted=False
+        if ti.static(self.filter_contact_first):
+            # Taichi can eagerly evaluate boolean operands. Only overlapping pairs
+            # need the expensive comparison of their crack-side grid indices.
+            if overlap>0.:
+                accepted=self.piece[i]!=self.piece[k] or (self.rest[i]-self.rest[k]).norm()>self.exclusion
+                if not accepted:
+                    accepted=self.has_separate_grid(i,k)
+        else:
+            accepted=overlap>0. and (self.has_separate_grid(i,k) or self.piece[i]!=self.piece[k] or (self.rest[i]-self.rest[k]).norm()>self.exclusion)
+        if accepted:
             slot=count;count+=1
             if slot<32:
                 u=zero();prev=zero()
@@ -209,6 +234,26 @@ class TaichiPeel:
         return self.blade[i]*(1.-t)+self.blade[i+1]*t
 
     @ti.func
+    def support_height(self, x):
+        i = ti.cast(ti.floor((x[0] - self.support_xz[0])/self.support_pitch + 0.5), ti.i32)
+        j = ti.cast(ti.floor((x[2] - self.support_xz[1])/self.support_pitch + 0.5), ti.i32)
+        y = self.floor_y
+        if 0 <= i < self.support_y.shape[0] and 0 <= j < self.support_y.shape[1]:
+            y = self.support_y[i, j]
+        return y + self.radius
+
+    @ti.func
+    def support_impulse(self, x, velocity, mass):
+        gap = x[1] - self.support_height(x)
+        impulse = zero()
+        if gap + self.dt * velocity[1] <= 0.0:
+            normal = mass * ti.max(0.0, -velocity[1] + ti.min(0.25, ti.max(-gap, 0.0) / self.dt))
+            tangent_velocity = V([velocity[0], 0.0, velocity[2]])
+            impulse = -unit(tangent_velocity) * ti.min(mass * tangent_velocity.norm(), self.support_friction * normal)
+            impulse[1] = normal
+        return impulse
+
+    @ti.func
     def prepare(self,i):
         step=self.counter[None];k=step%self.substeps
         q=self.q[k];center=self.pose[k];x=self.x[i];v=self.v[i]
@@ -243,6 +288,9 @@ class TaichiPeel:
                 ti.atomic_add(self.tool_work[step],jtool.dot(kv));ti.atomic_add(self.friction_loss[step],-jt.dot(rel))
         if active==0:self.tool_u[i]=zero();self.tool_n[i]=zero()
         self.net[i]=jtool+self.jpair[i]+mass*self.dt*ti.Vector(self.gravity)
+        if ti.static(self.has_support):
+            if self.piece[i] != self.support_primary[None]:
+                self.net[i] += self.support_impulse(x, v, mass)
         F=self.F[i];t=F.transpose()
         cof=ti.Matrix.cols([t[1,:].cross(t[2,:]),t[2,:].cross(t[0,:]),t[0,:].cross(t[1,:])])
         self.stress[i]=2.*self.prop[i][1]*(F-elastic_rotation(F))+self.prop[i][2]*(F.determinant()-1.)*cof
@@ -298,7 +346,32 @@ class TaichiPeel:
             vpic+=self.weight[i,b]*self.gv[node]
             grad+=self.imp[node].outer_product(self.grad[i,b])
         self.F[i]+=self.dt*grad
-        old=self.x[i];x=old+self.dt*vpic;self.x[i]=x
+        old=self.x[i];x=old+self.dt*vpic
+        if ti.static(self.compensated_advection):
+            if self.piece[i] != self.support_primary[None]:
+                # Large translations can round different material points' tiny
+                # increments to different float32 ULPs over millions of steps.
+                exact = ti.cast(old, ti.f64) + ti.cast(self.position_remainder[i], ti.f64) + ti.cast(self.dt * vpic, ti.f64)
+                x = ti.cast(exact, ti.f32)
+                self.position_remainder[i] = ti.cast(exact - ti.cast(x, ti.f64), ti.f32)
+        if ti.static(self.has_support):
+            if self.piece[i] != self.support_primary[None]:
+                height = self.support_height(x)
+                if x[1] < height:
+                    old_height = self.support_height(old)
+                    if height > old_height + self.radius and old[1] < height - self.radius:
+                        # A particle arriving below the top hits the vertical step.
+                        x[0], x[2] = old[0], old[2]
+                        self.v[i][0], self.v[i][2] = 0.0, 0.0
+                        if ti.static(self.compensated_advection):
+                            self.position_remainder[i][0], self.position_remainder[i][2] = 0.0, 0.0
+                        height = old_height
+                    if x[1] < height:
+                        x[1] = height
+                        self.v[i][1] = ti.max(self.v[i][1], 0.0)
+                        if ti.static(self.compensated_advection):
+                            self.position_remainder[i][1] = 0.0
+        self.x[i]=x
         a=rotate(self.q[k],old-self.pose[k],-1.);b=rotate(self.q[k+1],x-self.pose[k+1],-1.)
         self.before[i]=a;self.after[i]=b
         dist=.02;face,near,sgn=self.mesh.query(b,.02)
@@ -431,6 +504,8 @@ class TaichiPeel:
         edges=self.edges_np[intact]
         graph=coo_matrix((np.ones(len(edges),bool),(edges[:,0],edges[:,1])),shape=(self.count,self.count))
         labels=connected_components(graph,directed=False)[1].astype('i4')
+        if self.has_support:
+            self.support_primary[None] = int(np.bincount(labels).argmax())
         if np.array_equal(labels,self.labels):return
         if self.cut_stencil:
             self.piece.from_numpy(labels)

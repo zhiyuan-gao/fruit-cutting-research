@@ -3,13 +3,17 @@
 from pathlib import Path
 import json
 import tempfile
+import time
+import subprocess
+import sys
 import numpy as np
-import mujoco as mj
+from panda import Panda
 from scipy import ndimage
 from scipy.interpolate import PchipInterpolator
 from scipy.spatial.transform import Rotation, Slerp
-from material import BASE, dump, select_angle, remap_pairs, release_empty_banks
+from material import BASE, dump, angle_candidates, select_angle, remap_pairs, release_empty_banks
 from arm import WORLD
+from geometry import planned_cut_span_mm
 
 
 def surface_profile(surface, live, current, rest_world, angle, tr, zgrid, plane_x=0.0):
@@ -70,14 +74,15 @@ def surface_profile(surface, live, current, rest_world, angle, tr, zgrid, plane_
     )
 
 
-def make_reference(surface, live, current, rest_world, angle, tr, folder):
+def make_reference(surface, live, current, rest_world, angle, tr, folder, inset_caps=False):
     with np.load(BASE / "plan.npz") as z:
         base = dict(z)
     with np.load(BASE / "reference.npz") as z:
         ref = dict(z)
     end = (
         np.searchsorted(
-            base["time_s"], json.loads((BASE / "config.json").read_text())["nominal_exit_s"]
+            base["time_s"],
+            json.loads((BASE / "config.json").read_text())["nominal_exit_s"],
         )
         + 1
     )
@@ -93,17 +98,56 @@ def make_reference(surface, live, current, rest_world, angle, tr, folder):
         surface, np.ones(len(live), bool), rest_world, rest_world, angle, tr, zgrid
     )
     guide = np.maximum(top, full_top - 0.00045)
+    measured_rise = None
+    if not np.all(live):
+        from bulk_surface import supported_roof
+
+        with np.load(BASE / "stroke.npz") as material:
+            supported = supported_roof(
+                zgrid,
+                guide,
+                full_top,
+                rest_world[live],
+                current[live],
+                material["depths"][live],
+                0.002,
+                float(base["rind_m"]),
+            )
+        measured_rise = guide - supported
+        guide = supported
     roof = PchipInterpolator(zgrid, guide)
     floor = PchipInterpolator(zgrid, bot)
     z = base["xyz_m"][:, 2]
     original = base["depth_m"]
-    work, maximum = 0.00290, 0.0045
-    depth = np.interp(original, [-0.003, 0.0, 0.00325, 0.0076], [-0.003, 0.0, work, maximum])
+    work, maximum, rake = 0.00290, 0.0045, 13.0
+    if inset_caps:
+        # The earlier successful follow-up cuts entered on the less curved shoulder.
+        fraction = (z - z.min()) / np.ptp(z)
+        z = z - 0.028 * fraction + 0.007 * (1.0 - fraction)
+        work, maximum, rake = 0.00285, 0.0043, 18.0
+    base_work = json.loads((BASE / "config.json").read_text())["working_depth_mm"] * 0.001
+    depth = np.interp(
+        original, [-0.003, 0.0, base_work, original.max()], [-0.003, 0.0, work, maximum]
+    )
     left, _ = surface_profile(
-        surface, np.ones(len(live), bool), rest_world, rest_world, angle, tr, zgrid, -0.005
+        surface,
+        np.ones(len(live), bool),
+        rest_world,
+        rest_world,
+        angle,
+        tr,
+        zgrid,
+        -0.005,
     )
     right, _ = surface_profile(
-        surface, np.ones(len(live), bool), rest_world, rest_world, angle, tr, zgrid, 0.005
+        surface,
+        np.ones(len(live), bool),
+        rest_world,
+        rest_world,
+        angle,
+        tr,
+        zgrid,
+        0.005,
     )
     transverse = ndimage.gaussian_filter1d(
         np.arctan((right - left) / 0.010), 0.005 / np.median(np.diff(zgrid))
@@ -113,35 +157,15 @@ def make_reference(surface, live, current, rest_world, angle, tr, folder):
     xyz = np.c_[np.zeros(len(z)), roof(z) - depth * np.hypot(1.0, slope), z]
     if np.min(xyz[:, 1] - floor(z) - 0.002) < 0:
         raise ValueError("Insufficient material below the path")
-    angles = -np.arctan(slope) - np.deg2rad(13)
+    angles = -np.arctan(slope) - np.deg2rad(rake)
     rot = Rotation.from_euler("z", roll) * Rotation.from_rotvec(angles[:, None] * [1.0, 0.0, 0.0])
     worldxyz = WORLD.apply(xyz) + ref["origin"]
     worldrot = WORLD * rot
-    model = mj.MjModel.from_xml_path(str(BASE / "arm.xml"))
-    s = mj.MjData(model)
-    b = model.body("Knife").id
-    J = np.zeros((6, 7))
-    baseq = ref["q"]
-    qpath = []
-    for i, seed in enumerate(baseq):
-        q = seed.copy()
-        for _ in range(28):
-            s.qpos[:] = q
-            mj.mj_forward(model, s)
-            r = Rotation.from_matrix(s.xmat[b].reshape(3, 3))
-            err = np.r_[worldxyz[i] - s.xpos[b], (worldrot[i] * r.inv()).as_rotvec()]
-            if np.linalg.norm(err) < 1e-8:
-                break
-            mj.mj_jacBody(model, s, J[:3], J[3:], b)
-            step = np.linalg.lstsq(J, err, rcond=1e-5)[0]
-            q += step / max(1, np.abs(step).max() / 0.12)
-        else:
-            raise ValueError(f"No joint solution at sample {i}")
-        qpath.append(q)
-    q = np.array(qpath)
+    panda = Panda(BASE / "reference.npz")
+    q = np.array([panda.ik(seed, pos, rot) for seed, pos, rot in zip(ref["q"], worldxyz, worldrot)])
     lim = ref["q_limits"]
     dt = 0.002
-    if np.any((q < model.jnt_range[:, 0]) | (q > model.jnt_range[:, 1])):
+    if np.any((q < panda.limits[:, 0]) | (q > panda.limits[:, 1])):
         raise ValueError("Joint position range")
     ratio = np.max(abs(np.diff(q, axis=0)) / (dt * lim), axis=1)
     scale = np.maximum(
@@ -171,14 +195,107 @@ def make_reference(surface, live, current, rest_world, angle, tr, folder):
         surface_guide_y_m=guide,
         original_skin_y_m=full_top,
         rind_m=base["rind_m"],
+        **({"raised_rind_adjustment_m": measured_rise} if measured_rise is not None else {}),
     )
-    return np.c_[t, dist, orient], phase, float(np.max(abs(np.diff(q, axis=0)) / (dt * lim)))
+    return (
+        np.c_[t, dist, orient],
+        phase,
+        float(np.max(abs(np.diff(q, axis=0)) / (dt * lim))),
+    )
 
 
-def prepare(previous, target):
+def prepare(previous, target, *, inset_caps=None, excluded=(), screen=None):
+    """Compare physically distinct routes on exactly the same retained fruit."""
+    config = json.loads((previous / "config.json").read_text())
+    if screen is None:
+        screen = config.get("screen_routes", False)
+    if not screen:
+        return prepare_angle(previous, target, inset_caps=inset_caps, excluded=excluded)
+    if inset_caps is None:
+        inset_caps = config.get("route_variant") == "inset_shoulder"
+    started = time.monotonic()
+    with np.load(BASE / "surface.npz") as surface:
+        rows = angle_candidates(previous, surface, 0.24 if inset_caps else 0.16, excluded, count=3)
+    target.parent.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=target.parent.parent) as tmp:
+        feasible = []
+        for i, row in enumerate(rows):
+            candidate = Path(tmp) / str(i) / target.parent.name / "data"
+            try:
+                cfg = prepare_angle(
+                    previous,
+                    candidate,
+                    inset_caps=inset_caps,
+                    excluded=excluded,
+                    angle=row["angle_rad"],
+                    fit=True,
+                )
+            except ValueError as exc:
+                row["unavailable"] = str(exc)
+                continue
+            metrics = json.loads((candidate.parent / "reference.json").read_text())
+            row.update(
+                load_history=metrics["load_history"],
+                effort_score=metrics["selected_score"],
+                clearance_mm=metrics["min_sampled_clearance_mm"],
+                nominal_speed_ratio=metrics["max_nominal_velocity_ratio"],
+            )
+            feasible.append((row, candidate, cfg))
+        if not feasible:
+            raise ValueError(f"No feasible route and elbow combination: {rows}")
+        best_area = max(row["predicted_new_cm2"] for row, _, _ in feasible)
+        for row, _, _ in feasible:
+            # Cost per unit of fresh rind, using the same previous-stroke loads for every posture.
+            row["effort_per_relative_area"] = (
+                row["effort_score"] * best_area / row["predicted_new_cm2"]
+            )
+        row, candidate, cfg = min(feasible, key=lambda item: item[0]["effort_per_relative_area"])
+        dump(
+            candidate / "route-screen.json",
+            dict(
+                previous=previous.parent.name,
+                candidates=rows,
+                selected_rad=row["angle_rad"],
+                planning_wall_s=time.monotonic() - started,
+            ),
+        )
+        cfg["screen_routes"] = True
+        dump(candidate / "config.json", cfg)
+        candidate.parent.rename(target.parent)
+    return cfg
+
+
+def prepare_angle(previous, target, *, inset_caps=None, excluded=(), angle=None, fit=False):
     cfg = json.loads((previous / "config.json").read_text())
+    history = previous / "clock-history.json"
+    if history.exists():
+        attempts = json.loads(history.read_text())["attempts"]
+        accepted = attempts[-1]
+        if any(a["step_us"] < 1e6 * cfg["dt_s"] for a in attempts):
+            # One saved state takes about a second here. A 0.2 s block limits
+            # repeated fine integration after inversions on the preceding fruit.
+            cfg["checkpoint_control_intervals"] = 100
+        if accepted["status"] == "complete" and accepted.get("balance_rake"):
+            cfg["balance_rake"] = True
+        if accepted["status"] == "complete" and accepted.get("tangent_exit"):
+            cfg["tangent_exit"] = True
+        if accepted["status"] == "complete" and accepted.get("timed_exit_lift"):
+            cfg["timed_exit_lift"] = True
+        if accepted["status"] == "complete" and accepted.get("limit_tracking_from_s") is not None:
+            cfg["limit_tracking_from_s"] = 0.0
+        if accepted["status"] == "complete" and accepted.get("withdrawal_rate_factor", 1) != 1:
+            cfg["withdrawal_rate_factor"] = accepted["withdrawal_rate_factor"]
+    if inset_caps is None:
+        inset_caps = cfg.get("route_variant") == "inset_shoulder"
     cfg.pop("nominal_exit_s", None)
+    cfg.pop("timed_lift_from_s", None)
+    cfg.pop("early_withdrawal", None)
     cfg.pop("native_factor", None)
+    use_previous_load = bool(cfg.pop("posture_prefit", False) or cfg.get("posture_retry"))
+    for key in ("repaired_raised_rind", "max_planning_rind_lift_mm", "repaired_pose_clearance_mm"):
+        cfg.pop(key, None)
+    cfg.pop("posture_retry", None)
+    cfg.pop("posture_load_source", None)
     with np.load(BASE / "surface.npz") as z:
         surf = dict(z)
     with np.load(previous / "lineage.npz") as l:
@@ -190,14 +307,23 @@ def prepare(previous, target):
         keep = c["keep"]
     with np.load(BASE / "stroke.npz") as z:
         full = dict(z)
-    with np.load(previous / "material-end.npz") as e:
+    summary = json.loads((previous / "stroke-summary.json").read_text())
+    material = previous / "material-end.npz"
+    if summary["magic_cleanup"]:
+        subprocess.run(
+            [sys.executable, Path(__file__).with_name("settle.py"), previous],
+            check=True,
+        )
+        material = previous / "transition" / "material-end.npz"
+    with np.load(material) as e:
         end = dict(e)
     with np.load(previous / "stroke.npz") as p:
         oldedges = p["edges"]
     ids = oldids[keep]
     live = np.zeros(len(full["rest"]), bool)
     live[ids] = True
-    ang = select_angle(previous, surf, 0.16)
+    overlap = 0.24 if inset_caps else 0.16
+    ang = select_angle(previous, surf, overlap, excluded) if angle is None else angle
     newrot = Rotation.from_euler("z", ang)
     oldrot = Rotation.from_euler("z", oldangle)
     delta = newrot * oldrot.inv()
@@ -224,7 +350,9 @@ def prepare(previous, target):
         stage = Path(tmp) / target.parent.name
         case = stage / "data"
         case.mkdir(parents=True)
-        trace, phase, nomratio = make_reference(surf, live, current, rest_world, ang, tr, case)
+        trace, phase, nomratio = make_reference(
+            surf, live, current, rest_world, ang, tr, case, inset_caps
+        )
         edgekeep = (end["broken"] == 0) & keep[oldedges].all(axis=1)
         eids = olde[edgekeep]
         newindex = np.full(len(live), -1, "i4")
@@ -288,18 +416,75 @@ def prepare(previous, target):
             pulp_points=int((~full["skin"][ids]).sum()),
             intervals=len(phase) - 1,
             duration_s=float(trace[-1, 0]),
+            axial_mm=planned_cut_span_mm(case),
             nominal_speed_ratio=nomratio,
             fruit_angle_rad=ang,
             parent_stroke=previous.parent.name,
+            parent_material=str(material.relative_to(previous)),
+            excluded_lanes_for_parent_rad=list(excluded),
             released_empty_bank_labels=int(np.sum(side != end["side"][keep])),
             load_feedback=True,
-            cut_mode=1,
-            working_depth_mm=2.90,
-            entry_depth_cap_mm=4.5,
-            nominal_rake_deg=13,
-            requested_footprint_overlap=0.16,
+            flatten_under_load=True,
+            route_variant="inset_shoulder" if inset_caps else "long",
+            working_depth_mm=2.85 if inset_caps else 2.90,
+            entry_depth_cap_mm=4.3 if inset_caps else 4.5,
+            nominal_rake_deg=18 if inset_caps else 13,
+            requested_footprint_overlap=overlap,
             path="Rotated supported surface, longitudinal and transverse tangent; torque-aware depth relief and feed with actual tracking feedback",
         )
         dump(case / "config.json", cfg)
+        if use_previous_load or fit:
+            from posture import search
+            from withdraw import extended
+
+            extended(case)
+            fitted = stage / "load-fitted.npz"
+            earlier = None
+            if fit:
+                last = int(cfg["stroke_id"]) - 1
+                earlier = [
+                    previous.parent.parent / f"stroke-{number:03d}" / "data" / "joint-torques.npz"
+                    for number in range(max(1, last - 3), last)
+                ]
+            metrics = search(
+                case, previous / "joint-torques.npz", fitted, speed_limit=1.0, earlier=earlier
+            )
+            fitted.replace(stage / "reference.npz")
+            fitted.with_suffix(".json").replace(stage / "reference.json")
+            cfg = json.loads((case / "config.json").read_text())
+            cfg.update(
+                posture_prefit=True,
+                nominal_speed_ratio=metrics["max_nominal_velocity_ratio"],
+                posture_load_source=f"{previous.parent.name}/data/joint-torques.npz",
+            )
+            dump(case / "config.json", cfg)
         stage.rename(target.parent)
     return cfg
+
+
+def try_another_lane(previous, case):
+    """Rotate the last accepted material to a different unpeeled lane after a failed pass."""
+    cfg = json.loads((case / "config.json").read_text())
+    angle = cfg["fruit_angle_rad"]
+    excluded = [*cfg.get("excluded_lanes_for_parent_rad", []), angle]
+    output = case.parent.parent
+    rejected = output / "diagnostics" / f"{case.parent.name}-angle-{round(np.degrees(angle)):03d}"
+    rejected.parent.mkdir(exist_ok=True)
+    if rejected.exists():
+        raise ValueError(f"Previously archived angular trial at {rejected}")
+    with tempfile.TemporaryDirectory(dir=output) as temp:
+        stage = Path(temp) / case.parent.name / "data"
+        new = prepare(previous, stage, inset_caps=True, excluded=excluded)
+        from withdraw import extended
+
+        extended(stage)
+        case.parent.rename(rejected)
+        try:
+            stage.parent.rename(case.parent)
+        except OSError:
+            rejected.rename(case.parent)
+            raise
+    print(
+        f"Switched from {np.degrees(angle):.0f} to {np.degrees(new['fruit_angle_rad']):.0f} degrees using the previous accepted fruit state",
+        flush=True,
+    )

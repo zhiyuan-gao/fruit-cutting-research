@@ -115,7 +115,19 @@ def prepare(case, archive=None):
             for name in ("initial.npz", "stroke.npz", "plan.npz", "lineage.npz", "config.json"):
                 shutil.copyfile(SEED / name, data / name)
             shutil.copyfile(SEED / "reference.npz", stroke / "reference.npz")
+            from first_shoulder import build as plan_shoulder
+
+            plan_shoulder(data)
             stroke.rename(case.parent)
+    derived = case.parent / "derived-inputs.json"
+    if derived.exists():
+        manifest = json.loads(derived.read_text())
+        if manifest["seed"] != sha(SEED / "inputs.sha256.json"):
+            raise ValueError("Derived stroke belongs to another seed")
+        for name, expected in manifest["sha256"].items():
+            if sha(case / name) != expected:
+                raise ValueError(f"Changed derived input {name}")
+        return model
     for name in (
         "initial.npz",
         "stroke.npz",

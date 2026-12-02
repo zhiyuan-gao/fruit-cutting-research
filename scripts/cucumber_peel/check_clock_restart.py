@@ -12,11 +12,15 @@ from material import dump
 
 def check(case):
     case = case.resolve()
-    work = next(
-        p.parent
-        for p in sorted((case / "clock-attempts").glob("*/data/state-500.npz"))
-        if json.loads((p.parent / "config.json").read_text()).get("native_factor", 1) == 1
-    )
+    work = (case / "result.json").resolve().parent
+    while (
+        not (work / "state-500.npz").is_file()
+        or json.loads((work / "config.json").read_text()).get("native_factor", 1) != 1
+    ):
+        launch = json.loads((work / "launch.json").read_text())
+        if not launch["parent"] or launch["step"] < 500:
+            raise ValueError("No accepted 1 s regular-timestep checkpoint in the stroke ancestry")
+        work = (work / launch["parent"]).resolve()
     here = Path(__file__).resolve().parent
     with tempfile.TemporaryDirectory(prefix="peel-clock-restart-") as tmp:
         parent = work
@@ -70,7 +74,8 @@ def check(case):
                 np.load(parent / "joint-torques.npz") as old,
                 np.load(dest / "joint-torques.npz") as new,
             ):
-                np.testing.assert_array_equal(old["applied_Nm"][:start], new["applied_Nm"][:start])
+                for key in ("commanded_Nm", "applied_Nm", "measured_projected_Nm"):
+                    np.testing.assert_array_equal(old[key][:start], new[key][:start])
             parent = dest
         dump(
             case / "clock-restart-check.json",

@@ -4,6 +4,7 @@ from pathlib import Path
 import json
 import os
 import sys
+import time
 import numpy as np
 from pxr import Gf, Usd, UsdGeom
 from scipy.spatial.transform import Rotation
@@ -22,6 +23,7 @@ def camera_transform(eye, target):
 
 
 case = Path(sys.argv[1])
+(case / "render-start.json").write_text(json.dumps({"monotonic_s": time.monotonic()}) + "\n")
 cfg = json.loads((case / "config.json").read_text())
 asset = root / cfg["fruit_sample"] / "fruit.usdz"
 if cfg["stroke_id"] > 1:

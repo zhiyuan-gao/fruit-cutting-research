@@ -18,6 +18,27 @@ def read(case, name):
     return json.loads((case / name).read_text())
 
 
+def compare_recorded_prefix(case, prefix, regular_substeps):
+    source = (case / prefix["parent"]).resolve()
+    step = prefix["step"]
+    for file, fields, count in [
+        ("controls.npz", ["executed_trace", "vertical_correction_m"], step + 1),
+        ("joint-torques.npz", ["q_rad", "qd_rad_s"], step + 1),
+        ("joint-torques.npz", ["commanded_Nm", "applied_Nm", "measured_projected_Nm"], step),
+    ]:
+        with np.load(source / file) as old, np.load(case / file) as new:
+            for key in fields:
+                np.testing.assert_array_equal(old[key][:count], new[key][:count])
+    with np.load(source / "rollout.npz") as old, np.load(case / "rollout.npz") as new:
+        frames = int(np.sum(old["idx"] <= step))
+        for key in ["idx", "particles", "sample_pieces"]:
+            np.testing.assert_array_equal(old[key][:frames], new[key][:frames])
+        a, b = old["break_tick"], new["break_tick"]
+        end = step * regular_substeps
+        np.testing.assert_array_equal(np.where(a <= end, a, 0), np.where(b <= end, b, 0))
+    return dict(control_intervals=step, material_frames=frames, bit_exact=True)
+
+
 @njit(cache=True)
 def shared_nodes_of_intact_bonds(edges, broken, original, actual):
     checked = 0
@@ -149,10 +170,21 @@ def verify(case):
         ).strip()
         report["software"] = dict(
             material_taichi=version("taichi"),
-            robot_mujoco=version("mujoco"),
+            robot_isaac_physx=render_version,
             isaac_rtx_renderer=render_version,
         )
+    if not (case / "clock-restart-check.json").exists():
+        from check_clock_restart import check
+
+        check(case)
+    if (case / "prefix-source.json").is_file():
+        report["reused_prefix"] = compare_recorded_prefix(
+            case, read(case, "prefix-source.json"), cfg["substeps_per_interval"]
+        )
     dump(case / "validation.json", report)
+    from recording_audit import audit
+
+    audit(case)
     return report
 
 

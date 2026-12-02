@@ -2,9 +2,9 @@
 
 import json
 import numpy as np
-import mujoco as mj
+from panda import Panda
 from scipy.spatial.transform import Rotation
-from material import dump, BASE
+from material import dump
 from arm import WORLD
 
 
@@ -30,33 +30,16 @@ def extended(case):
     pos = xyz[-1] + tail[:, None] * tangent + ease[:, None] * [0, 0.045, 0]
     om = (rot[-1] * rot[-2].inv()).as_rotvec() / dt
     rots = Rotation.from_rotvec(tail[:, None] * om) * rot[-1]
-    model = mj.MjModel.from_xml_path(str(BASE / "arm.xml"))
-    state = mj.MjData(model)
-    knife = model.body("Knife").id
-    J = np.zeros((6, 7))
-    q = r["q"][-1].copy()
+    panda = Panda(case.parent / "reference.npz")
+    q = r["q"][-1]
     joints = []
-    for x, rot_target in zip(WORLD.apply(pos) + r["origin"], WORLD * rots):
-        for _ in range(12):
-            state.qpos[:] = q
-            mj.mj_forward(model, state)
-            e = np.r_[
-                x - state.xpos[knife],
-                (
-                    rot_target * Rotation.from_matrix(state.xmat[knife].reshape(3, 3)).inv()
-                ).as_rotvec(),
-            ]
-            if np.linalg.norm(e) < 1e-8:
-                break
-            mj.mj_jacBody(model, state, J[:3], J[3:], knife)
-            q += np.linalg.lstsq(J, e, rcond=1e-5)[0]
-        else:
-            raise ValueError("withdrawal IK")
-        joints.append(q.copy())
+    for x, orientation in zip(WORLD.apply(pos) + r["origin"], WORLD * rots):
+        q = panda.ik(q, x, orientation)
+        joints.append(q)
     allq = np.vstack([r["q"], joints])
     fullclock = np.r_[clock, t0 + t]
     if (
-        np.any((allq < model.jnt_range[:, 0]) | (allq > model.jnt_range[:, 1]))
+        np.any((allq < panda.limits[:, 0]) | (allq > panda.limits[:, 1]))
         or np.max(np.abs(np.diff(allq, axis=0)) / (dt * r["q_limits"])) > 1.0
     ):
         raise ValueError("withdrawal joint range")

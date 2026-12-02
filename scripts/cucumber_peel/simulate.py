@@ -19,6 +19,7 @@ def run(case, parent=None, resume_step=0, factor=1, stop_step=None):
     from restore import REGULAR_CHECKPOINT_INTERVALS, load_state, finer_inputs, prefix_steps
 
     cfg = json.loads((case / "config.json").read_text())
+    checkpoint_intervals = cfg.get("checkpoint_control_intervals", REGULAR_CHECKPOINT_INTERVALS)
     with np.load(case / "stroke.npz") as s:
         rest, skin, edges, depths, knife_edge = (
             s[k] for k in ("rest", "skin", "edges", "depths", "edge")
@@ -36,13 +37,31 @@ def run(case, parent=None, resume_step=0, factor=1, stop_step=None):
     native_sub = sub * factor
     native_dt = dt / factor
     init = time.monotonic()
+    support_map = None
+    if cfg.get("detached_support", False):
+        support_map = (
+            Path(__file__).resolve().parents[2] / "configs/cucumber-peel/kitchen-heights.npz"
+        )
+        with np.load(support_map) as surface, np.load(case.parent / "reference.npz") as reference:
+            np.testing.assert_array_equal(surface["solver_origin_world_m"], reference["origin"])
     sim = TaichiPeel(
         case,
         finer_inputs(case, factor),
         n,
         trace_inversions=True,
         cut_stencil=cfg.get("cut_topology") == "bond_stencil",
+        support_map=support_map,
+        compensated_advection=cfg.get("compensated_advection", False),
     )
+    from contact_counts import DeviceCounts, host_counts
+
+    mode = cfg.get("contact_observation", "cached")
+    if mode not in ("original", "cached", "gpu", "compare"):
+        raise ValueError(f"Unknown contact observation mode {mode}")
+    device_counts = (
+        DeviceCounts(sim, rest, skin, knife_edge) if mode in ("gpu", "compare") else None
+    )
+    observation_times = {name: [] for name in ("original", "cached", "gpu")}
     robot = Arm(case)
     start_material(case, sim)
     recovery = BoundedRecovery()
@@ -74,7 +93,24 @@ def run(case, parent=None, resume_step=0, factor=1, stop_step=None):
         np.searchsorted(nominal_time, cfg.get("nominal_exit_s", end)), 1
     ]
     if controlled:
-        feed = Feed(robot, nominal_phase, n)
+        relief_angle = (
+            max(0.0, cfg.get("nominal_rake_deg", 18.0) - 4.0)
+            if cfg.get("flatten_under_load", False)
+            else 0.0
+        )
+        feed = Feed(
+            robot,
+            nominal_phase,
+            n,
+            np.deg2rad(relief_angle),
+            cfg.get("balance_rake", False),
+            cfg.get("tangent_exit", False),
+            np.searchsorted(nominal_time, cfg.get("timed_lift_from_s", cfg.get("nominal_exit_s")))
+            if cfg.get("timed_exit_lift")
+            else None,
+            cfg.get("withdrawal_rate_factor", 1.0),
+            online_unjam=cfg.get("online_unjam", False),
+        )
         times = np.arange(n + 1) * control
         phase = np.full(n + 1, "entry", dtype="<U5")
         recovery.limit_m = 0.0007
@@ -82,7 +118,9 @@ def run(case, parent=None, resume_step=0, factor=1, stop_step=None):
     rates = [1.0]
     loads = [0.0]
     relief = [0.0]
+    rake_adjustment = [0.0]
     edge_contacts = [0]
+    unjam_log = [[0.0] * 5]
     p0, r0 = robot.pose()
     wrench = np.zeros(6)
     geom = [np.r_[0.0, p0, r0.as_quat()]]
@@ -91,11 +129,12 @@ def run(case, parent=None, resume_step=0, factor=1, stop_step=None):
     offsets = [0.0]
     depth = [np.nan]
     freshness = [0]
-    joint = [robot.d.qpos.copy()]
-    vel = [robot.d.qvel.copy()]
+    joint = [robot.q.copy()]
+    vel = [robot.qd.copy()]
     desired = [joint[0].copy()]
     req = []
     applied = []
+    measured = []
     speed = []
     wrenches = []
     js = []
@@ -124,6 +163,7 @@ def run(case, parent=None, resume_step=0, factor=1, stop_step=None):
             desired,
             req,
             applied,
+            measured,
             speed,
             wrenches,
             js,
@@ -142,14 +182,26 @@ def run(case, parent=None, resume_step=0, factor=1, stop_step=None):
         if controlled:
             for k, val in recovery.feed_state.items():
                 setattr(feed, k, val)
+            if feed.unjam is not None:
+                feed.unjam.__dict__.update(getattr(recovery, "unjam_state", {}))
             with np.load(parent / "controls.npz") as prev:
                 ran = slice(0, resume_step + 1)
+                unjam_log = (
+                    list(prev["unjam"][ran])
+                    if "unjam" in prev
+                    else [[0.0] * 5 for _ in range(resume_step + 1)]
+                )
                 phase[ran] = prev["phase"][ran]
                 robot.target[ran] = prev["planned_xyz_m"][ran]
                 progress, rates, loads, relief = [
                     list(prev[k][ran])
                     for k in ("nominal_sample", "feed_ratio", "last_torque_usage", "load_relief_m")
                 ]
+                rake_adjustment = (
+                    list(prev["rake_relief_deg"][ran])
+                    if "rake_relief_deg" in prev
+                    else [0.0] * (resume_step + 1)
+                )
                 edge_contacts = (
                     list(prev["active_edge_pulp_contacts"][ran])
                     if "active_edge_pulp_contacts" in prev
@@ -167,13 +219,17 @@ def run(case, parent=None, resume_step=0, factor=1, stop_step=None):
         path_time = times[i]
         usage = 0.0
         if controlled:
-            phase[i], usage = feed.target(i, robot, p0, wrench)
+            travel = geom[-51][3] - p0[2] if len(geom) >= 51 else np.inf
+            phase[i], usage = feed.target(i, robot, p0, wrench, travel, edge_contacts[-1])
             path_time = feed.progress * control
         off, _ = recovery.command(
             phase[i], control, min(1.0, (path_time - begin) / (exit_clock - begin))
         )
         if controlled:
             off -= feed.relief
+            if feed.unjam is not None:
+                off += feed.unjam.depth
+                recovery.unjam_state = vars(feed.unjam).copy()
             feed.last_off = off
             recovery.feed_state = feed.state()
         try:
@@ -226,26 +282,44 @@ def run(case, parent=None, resume_step=0, factor=1, stop_step=None):
             )
             break
         pos = sim.positions()
-        count = recovery.contacting_points(p1, pos, sim.tool_n.to_numpy(), skin, sim.labels)
-        edge_count = count
-        if controlled:
-            touching = (
-                np.any(sim.tool_n.to_numpy() != 0.0, axis=1)
-                & (~skin)
-                & (sim.labels == np.bincount(sim.labels).argmax())
-            )
-            if np.any(touching):
-                local = r1.inv().apply(pos[touching] - p1)
-                x = local[:, 0]
-                dy = local[:, 1] - np.interp(x, knife_edge[:, 0], knife_edge[:, 1])
-                dz = local[:, 2] - np.interp(x, knife_edge[:, 0], knife_edge[:, 2])
-                edge_count = int(
-                    np.sum(
-                        (x >= knife_edge[0, 0])
-                        & (x <= knife_edge[-1, 0])
-                        & (dy**2 + dz**2 < 0.004**2)
+        check_clear = path_time > exit_clock and p1[1] > nominal_end_height + 0.006
+
+        def observations(method):
+            if method == "gpu":
+                main = int(np.bincount(sim.labels).argmax())
+                return tuple(
+                    device_counts.measure(
+                        p1, r1.inv().as_matrix(), recovery.radius_m, main, int(check_clear)
                     )
                 )
+            return host_counts(
+                sim,
+                pos,
+                rest,
+                skin,
+                knife_edge,
+                p1,
+                r1,
+                recovery.radius_m,
+                check_clear,
+                cached=method == "cached",
+            )
+
+        if mode == "compare":
+            methods = ("original", "cached", "gpu")
+            observed = {}
+            for k in range(3):
+                method = methods[(i + k) % 3]
+                then = time.perf_counter()
+                observed[method] = observations(method)
+                observation_times[method].append(time.perf_counter() - then)
+            if len(set(observed.values())) != 1:
+                raise ValueError(f"Contact observation mismatch at {i}: {observed}")
+            count, edge_count, supported_count = observed["gpu"]
+        else:
+            count, edge_count, supported_count = observations(mode)
+        if not controlled:
+            edge_count = count
         edge_contacts.append(edge_count)
         if phase[i] == "peel":
             recovery.observe(times[i], edge_count)
@@ -264,11 +338,12 @@ def run(case, parent=None, resume_step=0, factor=1, stop_step=None):
             entry = dict(t_s=times[i], penetration_mm=pen * 1000, recent_pulp_bonds=int(fresh))
         geom.append(np.r_[times[i], p1, r1.as_quat()])
         poses.append(robot.links())
-        joint.append(robot.d.qpos.copy())
-        vel.append(robot.d.qvel.copy())
+        joint.append(robot.q.copy())
+        vel.append(robot.qd.copy())
         desired.append(robot.prev_ref.copy())
         req.append(robot.sub_cmd.copy())
         applied.append(robot.sub_applied.copy())
+        measured.append(robot.sub_measured.copy())
         speed.append(robot.peak_ratio)
         wrenches.append(wrench.copy())
         js.append(j)
@@ -276,6 +351,11 @@ def run(case, parent=None, resume_step=0, factor=1, stop_step=None):
         offsets.append(off)
         depth.append(pen)
         freshness.append(fresh)
+        rake_adjustment.append(float(np.rad2deg(feed.applied_rake)) if controlled else 0.0)
+        u = feed.unjam if controlled else None
+        unjam_log.append(
+            [u.elapsed, u.trials, np.rad2deg(u.angle), u.depth, u.backoff] if u else [0.0] * 5
+        )
         progress.append(feed.progress if controlled else i)
         rates.append(feed.rate if controlled else 1.0)
         loads.append(usage)
@@ -284,19 +364,7 @@ def run(case, parent=None, resume_step=0, factor=1, stop_step=None):
             clear_now = count == 0 and np.linalg.norm(wrench[:3]) < 0.5
             if not clear_now and path_time > exit_clock and p1[1] > nominal_end_height + 0.006:
                 # A hanging strip can still rub on the knife after the edge has cleared the supported fruit.
-                touch = np.any(sim.tool_n.to_numpy() != 0.0, axis=1)
-                supported = (
-                    touch
-                    & (sim.labels == np.bincount(sim.labels).argmax())
-                    & (np.linalg.norm(pos - rest, axis=1) < 0.006)
-                )
-                near = r1.inv().apply(pos[supported] - p1) if supported.any() else np.empty((0, 3))
-                edge_band = (
-                    (np.abs(near[:, 0]) < 0.034)
-                    & (np.abs(near[:, 1]) < 0.005)
-                    & (np.abs(near[:, 2]) < 0.006)
-                )
-                clear_now = not np.any(edge_band)
+                clear_now = supported_count == 0
             clear_count = clear_count + 1 if clear_now else 0
             cleared = clear_count >= 5 and (not controlled or feed.backoff < 0.00025)
         if i % 10 == 0 or i == n or i == stop_step or cleared:
@@ -306,7 +374,7 @@ def run(case, parent=None, resume_step=0, factor=1, stop_step=None):
         p0, r0 = p1, r1
         steps = i
         if os.environ.get("PEEL_SAVE_EXIT_STATE") and (
-            i % REGULAR_CHECKPOINT_INTERVALS == 0
+            i % checkpoint_intervals == 0
             or i in (3400, 3550, 3620, 3670)
             or i == n
             or i == stop_step
@@ -340,18 +408,18 @@ def run(case, parent=None, resume_step=0, factor=1, stop_step=None):
                 "gd",
             )
             values = {name: getattr(sim, name).to_numpy() for name in fields}
+            if sim.compensated_advection:
+                values["position_remainder"] = sim.position_remainder.to_numpy()
             values.update(
                 solver_elapsed_s=prefix_wall + checkpoint_start - start - checkpoint_wall,
                 solver_elapsed_includes_prefix=True,
                 tick=sim.tick,
                 labels=sim.labels,
                 edges_old=sim.edges_old,
-                qpos=robot.d.qpos.copy(),
-                qvel=robot.d.qvel.copy(),
-                qacc_warmstart=robot.d.qacc_warmstart.copy(),
-                ctrl=robot.d.ctrl.copy(),
-                qfrc_applied=robot.d.qfrc_applied.copy(),
-                robot_time=robot.d.time,
+                qpos=robot.q.copy(),
+                qvel=robot.qd.copy(),
+                robot_backend="isaac61_physx",
+                robot_time=robot.clock,
                 prev_ref=robot.prev_ref.copy(),
                 prev_vel=robot.prev_vel.copy(),
                 wrench=wrench,
@@ -376,7 +444,17 @@ def run(case, parent=None, resume_step=0, factor=1, stop_step=None):
         if (
             controlled
             and i > 250
-            and ((feed.progress - progress[-201] < 3 and feed.lag > 0.004) or feed.over_limit >= 45)
+            and not (feed.unjam is not None and feed.unjam.elapsed)
+            and (
+                (feed.unjam is not None and feed.unjam.failed)
+                or feed.over_limit >= 45
+                or (
+                    phase[i] == "peel"
+                    and feed.lag > 0.004
+                    and feed.progress - progress[-201] <= 20
+                    and geom[-201][3] - geom[-1][3] < 0.00035
+                )
+            )
         ):
             failure = "mechanical feed stalled at the current cutting load"
             print(failure, feed.state(), flush=True)
@@ -423,6 +501,7 @@ def run(case, parent=None, resume_step=0, factor=1, stop_step=None):
         substep_offsets_s=np.arange(1, 5) * 0.0005,
         commanded_Nm=np.asarray(req),
         applied_Nm=np.asarray(applied),
+        measured_projected_Nm=np.asarray(measured),
         wrench_solver_N_Nm=np.asarray(wrenches),
         peak_velocity_ratio=speed,
         effort_limits_Nm=robot.limit,
@@ -443,10 +522,19 @@ def run(case, parent=None, resume_step=0, factor=1, stop_step=None):
         feed_ratio=rates,
         last_torque_usage=loads,
         load_relief_m=relief,
+        rake_relief_deg=rake_adjustment,
         vertical_correction_m=offsets,
         interface_penetration_m=depth,
         recent_pulp_bonds=freshness,
         wrenches=wrenches,
+        unjam=unjam_log,
+        unjam_columns=[
+            "active_interval",
+            "trial",
+            "angle_offset_deg",
+            "depth_offset_m",
+            "backoff_m",
+        ],
     )
     with (case / "rollout.npz").open("wb") as f:
         np.savez_compressed(
@@ -484,6 +572,15 @@ def run(case, parent=None, resume_step=0, factor=1, stop_step=None):
         actual_max_joint_speed_ratio=max(speed, default=0.0),
         peak_applied_Nm=np.max(np.abs(applied), axis=(0, 1)).tolist() if steps else [],
     )
+    if mode == "compare":
+        result["observation_timing"] = {
+            k: dict(
+                intervals=len(v),
+                median_ms=1000 * float(np.median(v[1:])),
+                mean_ms_excluding_warmup=1000 * float(np.mean(v[1:])),
+            )
+            for k, v in observation_times.items()
+        }
     if parent is not None:
         result.update(
             prefix_source=os.path.relpath(parent, case),

@@ -94,8 +94,10 @@ class CucumberView:
             anchor_pairs = np.stack(np.broadcast_arrays(anchors[:, None], self.neighbors), axis=-1)
             self.weight_until = self.surface.lifetimes(anchor_pairs)
             ids = anchors[self.faces]
-            seams = self.surface.lifetimes(np.stack((ids, np.roll(ids, 1, axis=1)), axis=-1))
-            self.face_until = np.where(seams > 0, seams, self.surface.forever).min(axis=1)
+            seams = self.surface.lifetimes(
+                np.stack((ids, np.roll(ids, 1, axis=1)), axis=-1), outer_surface=True
+            )
+            self.face_until = seams.min(axis=1)
             self.interior = UsdGeom.Mesh.Define(stage, root + "/CutFlesh")
             self.interior.CreateSubdivisionSchemeAttr("none")
             self.interior.CreateDoubleSidedAttr(True)
