@@ -6,6 +6,41 @@ Generate eight fruits with separate anatomical meshes and simulate their soft ti
 
 **[Download the eight USDZ models for Isaac Sim](https://github.com/zhiyuan-gao/fruit-cutting-research/releases/download/v0.1.0/fruit-models-usdz-v0.1.0.zip)**. Extract the ZIP and open any fruit's USDZ directly in Isaac Sim. All textures are embedded. These are the reference samples generated with seed 2026 and index 0.
 
+## Cucumber peeling release · 2026-12-02
+
+### 相比上次发布更新了什么
+
+上次发布用 MuJoCo 驱动 Franka、Taichi 求解瓜体，并用 Isaac Sim 回放。这次由 **Isaac Sim 6.1 的 PhysX 驱动七个关节，Taichi 继续计算切削和果皮变形**。采集仍使用整圈 2.0 mm 粒子，每刀单独保存，转瓜和机械臂复位发生在两刀之间。可通过旧提交复现上一版。[上次发布 e17156d](https://github.com/zhiyuan-gao/fruit-cutting-research/tree/e17156da385d0f9b33f704e423d4ca1d6827b5fc)
+
+- **规划与控制。** 后续每刀根据剩余瓜皮和前几刀的实际载荷比较转瓜角度及手肘姿态。遇阻时，控制器可以微调刀的角度与深度，持续受阻时可提前出刀，并记录实际削皮长度。
+- **切口与计算。** 回放会检查弯曲表皮上相邻粒子之间尚存的材料连接。接触求解先排除该物理步内碰不到的粒子对。切削第 7 秒存档上的接触检查从 0.469 降至 0.213 ms/步，记录的 28 对接触与冲量一致。该数字只衡量接触检查。[两处存档的测试结果](demo/cucumber-peel/feedback/contact-timing.json)
+- **关节力矩。** 每 2 ms 记录一次刀口姿态和切削反力。对应的四个 0.5 ms 机器人子步各自保存七个关节的指令力矩、实际施加力矩和 PhysX 关节轴投影力矩，单位均为 N·m。[第一刀数据](demo/cucumber-peel/feedback/stroke-001/data) · [第二刀数据](demo/cucumber-peel/feedback/stroke-002/data)
+
+### Recorded physics demos
+
+The following two strokes used the feedback controller and the original mount and base. Each `demo.mp4` shows the computed fruit deformation. Wall time includes rejected physics attempts and excludes rendering. The contact span measures axial travel from the first blade-edge contact to the furthest contact. The connected strip recovered from each stroke measured 25.6 cm.
+
+| Recording | Initial particles | Action | Blade contact span | Physics wall time | Rind at the end of the stroke |
+| --- | ---: | ---: | ---: | ---: | --- |
+| [Stroke 1 video](demo/cucumber-peel/feedback/stroke-001/data/demo.mp4) | 63,085 | 10.458 s | 25.12 cm | 36 min 15 s | Strip released during the cut |
+| [Stroke 2 video](demo/cucumber-peel/feedback/stroke-002/data/demo.mp4) | 60,499 | 11.872 s | 26.11 cm | 52 min 18 s | One tether remained and was released during simulated cleanup |
+
+The feedback collection paused during stroke 3. An earlier controller completed eight primary passes on a separate cucumber and removed 68.8% of its middle surface area including simulated cleanup. Its per-pass measurements are available for comparison. [Feedback collection index](demo/cucumber-peel/feedback/dataset.json) · [Earlier eight-stroke summary](demo/cucumber-peel/earlier-eight-strokes.csv)
+
+### New tool and base placement
+
+The closed-gripper sleeve carries a horizontal blade modeled on the outline of the 80 mm Victorinox Swiss Classic 6.7603. The selected base is 9.5 cm closer to the board and 9.8 cm lower, at 76 cm above the floor. The two USD scenes replay the recorded tool paths with newly solved joint poses. The cucumber geometry in each scene shows the surface at the start of that stroke. After installing the physics dependencies below, run `.venv/bin/python scripts/cucumber_peel/run.py prepare` once from the repository root to resolve the pinned robot, fruit and kitchen assets before opening the scenes in Isaac Sim. The tool model also opens on its own. [Tool model](demo/cucumber-peel/sleeve/panda-horizontal-blade.usdc) · [First motion replay](demo/cucumber-peel/sleeve/workcell/stroke-01.usdc) · [Second motion replay](demo/cucumber-peel/sleeve/workcell/stroke-02.usdc)
+
+![Old and proposed robot placements at the same blade pose](demo/cucumber-peel/sleeve/workcell/robot-posture.png)
+
+With the same historical wrenches and an assumed 180 g tool and sleeve, the estimated peak demand on the most heavily loaded joint went from 157.3% to 156.7% of its limit on stroke 1 and from 149.3% to 130.0% on stroke 2. The first stroke spent 10.8% of its intervals over a limit in the new layout, compared with 10.6% previously. These are inverse-dynamics estimates. Both setups use the original action timing. [Placement and clearance](demo/cucumber-peel/sleeve/workcell/placement.json) · [Torque comparison](demo/cucumber-peel/sleeve/workcell/placement-overview.png)
+
+### 下一步尝试什么
+
+1. 将新刀架和新底座接入 PhysX–Taichi 的切削计算，从同一个初始瓜体重跑第一刀。保持 2.0 mm 间距和原路线，对比实际刀口反力、七个关节的力矩、削皮长度、残余粘连、切下的果肉体积和计算耗时。
+2. 重点复查第一刀约 7.67 秒时第六关节的峰值，并观察刀架与变形瓜面的间隙。如果仍然超限，先在这段放慢纠偏动作，再比较同一段的切削质量和超限时间。
+3. 单刀验证后，用新装配在同一根瓜上继续逐刀采集。保留每刀的材料状态、实际脱落面积和仿真清理面积，观察在削除中段 80% 表皮的目标下，哪些角度仍容易卡住或留下窄条。
+
 ## Cucumber peeling with Isaac Sim 6.1 and Taichi
 
 Isaac Sim 6.1 integrates the seven-axis Panda using a fixed-base PhysX articulation. Taichi CUDA advances a 12 mm thick shell around the cucumber with 63,085 particles at 2 mm spacing. At each 2 ms coupling boundary the arm receives the preceding Taichi wrench, takes four 0.5 ms torque-driven steps, and returns the measured knife poses to the material solver. Headless Isaac RTX renders the accepted states after each individual stroke.
@@ -17,7 +52,7 @@ Isaac Sim 6.1 integrates the seven-axis Panda using a fixed-base PhysX articulat
 - The cucumber rotates between recordings. When a local strip stands more than a particle spacing above the flesh supporting it, the planner estimates the underlying roof from nearby deep pulp particles. A previously lifted lip remains present in the contact simulation. Each new stroke inherits retained particles, previously severed bonds and its predecessor's deformed material. When a lifted strip has a few tethers, the material evolves with the blade clear for 24 ms before the strip is removed and the cucumber is rotated. This wait is outside both recordings. The transition archive retains position, velocity, deformation and bond history. Physical separation and artificial release are logged separately. For a stalled follow-up route the runner preserves the failed attempt. On a stalled shoulder route it screens alternative elbow postures against the loads observed at each place along that approach, including the point where travel stalled. It checks clearance and locally stretches the timing if a candidate needs more time to respect joint speed limits. It replays the same knife path and retains the original grip. Once this posture adjustment is used, subsequent strokes screen the next route against loads recorded on the preceding stroke before cutting. If a lane still stalls, the runner returns to the preceding accepted fruit state and selects a different angle. It excludes the failed sector on that fruit state using half the measured strip width.
 - Fully detached material continues moving as Taichi particles. It contacts a 1 mm height map sampled from the chopping board and worktop meshes, with the kitchen floor at world height zero. The normal response prevents penetration and applies Coulomb friction with an assumed coefficient of 0.30. Detached particles retain the sub-float32 remainder of each position update, including when a checkpoint is restored. This prevents a flying fragment from accumulating different rounding errors at its two ends. The post-run audit checks the clearance of every detached particle in every recorded frame. The fixed core supports the cucumber body. The material model omits aerodynamic drag. The audit reports the maximum displacement of detached fragments and how many particles travelled more than one metre from their rest positions.
 
-### Run the reference stroke
+### Feedback control and route selection
 
 New collections compare up to three distinct cucumber angles from the current fruit state. Each candidate gets a full knife path, an elbow search, joint-speed checks and a sampled clearance check. The load estimate uses up to four preceding recordings, including the location along the cucumber and the phase of the cut. The selection weighs the estimated joint effort against the area of fresh rind a pass would reach. `route-screen.json` records the candidates, scores and planning time.
 
@@ -25,9 +60,13 @@ During a peel the controller can briefly unload the wrist, adjust blade pitch an
 
 The GPU contact observer counts pulp near the tip, pulp along the curved cutting edge and attached material near the blade during withdrawal. The `contact_observation` setting also accepts `original`, `cached` and `compare`. Comparison mode checks all three counts on the same live state every control interval and records their timings in `result.json`. The joint and wrench streams retain their existing sample rates.
 
+### Run the reference stroke
+
 The tested machine uses Linux, an RTX 5090 and NVIDIA driver 595.99.02. Install Git, curl, FFmpeg (including ffprobe), and the Noto CJK font (Ubuntu package `fonts-noto-cjk`). Use separate Python environments for Taichi and for the Isaac PhysX worker and RTX renderer. The following commands run from the root of this branch.
 
 ```bash
+git clone --branch feature/taichi-cucumber-peeling --single-branch https://github.com/zhiyuan-gao/fruit-cutting-research.git
+cd fruit-cutting-research
 uv venv --python 3.11 .venv
 uv pip install --python .venv/bin/python -r configs/cucumber-peel/requirements.txt
 uv venv --python 3.12 .cache/isaac61
@@ -59,7 +98,7 @@ The initial checkpoint spacing is one simulated second. When a preceding cut nee
 
 If a joint moves more than 1% above its rated speed, the runner restores a checkpoint before the excursion. The retry bounds the combination of feedforward joint velocity and position-error correction to the same 90% speed target as the reference controller. The motor still acts through its ordinary torque limits. PhysX integrates and reports the resulting joint velocity, which is checked again. The attempt history identifies the rejected run and the controller reports how often it limited the requested tracking speed.
 
-The bundled reference video and timing below come from the earlier **MuJoCo + Taichi** baseline. Its recording covers **8.000 s of action** in 401 frames. Physics took **36 min 04 s** wall time on the RTX 5090, excluding rendering. Peak process GPU memory was **1,380 MiB**. The longest lifted strip measured about **27.8 cm** including one particle spacing. One 2.12 mm tether remained at the end of the recorded motion. Cleanup released that tether before reuse of the material. The observed middle-area removal was 1.60 cm² by natural separation plus 93.73 cm² from the lightly attached flap. At least one motor hit its torque limit in 28.95% of control intervals. CUDA atomics can produce run-to-run differences. [Stroke summary](demo/cucumber-peel/stroke-summary.json) · [Replay and physics audit](demo/cucumber-peel/validation.json)
+The [archived single-stroke video](demo/cucumber-peel/demo.mp4) and the timing in this paragraph come from the earlier **MuJoCo + Taichi** baseline. Its recording covers **8.000 s of action** in 401 frames. Physics took **36 min 04 s** wall time on the RTX 5090, excluding rendering. Peak process GPU memory was **1,380 MiB**. The longest lifted strip measured about **27.8 cm** including one particle spacing. One 2.12 mm tether remained at the end of the recorded motion. Cleanup released that tether before reuse of the material. The observed middle-area removal was 1.60 cm² by natural separation plus 93.73 cm² from the lightly attached flap. At least one motor hit its torque limit in 28.95% of control intervals. CUDA atomics can produce run-to-run differences. [Stroke summary](demo/cucumber-peel/stroke-summary.json) · [Replay and physics audit](demo/cucumber-peel/validation.json)
 
 `collect --strokes N` plans up to N strokes on the same material and stops when the cleaned area reaches 80% of original skin area between the two 10 mm end margins. The first stroke additionally audits the former bridge against the particle/grid and replay data. Per-stroke measurements and video timing are written to `recording-audit.json`. You can check the clock transitions on a completed first stroke using the command below. It runs two short real segments, compares the accepted particle frames, joint torques and cut times across both transitions, and writes `clock-restart-check.json`.
 
