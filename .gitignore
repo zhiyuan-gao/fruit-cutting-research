@@ -13,3 +13,4 @@ assets/tissues/*.npz
 templates/*/base.sha256
 !demo/cucumber-peel/demo.mp4
 .venv/
+!demo/cucumber-peel/feedback/stroke-*/data/demo.mp4

@@ -1,0 +1,43 @@
+{
+  "previous": "stroke-001",
+  "candidates": [
+    {
+      "angle_rad": 0.6632251157578453,
+      "predicted_new_cm2": 50.66905813580413,
+      "overlap_score": -0.005001725474869195,
+      "load_history": [
+        "stroke-001"
+      ],
+      "effort_score": 1.0831632320080855,
+      "clearance_mm": 27.185476399487825,
+      "nominal_speed_ratio": 0.8506720248211725,
+      "effort_per_relative_area": 1.390222408507927
+    },
+    {
+      "angle_rad": 5.619960191421741,
+      "predicted_new_cm2": 50.177865094472686,
+      "overlap_score": -0.050556729458833174,
+      "load_history": [
+        "stroke-001"
+      ],
+      "effort_score": 1.0802399163807996,
+      "clearance_mm": 50.0,
+      "nominal_speed_ratio": 0.7067809150028271,
+      "effort_per_relative_area": 1.4000425920031006
+    },
+    {
+      "angle_rad": 1.0821041362364843,
+      "predicted_new_cm2": 65.032912821269,
+      "overlap_score": -0.2494374626624345,
+      "load_history": [
+        "stroke-001"
+      ],
+      "effort_score": 1.1378792176707293,
+      "clearance_mm": 29.263552390563323,
+      "nominal_speed_ratio": 0.6526407289392181,
+      "effort_per_relative_area": 1.1378792176707293
+    }
+  ],
+  "selected_rad": 1.0821041362364843,
+  "planning_wall_s": 37.36884549000388
+}

@@ -1,0 +1,282 @@
+{
+  "model": "../panda-horizontal-blade.usdc",
+  "source_strokes": [
+    "demo/cucumber-peel/feedback/stroke-001/data",
+    "demo/cucumber-peel/feedback/stroke-002/data"
+  ],
+  "placement_frame": "original Isaac kitchen world, Z up, metres; XY are the base flange projection",
+  "original_base_world": [
+    [
+      8.429368808515747e-08,
+      -0.9999999999999967,
+      9.595819879749354e-10,
+      0.0
+    ],
+    [
+      0.9999999999999967,
+      8.429368808515747e-08,
+      -7.69794428093058e-09,
+      -0.58
+    ],
+    [
+      7.697944200043848e-09,
+      9.59582636863046e-10,
+      1.0000000000000002,
+      0.858
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "new_base_world": [
+    [
+      8.429368808515747e-08,
+      -0.9999999999999967,
+      9.595819879749354e-10,
+      0.0
+    ],
+    [
+      0.9999999999999967,
+      8.429368808515747e-08,
+      -7.69794428093058e-09,
+      -0.485
+    ],
+    [
+      7.697944200043848e-09,
+      9.59582636863046e-10,
+      1.0000000000000002,
+      0.76
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "new_yaw_deg": 89.99999517032744,
+  "stand_bounds_world_m": [
+    [
+      -0.2,
+      -0.7809999999999999,
+      -0.00023
+    ],
+    [
+      0.2,
+      -0.38099999999999995,
+      0.76
+    ]
+  ],
+  "tested_base_positions": 425,
+  "dense_finalists": 41,
+  "selection": "Prefer layouts improving dynamic peak, P95, over-limit fraction and mean worst joint utilization in both archived strokes; then lower the mean of the per-stroke relative peak, over-limit fraction and mean demand, checking collisions every 2 ms.",
+  "payload_mass_assumed_kg": 0.18,
+  "payload_com_in_hand_m": [
+    0.0021694628774129796,
+    -8.451559071506228e-06,
+    0.0948925995371686
+  ],
+  "loads": "Historical wrenches at the old blade working point reused at the new blade working point at identical world poses and timings.",
+  "main_metric": "For each 2 ms interval, take the maximum absolute inverse-dynamic joint torque relative to that joint effort limit. Quasistatic figures, saved separately, include gravity and the historical external wrench.",
+  "kinematic_clearance": "Robot hulls, stand, worktop, board, modeled fruit and self collisions sampled at all archived 2 ms timestamps. Tool vs fruit also checked with triangle surfaces of the undeformed cucumber in the stroke orientation. Intentional blade/fruit contact excluded.",
+  "dynamic_metric": "Offline inverse dynamics on the same recorded clock; central finite differences of reconstructed joint and center-of-mass motion at 500 Hz; includes URDF inertia, 0.1 rotor inertia and unit joint damping as in the rigid simulator; no feedback or new MPM contact.",
+  "quasistatic_and_kinematics": {
+    "old_key": [
+      0.0,
+      -0.58,
+      0.858
+    ],
+    "new_key": [
+      0,
+      -0.485,
+      0.76
+    ],
+    "old": [
+      {
+        "gap_m": 0.028834033067600434,
+        "limiting_gap_pair": "cucumber",
+        "points": 5230,
+        "intervals": 5229,
+        "p95": 1.1719594901131165,
+        "peak": 2.1402215314116977,
+        "peak_joint": 6,
+        "peak_time_s": 7.692,
+        "peak_Nm": 25.68265837694037,
+        "joint_limits_Nm": [
+          87.0,
+          87.0,
+          87.0,
+          87.0,
+          12.0,
+          12.0,
+          12.0
+        ],
+        "over_fraction": 0.10403518837253777,
+        "mean_worst": 0.5286105112963274,
+        "normalized_rms": 0.3209660357361612,
+        "max_speed_fraction": 0.6738016795080887,
+        "min_joint_position_clearance_deg": 55.09011352154046,
+        "max_tcp_error_mm": 1.58026774030294e-05,
+        "max_orientation_error_deg": 1.0793518200382153e-06
+      },
+      {
+        "gap_m": 0.031199999493360248,
+        "limiting_gap_pair": "tool to arm",
+        "points": 5937,
+        "intervals": 5936,
+        "p95": 0.9687951304164234,
+        "peak": 1.265778604226365,
+        "peak_joint": 6,
+        "peak_time_s": 6.126,
+        "peak_Nm": -15.18934325071638,
+        "joint_limits_Nm": [
+          87.0,
+          87.0,
+          87.0,
+          87.0,
+          12.0,
+          12.0,
+          12.0
+        ],
+        "over_fraction": 0.045316711590296495,
+        "mean_worst": 0.6155584404448861,
+        "normalized_rms": 0.365230466338439,
+        "max_speed_fraction": 0.5209731617178712,
+        "min_joint_position_clearance_deg": 48.88872657693096,
+        "max_tcp_error_mm": 1.7369034904420357e-05,
+        "max_orientation_error_deg": 1.1263699524096234e-06
+      }
+    ],
+    "new": [
+      {
+        "gap_m": 0.02883403307348046,
+        "limiting_gap_pair": "cucumber",
+        "points": 5230,
+        "intervals": 5229,
+        "p95": 1.176515032092348,
+        "peak": 2.1413652256766107,
+        "peak_joint": 6,
+        "peak_time_s": 7.692,
+        "peak_Nm": 25.69638270811933,
+        "joint_limits_Nm": [
+          87.0,
+          87.0,
+          87.0,
+          87.0,
+          12.0,
+          12.0,
+          12.0
+        ],
+        "over_fraction": 0.10518263530311724,
+        "mean_worst": 0.4973910717060181,
+        "normalized_rms": 0.27773678774833715,
+        "max_speed_fraction": 0.8145359403260684,
+        "min_joint_position_clearance_deg": 22.09652289209657,
+        "max_tcp_error_mm": 1.5682989613564645e-05,
+        "max_orientation_error_deg": 1.1186208549286988e-06
+      },
+      {
+        "gap_m": 0.031199999493360206,
+        "limiting_gap_pair": "tool to arm",
+        "points": 5937,
+        "intervals": 5936,
+        "p95": 0.937224942590919,
+        "peak": 1.2947140230911482,
+        "peak_joint": 6,
+        "peak_time_s": 6.126,
+        "peak_Nm": -15.53656827709378,
+        "joint_limits_Nm": [
+          87.0,
+          87.0,
+          87.0,
+          87.0,
+          12.0,
+          12.0,
+          12.0
+        ],
+        "over_fraction": 0.03992587601078167,
+        "mean_worst": 0.4930592610922805,
+        "normalized_rms": 0.3015662739511746,
+        "max_speed_fraction": 0.4952540404209114,
+        "min_joint_position_clearance_deg": 34.59484863742684,
+        "max_tcp_error_mm": 1.8417917372485675e-05,
+        "max_orientation_error_deg": 1.1241004323368163e-06
+      }
+    ]
+  },
+  "tool_clearance_m_step_prim": [
+    {
+      "nonblade_to_fruit": [
+        0.0006640726310664153,
+        1291,
+        "/PandaSleeve/Tool/KnifeSocket/SocketFace"
+      ],
+      "tool_to_board": [
+        0.039624977240314774,
+        1125,
+        "/PandaSleeve/Tool/KnifeSocket/Body"
+      ],
+      "tool_to_counter": [
+        0.06353497724031487,
+        1125,
+        "/PandaSleeve/Tool/KnifeSocket/Body"
+      ]
+    },
+    {
+      "nonblade_to_fruit": [
+        0.004440450822191869,
+        4256,
+        "/PandaSleeve/Tool/KnifeSocket/SocketFace"
+      ],
+      "tool_to_board": [
+        0.025864218233450198,
+        5179,
+        "/PandaSleeve/Tool/KnifeSocket/Body"
+      ],
+      "tool_to_counter": [
+        0.049774218233450296,
+        5179,
+        "/PandaSleeve/Tool/KnifeSocket/Body"
+      ]
+    }
+  ],
+  "inverse_dynamic_estimates": [
+    {
+      "old": {
+        "p95": 1.1383174239375782,
+        "peak": 1.5727419664051652,
+        "over_fraction": 0.10556511761331039,
+        "mean_worst": 0.5335821963118268,
+        "rms": 0.3282169075294945
+      },
+      "selected": {
+        "p95": 1.1299434813521396,
+        "peak": 1.5674006943906107,
+        "over_fraction": 0.10843373493975904,
+        "mean_worst": 0.5023238560886287,
+        "rms": 0.282989070508207
+      }
+    },
+    {
+      "old": {
+        "p95": 0.9922691221626698,
+        "peak": 1.4927348253527082,
+        "over_fraction": 0.04818059299191375,
+        "mean_worst": 0.6221729276383453,
+        "rms": 0.37088300217315906
+      },
+      "selected": {
+        "p95": 0.9533856727049306,
+        "peak": 1.3002117556427748,
+        "over_fraction": 0.040599730458221024,
+        "mean_worst": 0.503135990905709,
+        "rms": 0.3070697667376077
+      }
+    }
+  ],
+  "notes": "Both elbow postures are optimized separately per stroke at each base. Scene geometry holds the cucumber at stroke start. Stand and robot base are separate objects.",
+  "source_strokes_frame": "Paths relative to the repository root"
+}

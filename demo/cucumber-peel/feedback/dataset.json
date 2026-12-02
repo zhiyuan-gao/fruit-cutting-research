@@ -1,0 +1,79 @@
+{
+  "cucumber_id": "cucumber-001",
+  "middle_target": 0.8,
+  "strokes": [
+    {
+      "stroke": 1,
+      "data": "stroke-001/data",
+      "video": "stroke-001/data/demo.mp4",
+      "joint_torques": "stroke-001/data/joint-torques.npz",
+      "audit": "stroke-001/data/recording-audit.json",
+      "action_s": 10.458,
+      "removed_pulp_rest_cm3": 6.28,
+      "unjam": {
+        "trigger_s": [
+          3.152,
+          6.99,
+          7.668
+        ],
+        "max_extra_depth_command_mm": 0.4800000000000006,
+        "max_shallower_command_mm": 0.8
+      },
+      "early_withdrawal": false,
+      "original_planned_span_mm": 260.420659943126,
+      "nominal_surface_crossing_span_mm": 260.420659943126,
+      "executed_blade_contact_span_mm": 251.2174740942298,
+      "particles": 63085,
+      "frame_count": 524,
+      "render_wall_s": 83.01939500500157,
+      "motor_saturation_fraction": 0.18206157965194109,
+      "peak_velocity_ratio": 0.6996854146321615,
+      "residual_tethers": 0,
+      "free_particles_over_1m": 10,
+      "retained_solver_s": 2133.350078440002,
+      "new_physics_process_wall_s": 2174.8945664380008,
+      "peak_process_vram_MiB": 4696.73828125,
+      "longest_removed_rind_mm": 256.0,
+      "natural_area_cm2": 67.50958143588161,
+      "cleanup_area_cm2": 0.0,
+      "middle_coverage": 0.12485697849244363,
+      "whole_coverage": 0.12100618113526226
+    },
+    {
+      "stroke": 2,
+      "data": "stroke-002/data",
+      "video": "stroke-002/data/demo.mp4",
+      "joint_torques": "stroke-002/data/joint-torques.npz",
+      "audit": "stroke-002/data/recording-audit.json",
+      "action_s": 11.872,
+      "removed_pulp_rest_cm3": 6.168,
+      "unjam": {
+        "trigger_s": [
+          2.93,
+          9.094
+        ],
+        "max_extra_depth_command_mm": 0.0,
+        "max_shallower_command_mm": 0.8
+      },
+      "early_withdrawal": false,
+      "original_planned_span_mm": 260.420701972413,
+      "nominal_surface_crossing_span_mm": 260.420701972413,
+      "executed_blade_contact_span_mm": 261.12855400863145,
+      "particles": 60499,
+      "frame_count": 595,
+      "render_wall_s": 92.77950452700316,
+      "motor_saturation_fraction": 0.4317722371967655,
+      "peak_velocity_ratio": 0.8044836987024067,
+      "residual_tethers": 1,
+      "free_particles_over_1m": 6,
+      "retained_solver_s": 2400.1433480759806,
+      "new_physics_process_wall_s": 3138.3206679970026,
+      "peak_process_vram_MiB": 4696.73828125,
+      "longest_removed_rind_mm": 256.0,
+      "natural_area_cm2": 0.36051786594840624,
+      "cleanup_area_cm2": 69.9909879429789,
+      "middle_coverage": 0.2549700122406813,
+      "whole_coverage": 0.24710631202022193
+    }
+  ]
+}

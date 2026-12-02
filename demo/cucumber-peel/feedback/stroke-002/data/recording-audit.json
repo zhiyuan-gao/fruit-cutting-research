@@ -1,0 +1,164 @@
+{
+  "stroke": 2,
+  "particles": 60499,
+  "frame_count": 595,
+  "action_s": 11.872,
+  "nominal_surface_crossing_span_mm": 260.420701972413,
+  "original_planned_span_mm": 260.420701972413,
+  "executed_blade_contact_span_mm": 261.12855400863145,
+  "early_withdrawal": null,
+  "unjam": {
+    "trigger_s": [
+      2.93,
+      9.094
+    ],
+    "max_extra_depth_command_mm": 0.0,
+    "max_shallower_command_mm": 0.8
+  },
+  "removed_pulp_rest_cm3": 6.168,
+  "route_screen": {
+    "previous": "stroke-001",
+    "candidates": [
+      {
+        "angle_rad": 0.6632251157578453,
+        "predicted_new_cm2": 50.66905813580413,
+        "overlap_score": -0.005001725474869195,
+        "load_history": [
+          "stroke-001"
+        ],
+        "effort_score": 1.0831632320080855,
+        "clearance_mm": 27.185476399487825,
+        "nominal_speed_ratio": 0.8506720248211725,
+        "effort_per_relative_area": 1.390222408507927
+      },
+      {
+        "angle_rad": 5.619960191421741,
+        "predicted_new_cm2": 50.177865094472686,
+        "overlap_score": -0.050556729458833174,
+        "load_history": [
+          "stroke-001"
+        ],
+        "effort_score": 1.0802399163807996,
+        "clearance_mm": 50.0,
+        "nominal_speed_ratio": 0.7067809150028271,
+        "effort_per_relative_area": 1.4000425920031006
+      },
+      {
+        "angle_rad": 1.0821041362364843,
+        "predicted_new_cm2": 65.032912821269,
+        "overlap_score": -0.2494374626624345,
+        "load_history": [
+          "stroke-001"
+        ],
+        "effort_score": 1.1378792176707293,
+        "clearance_mm": 29.263552390563323,
+        "nominal_speed_ratio": 0.6526407289392181,
+        "effort_per_relative_area": 1.1378792176707293
+      }
+    ],
+    "selected_rad": 1.0821041362364843,
+    "planning_wall_s": 37.36884549000388
+  },
+  "maximum_rake_relief_deg": 12.39631265061074,
+  "steady_cut_fraction_with_pulp_at_edge": 0.9466855868639773,
+  "longest_steady_cut_without_edge_pulp_s": 0.076,
+  "physics_wall_s": 2441.098718363006,
+  "rejected_route_physics_s": {
+    "stroke-002-stalled-posture": 697.2219496339967
+  },
+  "total_new_physics_wall_s": 3138.3206679970026,
+  "reused_prefix_solver_s": 0.0,
+  "retained_solver_s": 2400.1433480759806,
+  "physical_steps": 2968000,
+  "peak_process_vram_MiB": 4696.73828125,
+  "render_wall_s": 92.77950452700316,
+  "torque_peak_abs_Nm": {
+    "commanded_Nm": [
+      214.0178810221149,
+      572.2729912340848,
+      156.33450795448886,
+      131.69465056140442,
+      70.40281093204489,
+      98.09553934662262,
+      33.425007178178255
+    ],
+    "applied_Nm": [
+      87.0,
+      87.0,
+      87.0,
+      87.0,
+      12.0,
+      12.0,
+      12.0
+    ],
+    "measured_projected_Nm": [
+      89.199462890625,
+      86.3314437866211,
+      86.43632507324219,
+      77.80609130859375,
+      13.726351737976074,
+      18.809951782226562,
+      13.697772979736328
+    ]
+  },
+  "sampled_arm_clearance_mm": 23.529080828684048,
+  "peak_velocity_ratio": 0.8044836987024067,
+  "velocity_controller_on_final_branch": {
+    "enabled_from_s": 0.0,
+    "commanded_speed_fraction": 0.9,
+    "limited_robot_substeps": 53,
+    "first_limited_s": 2.901000000000136,
+    "maximum_requested_tracking_speed_ratio": 1.2093485813324036
+  },
+  "min_J": 0.1291385442018509,
+  "longest_removed_rind_mm": 256.0,
+  "longest_strip_fraction_of_planned_span": 0.9830247674669071,
+  "tether_count": 1,
+  "natural_area_cm2": 0.36051786594840624,
+  "cleanup_area_cm2": 69.9909879429789,
+  "removed_share_of_moved_rind": 0.9936895888776913,
+  "interstroke_wait": null,
+  "middle_coverage": 0.2549700122406813,
+  "whole_coverage": 0.24710631202022193,
+  "motor_saturation_fraction": 0.4317722371967655,
+  "opening": {
+    "intact_bond_mm": {
+      "max_mm": 13.49742603302002,
+      "peak_time_s": 11.4,
+      "frames_over_threshold": 0
+    },
+    "ActiveSkin_mm": {
+      "max_mm": 3.190730094909668,
+      "peak_time_s": 9.22,
+      "frames_over_threshold": 0
+    },
+    "CutFlesh_mm": {
+      "max_mm": 4.466843128204346,
+      "peak_time_s": 11.86,
+      "frames_over_threshold": 0
+    }
+  },
+  "over_stretch_s": null,
+  "detached_support": {
+    "free_samples": 2343,
+    "supported_samples": 706,
+    "work_surface_samples": 0,
+    "floor_samples": 706,
+    "first_support_time_s": 6.72,
+    "largest_piece_touching_work_surface": 0,
+    "maximum_penetration_mm": 0.0,
+    "maximum_penetration_of_lifted_attached_tissue_mm": 0.0,
+    "maximum_free_displacement_m": 19.451964591136278,
+    "largest_component_with_particle_over_1m": 5,
+    "free_particles_over_1m_from_rest": 6,
+    "largest_naturally_detached_rind_piece": {
+      "particles": 5,
+      "rind_particles": 5,
+      "first_free_frame_s": 3.22,
+      "furthest_centre_displacement_after_release_m": 19.433275205333892,
+      "peak_sampled_centre_speed_m_s": 10.060446705462882
+    }
+  },
+  "accepted": true,
+  "review_flags": []
+}

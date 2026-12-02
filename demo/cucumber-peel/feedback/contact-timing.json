@@ -1,0 +1,16 @@
+[
+  {
+    "time_s": 1.0,
+    "old_ms": 0.15315612999984296,
+    "optimized_ms": 0.08393310999963433,
+    "pairs": 0,
+    "max_impulse_difference_Ns": 0.0
+  },
+  {
+    "time_s": 7.0,
+    "old_ms": 0.4693732499993075,
+    "optimized_ms": 0.21296254999924713,
+    "pairs": 28,
+    "max_impulse_difference_Ns": 0.0
+  }
+]

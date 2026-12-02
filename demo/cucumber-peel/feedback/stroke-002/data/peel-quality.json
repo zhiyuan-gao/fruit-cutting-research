@@ -1,0 +1,41 @@
+{
+  "measurement": "Original exterior area attributed to rind particles displaced more than 4 mm from the start in any saved material frame. Displacement includes reversible bending.",
+  "frame_count": 595,
+  "detached_support": {
+    "free_samples": 2343,
+    "supported_samples": 706,
+    "work_surface_samples": 0,
+    "floor_samples": 706,
+    "first_support_time_s": 6.72,
+    "largest_piece_touching_work_surface": 0,
+    "maximum_penetration_mm": 0.0,
+    "maximum_penetration_of_lifted_attached_tissue_mm": 0.0,
+    "maximum_free_displacement_m": 19.451964591136278,
+    "largest_component_with_particle_over_1m": 5,
+    "free_particles_over_1m_from_rest": 6,
+    "largest_naturally_detached_rind_piece": {
+      "particles": 5,
+      "rind_particles": 5,
+      "first_free_frame_s": 3.22,
+      "furthest_centre_displacement_after_release_m": 19.433275205333892,
+      "peak_sampled_centre_speed_m_s": 10.060446705462882
+    }
+  },
+  "threshold_mm": 4.0,
+  "moved_rind_cm2": 70.79827201207253,
+  "intact_skin_neighbor_audit": {
+    "first_time_over_5x_spacing_s": null,
+    "max_length_ratio": 2.459631534293296,
+    "time_s": 11.872,
+    "length_mm": 4.919263068586588,
+    "rest_mm": 1.9999999999999982,
+    "original_particle_ids": [
+      62820,
+      62821
+    ]
+  },
+  "moved_rind_naturally_detached_cm2": 0.3605178659484062,
+  "moved_rind_removed_including_cleanup_cm2": 70.35150580892731,
+  "fraction_of_moved_rind_naturally_detached": 0.005092184536466238,
+  "fraction_of_moved_rind_removed_including_cleanup": 0.9936895888776913
+}
