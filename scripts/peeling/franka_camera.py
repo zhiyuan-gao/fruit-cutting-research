@@ -1,6 +1,8 @@
 """Render presentation images or synchronized fixed/wrist RGB-D from an Isaac replay."""
 
 import argparse
+import json
+from importlib.metadata import version
 
 import os
 from pathlib import Path
@@ -9,7 +11,7 @@ import numpy as np
 from PIL import Image
 
 
-def render(path, rgbd):
+def render(path, rgbd, pause_request=None, *, app, views=None, times=None):
     import omni.usd
     import omni.replicator.core as rep
     from pxr import Usd, UsdGeom
@@ -25,7 +27,7 @@ def render(path, rgbd):
     live = ctx.get_stage()
     live.SetEditTarget(live.GetSessionLayer())
     close = "/World/PeelCloseCamera"
-    paths = (
+    paths = views or (
         RGBD_CAMERAS
         if rgbd
         else {
@@ -62,9 +64,10 @@ def render(path, rgbd):
         for a in prim.GetAttributes():
             if a.GetNumTimeSamples() > 1:
                 props.append((a, live.GetAttributeAtPath(a.GetPath())))
-    times = source.GetAttributeAtPath(
-        "/World/Robot/panda_hand.xformOp:translate"
-    ).GetTimeSamples()
+    if times is None:
+        times = source.GetAttributeAtPath(
+            "/World/Robot/panda_hand.xformOp:translate"
+        ).GetTimeSamples()
     if rgbd:
         rate = source.GetTimeCodesPerSecond()
         clock = (np.array(times) - times[0]) * DEFAULT_CONTROL_HZ / rate
@@ -74,13 +77,30 @@ def render(path, rgbd):
         dest = path.parent / "frames"
         dest.mkdir(exist_ok=True)
     for k, t in enumerate(times):
+        if pause_request and pause_request.exists():
+            if rgbd and k:
+                output["time_s"] = times[:k] / rate
+                np.savez_compressed(path.parent / "rgbd-partial.npz", **output)
+            raise InterruptedError("Collection pause requested")
         for a, b in props:
             b.Set(a.Get(t))
         for _ in range(4 if k == 0 else 1):
             rep.orchestrator.step(rt_subframes=3, delta_time=0.0)
+        # A newly loaded scene may have render products before their first RGB
+        # buffers are ready. Keep both cameras on the same recorded pose.
+        for attempt in range(48):
+            captures = {name: np.asarray(readers[name, "rgb"].get_data()) for name in paths}
+            if all(img.ndim == 3 and img.shape[:2] == (height, width) and img.shape[2] >= 3
+                   and np.ptp(img[:, :, :3]) > 10 for img in captures.values()):
+                break
+            app.update()
+            rep.orchestrator.step(rt_subframes=3, delta_time=0.0)
+        else:
+            raise RuntimeError(f"No valid synchronized RGB buffers at {t}: "
+                               f"{ {name: img.shape for name, img in captures.items()} }")
         images = []
         for name, prim_path in paths.items():
-            color = np.asarray(readers[name, "rgb"].get_data())[:, :, :3]
+            color = captures[name][:, :, :3]
             if color.shape != (height, width, 3) or np.ptp(color) <= 10:
                 raise ValueError(f"Invalid {name} RGB capture")
             images.append(color)
@@ -111,6 +131,7 @@ def render(path, rgbd):
         np.savez_compressed(tmp, **output)
         tmp.replace(path.parent / "rgbd.npz")
     print("Captured", len(times), path, flush=True)
+    return len(times)
 
 
 if __name__ == "__main__":
@@ -121,6 +142,8 @@ if __name__ == "__main__":
         action="store_true",
         help="Save fixed and wrist RGB-D at the policy clock",
     )
+    parser.add_argument("--renderer-record", type=Path, help="Record the Isaac build and frame count")
+    parser.add_argument("--pause-request", type=Path)
     args = parser.parse_args()
     path = args.replay.resolve()
     sys.argv = sys.argv[:1]
@@ -134,10 +157,14 @@ if __name__ == "__main__":
             "limit_cpu_threads": 8,
             "extra_args": ["--/app/extensions/registryEnabled=false"],
         },
-        experience="/isaac-sim/apps/isaacsim.exp.base.python.kit",
+        experience=str(Path(os.environ["EXP_PATH"]) / "isaacsim.exp.base.python.kit"),
     )
     try:
-        render(path, args.rgbd)
+        count = render(path, args.rgbd, args.pause_request, app=app)
+        if args.renderer_record:
+            build = Path("/isaac-sim/VERSION")
+            actual = build.read_text().strip() if build.is_file() else version("isaacsim")
+            args.renderer_record.write_text(json.dumps({"isaac_sim": actual, "frames": count}, indent=2) + "\n")
     except BaseException:
         import traceback
 

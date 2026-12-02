@@ -1,0 +1,13 @@
+{
+  "arm-hulls.npz": "8d56f7780b7cb6cb93b4080532231fefec07b623315f0ff1ab28000fe2b5248f",
+  "assets.lock.json": "28a9386052d90335e9b1ed9f746b4a33c9c5cef5d1bfe486e3363ae2d7dea899",
+  "config.json": "2e5cffb52f3e708bf3585e4c56d4f2cd628cf3c84e16924ff287eec7538929c3",
+  "initial.npz": "96033f34766b0342ed6581b088a19a8d9f626fb673234f0789094fae376ca82c",
+  "lineage.npz": "30fb224a056e75ddb005de97664ce6bd7ccd9bc74efe8df5a76583a7e56c1352",
+  "plan.npz": "4e862a0764874520e9521d350c1474cc271e02b14c4838b011855d6c629eb30f",
+  "reference.npz": "0c1fba3aeaecdf093dd27bd33af5dcb0c521806e5290f44484bee9304bbe2830",
+  "requirements.txt": "9543f7929094e5d456f9fe1967bf501ade9c5b9255322a366d9eda03af149fbb",
+  "shape-calibration.npz": "0bab4e6fb9a1783cac523aa768153add1bbba933ca5761623650e517a0489d72",
+  "stroke.npz": "07ca9723a4afeaa7d6a490d097e8c15cc6d71bb14fb73d6ec874508587af0b75",
+  "surface.npz": "f4abcea69cfab4f9948b291bd9bb37d71b78bbdbea4acf68cc9de3457210927b"
+}

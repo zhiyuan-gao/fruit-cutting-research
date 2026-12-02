@@ -1,0 +1,122 @@
+{
+  "robobench/assets/rooms/kitchen/Kitchen_InsularShelf/texture/Kitchen_InsularShelf_BC001.jpg": {
+    "url": "https://huggingface.co/datasets/EmbodiedSWE/robobench-assets/resolve/62fab5b70ccb0103c60c4ca39236abae2cc8e900/robobench/backdrops/assets/kitchen/Kitchen_InsularShelf/texture/Kitchen_InsularShelf_BC001.jpg",
+    "sha256": "a4052bbd23b52d2344b15340f00b8f5c8cbcc181e7f21f7a80f936738e5a022d"
+  },
+  "robobench/assets/rooms/kitchen/Kitchen_InsularShelf/texture/Kitchen_InsularShelf_R001.jpg": {
+    "url": "https://huggingface.co/datasets/EmbodiedSWE/robobench-assets/resolve/62fab5b70ccb0103c60c4ca39236abae2cc8e900/robobench/backdrops/assets/kitchen/Kitchen_InsularShelf/texture/Kitchen_InsularShelf_R001.jpg",
+    "sha256": "22c23c729d09fc43f1509d384564a9316bf0ed9c680d1f6749bef19b193620b4"
+  },
+  "robobench/assets/rooms/kitchen/Kitchen_InsularShelf/texture/tfhofbfc_4K_Albedo.jpg": {
+    "url": "https://huggingface.co/datasets/EmbodiedSWE/robobench-assets/resolve/62fab5b70ccb0103c60c4ca39236abae2cc8e900/robobench/backdrops/assets/kitchen/Kitchen_InsularShelf/texture/tfhofbfc_4K_Albedo.jpg",
+    "sha256": "2128f31bdbafd3ae7ee8b44af1ae43fc8cb5201097a00adf0f5381357f6bb54d"
+  },
+  "robobench/assets/rooms/kitchen/Kitchen_InsularShelf/texture/tfhofbfc_4K_Normal.jpg": {
+    "url": "https://huggingface.co/datasets/EmbodiedSWE/robobench-assets/resolve/62fab5b70ccb0103c60c4ca39236abae2cc8e900/robobench/backdrops/assets/kitchen/Kitchen_InsularShelf/texture/tfhofbfc_4K_Normal.jpg",
+    "sha256": "c489572dc591c05fc396465c41cc8dc41eaefbe5a0e7afee210f107204a0a65d"
+  },
+  "robobench/assets/rooms/kitchen/Kitchen_InsularShelf/texture/tfhofbfc_4K_Roughness.jpg": {
+    "url": "https://huggingface.co/datasets/EmbodiedSWE/robobench-assets/resolve/62fab5b70ccb0103c60c4ca39236abae2cc8e900/robobench/backdrops/assets/kitchen/Kitchen_InsularShelf/texture/tfhofbfc_4K_Roughness.jpg",
+    "sha256": "6fc42075481d05046c2a011830d294a2761016afb6303d11e7ddcb9d6477a9cc"
+  },
+  "robobench/assets/rooms/kitchen/Kitchen_InsularShelf/texture/tfjbderc_4K_Albedo.jpg": {
+    "url": "https://huggingface.co/datasets/EmbodiedSWE/robobench-assets/resolve/62fab5b70ccb0103c60c4ca39236abae2cc8e900/robobench/backdrops/assets/kitchen/Kitchen_InsularShelf/texture/tfjbderc_4K_Albedo.jpg",
+    "sha256": "4c5c35fe2a26305c101a0baf66786d05ba599d1c23230d8ce5c364ea541f8e0e"
+  },
+  "robobench/assets/rooms/kitchen/Kitchen_InsularShelf/texture/tfjbderc_4K_Albedo_lv.jpg": {
+    "url": "https://huggingface.co/datasets/EmbodiedSWE/robobench-assets/resolve/62fab5b70ccb0103c60c4ca39236abae2cc8e900/robobench/backdrops/assets/kitchen/Kitchen_InsularShelf/texture/tfjbderc_4K_Albedo_lv.jpg",
+    "sha256": "a9b9d6333a1b8afa45674d58c9a14af1533bd51e71ebc36fbbd03cf3b4cb9f11"
+  },
+  "robobench/assets/rooms/kitchen/Kitchen_InsularShelf/texture/tfjbderc_4K_Normal.jpg": {
+    "url": "https://huggingface.co/datasets/EmbodiedSWE/robobench-assets/resolve/62fab5b70ccb0103c60c4ca39236abae2cc8e900/robobench/backdrops/assets/kitchen/Kitchen_InsularShelf/texture/tfjbderc_4K_Normal.jpg",
+    "sha256": "8635be1638792304491bbe43c8e4f064e118c09621eef0c03de10e7342f92d54"
+  },
+  "robobench/assets/rooms/kitchen/Kitchen_InsularShelf/texture/tfjbderc_4K_Roughness.jpg": {
+    "url": "https://huggingface.co/datasets/EmbodiedSWE/robobench-assets/resolve/62fab5b70ccb0103c60c4ca39236abae2cc8e900/robobench/backdrops/assets/kitchen/Kitchen_InsularShelf/texture/tfjbderc_4K_Roughness.jpg",
+    "sha256": "d55fcae6b82e76e6d1e96a7ea6876cebb33ce96e70edb27b641fba3e3fca5fed"
+  },
+  "robobench/robots/assets/franka/Materials/Materials.usd": {
+    "url": "https://huggingface.co/datasets/EmbodiedSWE/robobench-assets/resolve/62fab5b70ccb0103c60c4ca39236abae2cc8e900/robobench/robots/assets/franka/Materials/Materials.usd",
+    "sha256": "163ad21137370dfa8f8fda6337fa5a84aab3b7dbcdd134c91792239272c33691"
+  },
+  "robobench/robots/assets/franka/Props/instanceable_collision_meshes.usd": {
+    "url": "https://huggingface.co/datasets/EmbodiedSWE/robobench-assets/resolve/62fab5b70ccb0103c60c4ca39236abae2cc8e900/robobench/robots/assets/franka/Props/instanceable_collision_meshes.usd",
+    "sha256": "e2d053fdd789ea000f04c243d2323167038a4aa0883a9e418c92d936c771417e"
+  },
+  "robobench/robots/assets/franka/Props/panda_hand.usd": {
+    "url": "https://huggingface.co/datasets/EmbodiedSWE/robobench-assets/resolve/62fab5b70ccb0103c60c4ca39236abae2cc8e900/robobench/robots/assets/franka/Props/panda_hand.usd",
+    "sha256": "9bead1ccc72d702d333074ae30e5352f4328290e7e64dbf072696f052ba12a90"
+  },
+  "robobench/robots/assets/franka/Props/panda_leftfinger.usd": {
+    "url": "https://huggingface.co/datasets/EmbodiedSWE/robobench-assets/resolve/62fab5b70ccb0103c60c4ca39236abae2cc8e900/robobench/robots/assets/franka/Props/panda_leftfinger.usd",
+    "sha256": "53725ac396c13d8f90960780626c00ef05acdf1d1a6043f7bd7bd879750e6270"
+  },
+  "robobench/robots/assets/franka/Props/panda_link0.usd": {
+    "url": "https://huggingface.co/datasets/EmbodiedSWE/robobench-assets/resolve/62fab5b70ccb0103c60c4ca39236abae2cc8e900/robobench/robots/assets/franka/Props/panda_link0.usd",
+    "sha256": "4b46e614cf37f745ef5f8212137ac6af06aaef34b3858ae02f2f67d2f2c988a7"
+  },
+  "robobench/robots/assets/franka/Props/panda_link1.usd": {
+    "url": "https://huggingface.co/datasets/EmbodiedSWE/robobench-assets/resolve/62fab5b70ccb0103c60c4ca39236abae2cc8e900/robobench/robots/assets/franka/Props/panda_link1.usd",
+    "sha256": "9f3f8b7d980865d2023ead815fd2faed9727af533959077b5700e28f6242187b"
+  },
+  "robobench/robots/assets/franka/Props/panda_link2.usd": {
+    "url": "https://huggingface.co/datasets/EmbodiedSWE/robobench-assets/resolve/62fab5b70ccb0103c60c4ca39236abae2cc8e900/robobench/robots/assets/franka/Props/panda_link2.usd",
+    "sha256": "f05fd2f8ce2533f06bb6b5bf916a0e8e8b151e5d1f58e270ce5617507590b27e"
+  },
+  "robobench/robots/assets/franka/Props/panda_link3.usd": {
+    "url": "https://huggingface.co/datasets/EmbodiedSWE/robobench-assets/resolve/62fab5b70ccb0103c60c4ca39236abae2cc8e900/robobench/robots/assets/franka/Props/panda_link3.usd",
+    "sha256": "bf5b30913f51811cd7f772651d25ead0f48ed37d994a25c9fbccb38c8479dbf8"
+  },
+  "robobench/robots/assets/franka/Props/panda_link4.usd": {
+    "url": "https://huggingface.co/datasets/EmbodiedSWE/robobench-assets/resolve/62fab5b70ccb0103c60c4ca39236abae2cc8e900/robobench/robots/assets/franka/Props/panda_link4.usd",
+    "sha256": "9dc792ca5a4fc5506cec8b7be83332d121727c0f32e3b133ad5a8478ab6a10e0"
+  },
+  "robobench/robots/assets/franka/Props/panda_link5.usd": {
+    "url": "https://huggingface.co/datasets/EmbodiedSWE/robobench-assets/resolve/62fab5b70ccb0103c60c4ca39236abae2cc8e900/robobench/robots/assets/franka/Props/panda_link5.usd",
+    "sha256": "4b67be8b886c6705455b389ce6be7d710c75187397a8607381f1515c7b1e626c"
+  },
+  "robobench/robots/assets/franka/Props/panda_link6.usd": {
+    "url": "https://huggingface.co/datasets/EmbodiedSWE/robobench-assets/resolve/62fab5b70ccb0103c60c4ca39236abae2cc8e900/robobench/robots/assets/franka/Props/panda_link6.usd",
+    "sha256": "ca05c47f20b3711dea3a36aa27c70d9047ce8fbdf5945eb2fbdb4069cd76308c"
+  },
+  "robobench/robots/assets/franka/Props/panda_link7.usd": {
+    "url": "https://huggingface.co/datasets/EmbodiedSWE/robobench-assets/resolve/62fab5b70ccb0103c60c4ca39236abae2cc8e900/robobench/robots/assets/franka/Props/panda_link7.usd",
+    "sha256": "2f18324e59305650cf650d24d37e5bbe04e8f7e781da6e309105f6ec99840e0f"
+  },
+  "robobench/robots/assets/franka/Props/panda_rightfinger.usd": {
+    "url": "https://huggingface.co/datasets/EmbodiedSWE/robobench-assets/resolve/62fab5b70ccb0103c60c4ca39236abae2cc8e900/robobench/robots/assets/franka/Props/panda_rightfinger.usd",
+    "sha256": "c156a8aa36191c5debacb1048fd17a0d6d1939403d936db2235c8fd4ebcec926"
+  },
+  "robobench/robots/assets/franka/panda_kinematics.urdf": {
+    "url": "https://raw.githubusercontent.com/EmbodiedSWE/EmbodiedSWE/67f44e8a2ca51c3e133867e5e669377778e8f97d/robobench/robots/assets/franka/panda_kinematics.urdf",
+    "sha256": "c637c939cb2c64ffaa21b673741673187b61fffff838fda92049a126b6e6f5b7"
+  },
+  "robobench/suites/cutting/assets/chopping_board.usd": {
+    "url": "https://huggingface.co/datasets/EmbodiedSWE/robobench-assets/resolve/62fab5b70ccb0103c60c4ca39236abae2cc8e900/robobench/suites/cutting/assets/chopping_board.usd",
+    "sha256": "b6639d8f7f5a26a5c9444162e485e1c945f0d3558c2bbf34ac59dbc178fda081"
+  },
+  "robobench/suites/cutting/assets/chopping_board_textures/7443619-files-24.jpg": {
+    "url": "https://huggingface.co/datasets/EmbodiedSWE/robobench-assets/resolve/62fab5b70ccb0103c60c4ca39236abae2cc8e900/robobench/suites/cutting/assets/chopping_board_textures/7443619-files-24.jpg",
+    "sha256": "98781c58f12c493c7b6fb72d05e7c25cbd740ea2a118fda3c37d8ce5fbbf3666"
+  },
+  "robobench/suites/cutting/assets/chopping_board_textures/7443619-files-42.jpg": {
+    "url": "https://huggingface.co/datasets/EmbodiedSWE/robobench-assets/resolve/62fab5b70ccb0103c60c4ca39236abae2cc8e900/robobench/suites/cutting/assets/chopping_board_textures/7443619-files-42.jpg",
+    "sha256": "ba75bb47f43750e30cca46348ad78640bcb5e810945ac010110f46b04f42def9"
+  },
+  "robobench/suites/cutting/assets/chopping_board_textures/7443619-files-43.jpg": {
+    "url": "https://huggingface.co/datasets/EmbodiedSWE/robobench-assets/resolve/62fab5b70ccb0103c60c4ca39236abae2cc8e900/robobench/suites/cutting/assets/chopping_board_textures/7443619-files-43.jpg",
+    "sha256": "8c9b522d5ff3f796a08624faca73520d4dabd640e2a7e48895dc2936994a61d1"
+  },
+  "robobench/suites/cutting/assets/chopping_board_textures/7443619-files-7.jpg": {
+    "url": "https://huggingface.co/datasets/EmbodiedSWE/robobench-assets/resolve/62fab5b70ccb0103c60c4ca39236abae2cc8e900/robobench/suites/cutting/assets/chopping_board_textures/7443619-files-7.jpg",
+    "sha256": "b810886b7363729e5a8e5ba4c50839086902f46b9566ba6fd2261c6a18bbe6e5"
+  },
+  "robobench/suites/cutting/assets/chopping_board_textures/7443619-files-8.jpg": {
+    "url": "https://huggingface.co/datasets/EmbodiedSWE/robobench-assets/resolve/62fab5b70ccb0103c60c4ca39236abae2cc8e900/robobench/suites/cutting/assets/chopping_board_textures/7443619-files-8.jpg",
+    "sha256": "cef86c6050c85c2df05b9bb53ea978ef0d425e14414c5482e24f4be0fe1ac611"
+  },
+  "robobench/suites/cutting/assets/kitchen_island.usd": {
+    "url": "https://huggingface.co/datasets/EmbodiedSWE/robobench-assets/resolve/62fab5b70ccb0103c60c4ca39236abae2cc8e900/robobench/suites/cutting/assets/kitchen_island.usd",
+    "sha256": "125769bf372ade1377934d2579ff3621dfd7a87689ef7e8b95d8150881f3347c"
+  }
+}

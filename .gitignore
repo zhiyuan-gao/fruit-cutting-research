@@ -1,4 +1,5 @@
 .cache/
+.venv
 __pycache__/
 .ruff_cache/
 third_party/

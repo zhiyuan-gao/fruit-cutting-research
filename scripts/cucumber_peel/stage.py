@@ -1,0 +1,127 @@
+"""Render actual torque-driven FK alongside the recorded Taichi material states."""
+
+from pathlib import Path
+import json
+import os
+import sys
+import time
+import numpy as np
+from pxr import Gf, Usd, UsdGeom
+from scipy.spatial.transform import Rotation
+
+root = Path.cwd()
+sys.path.insert(0, str(root / "scripts/peeling"))
+from franka_trial import WORLD
+from franka_replay import replay
+from franka_cucumber import CucumberAsset
+
+
+def camera_transform(eye, target):
+    return (
+        Gf.Matrix4d().SetLookAt(Gf.Vec3d(*eye), Gf.Vec3d(*target), Gf.Vec3d(0, 0, 1)).GetInverse()
+    )
+
+
+case = Path(sys.argv[1])
+(case / "render-start.json").write_text(json.dumps({"monotonic_s": time.monotonic()}) + "\n")
+cfg = json.loads((case / "config.json").read_text())
+asset = root / cfg["fruit_sample"] / "fruit.usdz"
+if cfg["stroke_id"] > 1:
+    import franka_replay
+    from sequence_view import view_for
+
+    franka_replay.CucumberView = view_for(case)
+with (
+    np.load(case / "joint-torques.npz") as arm,
+    np.load(case / "controls.npz") as c,
+    np.load(case / "rollout.npz") as r,
+    np.load(case / "stroke.npz") as s,
+):
+    idx = r["idx"]
+    stamps = arm["time_s"][idx]
+    origins = arm["solver_origin_world_m"]
+    names = arm["body_names"]
+    links = arm["links"][idx]
+    tip = links[:, names.tolist().index("Knife")]
+    cmd = c["executed_trace"]
+    np.testing.assert_allclose(tip[:, :3], WORLD.apply(cmd[idx, 1:4]) + origins, rtol=0, atol=1e-8)
+    np.testing.assert_allclose(
+        (
+            Rotation.from_quat(np.roll(tip[:, 3:], -1, axis=1)).inv()
+            * WORLD
+            * Rotation.from_quat(cmd[idx, 4:])
+        ).magnitude(),
+        0.0,
+        atol=1e-7,
+    )
+    assert np.array_equal(arm["time_s"], cmd[:, 0])
+    cuts = r["break_tick"]
+    first = cuts[cuts > 0].min(initial=np.iinfo("i4").max)
+    parts = r["particles"]
+    ids = r["sample_pieces"]
+    assert np.isfinite(parts).all()
+    if (case / "material-start.npz").exists():
+        with np.load(case / "material-start.npz") as init:
+            np.testing.assert_array_equal(parts[0], init["x"])
+    else:
+        np.testing.assert_array_equal(parts[0], s["rest"].astype("f4"))
+    np.savez_compressed(
+        case / "trajectory.npz",
+        fruit="cucumber",
+        fruit_asset=os.path.relpath(asset, case),
+        dt=cfg["dt_s"],
+        time_s=cmd[:, 0],
+        sample_s=stamps,
+        recorded_indices=idx,
+        links=links,
+        body_names=names,
+        joint_pos_rad=arm["q_rad"],
+        target_joint_pos_rad=arm["reference_q_rad"],
+        solver_origin_world_m=origins,
+        knife_xyz_m=cmd[:, 1:4],
+        knife_quat_xyzw=cmd[:, 4:],
+        phase=c["phase"],
+        particles=parts,
+        sample_pieces=ids,
+        sample_cut=idx * cfg["substeps_per_interval"] >= first,
+        break_tick=cuts,
+        opened_bonds=r["opened_bonds"],
+        **{k: s[k] for k in ("rest", "skin", "edges", "verts", "faces")},
+    )
+del parts, ids
+stage_path = (case / "scene.pending.usdc").resolve()
+replay(
+    case / "trajectory.npz",
+    stage_path,
+    focus_on_stroke=True,
+    island_filename="kitchen_island_local.usdc",
+)
+stage = Usd.Stage.Open(str(stage_path))
+fruit = CucumberAsset(WORLD, origins, asset_path=asset)
+center = (fruit.world.max(0) + fruit.world.min(0)) / 2
+focus = center + [0, 0, 0.035]
+wide = UsdGeom.Camera.Get(stage, "/World/WorkCamera")
+close = UsdGeom.Camera.Get(stage, "/World/PeelCloseCamera")
+for cam in [wide, close]:
+    cam.CreateVerticalApertureAttr(cam.GetHorizontalApertureAttr().Get() * 416 / 640)
+wide.GetOrderedXformOps()[0].Set(camera_transform(focus + [0.045, 0.395, 0.168], focus))
+op = close.GetOrderedXformOps()[0]
+for k, t in enumerate(stamps):
+    focus = tip[k, :3] + [0.001, 0, 0.004]
+    xf = camera_transform(focus + [0.040, 0.160, 0.068], focus)
+    op.Set(xf, float(t * 1000))
+    if k == 0:
+        op.Set(xf)
+np.testing.assert_allclose(
+    np.asarray(
+        UsdGeom.Mesh.Get(stage, "/World/Cucumber/ActiveSkin").GetPointsAttr().GetTimeSamples()
+    )
+    / 1000,
+    stamps,
+    atol=1e-9,
+    rtol=0,
+)
+stage.GetRootLayer().Save()
+del stage
+stage_path.replace(case / "scene.usdc")
+print("replay", case, "frames", len(stamps), "duration", stamps[-1], flush=True)

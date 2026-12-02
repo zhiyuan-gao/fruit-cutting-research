@@ -18,7 +18,7 @@ class FleshEntry:
         self.pulp = np.flatnonzero(~skin[a] & ~skin[b])
         self.pulp_pairs = edges[self.pulp]
 
-    def measure(self, tip, positions, broken_at, tick, recent_ticks):
+    def measure(self, tip, positions, broken_at, tick, recent_ticks, *, opened=None):
         interface = positions[self.a] + self.fraction * (
             positions[self.b] - positions[self.a]
         )
@@ -41,6 +41,8 @@ class FleshEntry:
                 depth = plane[2] / np.sqrt(1 + np.dot(plane[:2], plane[:2]))
         times = broken_at[self.pulp]
         recent = (times > max(0, tick - recent_ticks)) & (times <= tick)
+        if opened is not None:
+            recent &= ~opened[self.pulp].astype(bool)
         centers = positions[self.pulp_pairs[recent]].mean(axis=1)
         count = np.count_nonzero(np.linalg.norm(centers - tip, axis=1) <= 0.002)
         return float(depth), int(count), plane

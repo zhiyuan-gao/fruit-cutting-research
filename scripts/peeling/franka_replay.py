@@ -20,7 +20,23 @@ from franka_trial import (
 from franka_cucumber import CucumberAsset, CucumberView
 
 
-def replay(source, path, *, focus_on_stroke=False):
+def recorded_bonds(source, data, rest, samples):
+    keys = ("edges", "break_tick", "dt")
+    if all(k in data for k in keys):
+        return {k: data[k] for k in keys}
+    # Earlier IK exports kept the bond clock only in the raw material recording.
+    stroke = source.parent / "stroke.npz"
+    if stroke.is_file():
+        with np.load(stroke) as raw:
+            if (all(k in raw for k in (*keys, "rest", "trace", "frame_index", "particles"))
+                    and np.array_equal(rest, raw["rest"])
+                    and np.array_equal(data["sample_s"], raw["trace"][raw["frame_index"], 0])
+                    and np.array_equal(samples, raw["particles"])):
+                return {k: raw[k] for k in keys}
+    return None
+
+
+def replay(source, path, *, focus_on_stroke=False, island_filename="kitchen_island.usd"):
     data = np.load(source)
     path.parent.mkdir(parents=True, exist_ok=True)
     stage = Usd.Stage.CreateNew(str(path))
@@ -47,14 +63,17 @@ def replay(source, path, *, focus_on_stroke=False):
     fruit_origin = (
         data["solver_origin_world_m"] if "solver_origin_world_m" in data else ORIGIN
     )
+    fruit = str(data["fruit"]) if "fruit" in data else "cucumber"
     fruit_asset = CucumberAsset(
         WORLD,
         fruit_origin,
+        fruit=fruit,
+        asset_path=source.parent / str(data["fruit_asset"]) if "fruit_asset" in data else None,
         tip_section=bool(data["tip_section"]) if "tip_section" in data else False,
     )
     shift = fruit_asset.board_height - 0.882
     reference(
-        "/World/Island", folder / "kitchen_island.usd", (0, 0, 0.429 + shift), (1, 1, 1)
+        "/World/Island", folder / island_filename, (0, 0, 0.429 + shift), (1, 1, 1)
     )
     reference(
         "/World/Board",
@@ -64,7 +83,7 @@ def replay(source, path, *, focus_on_stroke=False):
     )
     reference(
         "/World/Stand",
-        folder / "kitchen_island.usd",
+        folder / island_filename,
         (0, -0.58, 0.429),
         (0.40 / 1.15, 0.40 / 0.761, 1),
     )
@@ -104,14 +123,16 @@ def replay(source, path, *, focus_on_stroke=False):
     mount_visual(stage, "/World/Robot/panda_hand")
     rest = data["rest"]
     if len(rest):
-        view = CucumberView(stage, fruit_asset, rest, data["skin"])
         samples = data["particles"]
+        bonds = recorded_bonds(source, data, rest, samples) if "sample_pieces" in data else None
+        view = CucumberView(stage, fruit_asset, rest, data["skin"], bonds)
         result = source.parent / "result.json"
         if "sample_pieces" in data:
             for time, pts, pieces, cut in zip(
                 times, samples, data["sample_pieces"], data["sample_cut"], strict=True
             ):
-                view.update(pts, pieces, cut, float(time))
+                tick = round(float(time) * 0.001 / float(bonds["dt"])) if bonds is not None else None
+                view.update(pts, pieces, cut, float(time), tick=tick)
         elif result.is_file() and json.loads(result.read_text())["cut_bonds"] == 0:
             pieces = np.zeros(len(rest), dtype=int)
             for time, pts in zip(times, samples, strict=True):
@@ -124,7 +145,7 @@ def replay(source, path, *, focus_on_stroke=False):
                 ("SkinPoints", view.skin, (0.18, 0.42, 0.11)),
                 ("FleshPoints", ~view.skin, (0.72, 0.82, 0.43)),
             ]:
-                cloud = UsdGeom.Points.Define(stage, "/World/Cucumber/" + name)
+                cloud = UsdGeom.Points.Define(stage, "/World/" + fruit.capitalize() + "/" + name)
                 cloud.CreateWidthsAttr(view.interior.GetWidthsAttr().Get())
                 cloud.SetWidthsInterpolation("constant")
                 cloud.CreateDisplayColorAttr([color])
@@ -139,12 +160,12 @@ def replay(source, path, *, focus_on_stroke=False):
     camera(stage, "/World/KnifeCamera", [0.062, 0.054, 0.936], [0, 0, 0.913], [0, 0, 1])
     if "solver_origin_world_m" in data:
         edge = data["links"][:, list(data["body_names"]).index("Knife"), :3]
-        if focus_on_stroke or np.ptp(edge[:, 0]) > 0.029:
+        if fruit != "cucumber" or focus_on_stroke or np.ptp(edge[:, 0]) > 0.029:
             focus = (edge.min(axis=0) + edge.max(axis=0)) / 2
             close = camera(
                 stage,
                 "/World/PeelCloseCamera",
-                focus + [0.045, 0.15, 0.09],
+                focus + ([0.045, 0.15, 0.09] if fruit == "cucumber" else [0.105, 0.050, 0.026]),
                 focus,
                 [0, 0, 1],
             )

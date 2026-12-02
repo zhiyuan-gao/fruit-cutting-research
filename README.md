@@ -6,6 +6,33 @@ Generate eight fruits with separate anatomical meshes and simulate their soft ti
 
 **[Download the eight USDZ models for Isaac Sim](https://github.com/zhiyuan-gao/fruit-cutting-research/releases/download/v0.1.0/fruit-models-usdz-v0.1.0.zip)**. Extract the ZIP and open any fruit's USDZ directly in Isaac Sim. All textures are embedded. These are the reference samples generated with seed 2026 and index 0.
 
+## 2026-12-02 更新 · Isaac Sim 5.1 黄瓜连续削皮
+
+| 新增功能 | 实现和验证范围 |
+| --- | --- |
+| 单臂 Franka 与黄瓜双向交互 | Taichi CUDA 计算果肉形变、刀口反力和材料连接的断开。Isaac Sim 5.1 的 PhysX 驱动 Franka，两者每 2 ms 交换刀位和载荷。控制器依据走刀进度、刀刃与果肉的接触和关节载荷调整进给、刀角和深度。 |
+| 在同一根黄瓜上连续削多刀 | 下一刀继承瓜体形变、已切断的连接和剩余表皮，根据剩余表皮选取转瓜角度和路线。支持断点恢复和定时保存。每刀分别统计自然脱落、清理残余连接增加的面积和累计去皮比例。 |
+| 生成模仿学习数据 | 记录专家动作、目标与实际刀位、刀口力和力矩，以及七个关节的指令、施加和测得的轴向力矩。固定和腕部相机以 10 Hz 生成 RGB-D，按仿真时间与动作对齐。 |
+| 新刀、刀架和底座回放 | 增加闭合夹爪套筒、80 mm 水平刀片和两条参考轨迹。新底座高 76 cm，比原位置向砧板靠近 9.5 cm。回放逐帧校验刀刃位姿，并从七关节角度独立重建刀口位置。 |
+
+原装配已在本机 RTX 4070 上完成连续五刀，中段累计去皮 49.97%。新装配已在 Isaac Sim 5.1 完成两条运动学回放。回放中的黄瓜保持该刀开始时的形状，新装配的实际受力和去皮效果仍待物理切削验证。[物理采集入口](scripts/cucumber_peel/run.py) · [新装配回放代码](scripts/cucumber_peel/sleeve_replay.py) · [底座和支架布局](demo/cucumber-peel/sleeve/workcell/placement.json)
+
+从仓库根目录执行以下命令。主机需要 Python 3.11、FFmpeg（含 ffprobe）、Noto CJK 字体和可运行 NVIDIA GPU 容器的 Docker。首次准备会下载并校验 Franka、厨房和水果资产。[固定输入校验表](configs/cucumber-peel/inputs.sha256.json) · [外部资产清单](configs/cucumber-peel/assets.lock.json)
+
+```bash
+docker build -t fruit-cutting-research:local .
+python3.11 -m venv .venv
+.venv/bin/python -m pip install -r configs/cucumber-peel/requirements.txt
+export LD_LIBRARY_PATH="$PWD/.venv/lib/python3.11/site-packages/usd_core.libs${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+.venv/bin/python scripts/cucumber_peel/run.py prepare
+
+# 复现新装配的两条参考刀路
+python3 scripts/cucumber_peel/run.py sleeve-demo --stroke 1
+python3 scripts/cucumber_peel/run.py sleeve-demo --stroke 2
+```
+
+每条回放的 Isaac 场景、双视角视频和校验记录写到 `outputs/sleeve-replay-51/stroke-01/` 或 `stroke-02/`。需要运行原装配的物理实验时，用 `.venv/bin/python scripts/cucumber_peel/run.py collect --strokes 1` 采集一刀，或用 `--until-coverage` 连续采集至中段覆盖 80%。物理数据按刀保存到 `outputs/cucumber-peel/`。
+
 ## Peeling with MPM and a Franka arm
 
 The Gymnasium environment covers cucumber, apple and avocado. The Isaac Sim environment adds a single Franka Panda, a fixed knife mount and a supported cucumber, with fixed-view and wrist-view RGB-D cameras. [Three-fruit environment](records/peeling-env/README.md) · [Franka controls and sensors](records/peeling-env/franka/README.md)
