@@ -90,6 +90,7 @@ def removed_mask(case, *, state_file=None):
     rind_ids = np.flatnonzero(rm & skin)
     longest = 0.0
     longest_count = 0
+    longest_natural = None
     if len(rind_ids):
         label = connected_components(graph[rind_ids][:, rind_ids], directed=False)[1]
         lower = np.full(label.max() + 1, np.inf)
@@ -99,8 +100,11 @@ def removed_mask(case, *, state_file=None):
         spans = upper - lower + 0.002
         longest_group = int(np.argmax(spans))
         longest = float(1000 * spans[longest_group])
-        longest_count = int((label == longest_group).sum())
-    stats.update(longest_connected_removed_rind_mm=longest, longest_rind_particles=longest_count)
+        main_strip = rind_ids[label == longest_group]
+        longest_count = len(main_strip)
+        longest_natural = not bool(magic[main_strip].any())
+    stats.update(longest_connected_removed_rind_mm=longest, longest_rind_particles=longest_count,
+                 longest_strip_detached_naturally=longest_natural)
     # Label components split by artificial release so that removal never crosses an intact, unlogged bond.
     cross = rm[edges[:, 0]] != rm[edges[:, 1]]
     assert (

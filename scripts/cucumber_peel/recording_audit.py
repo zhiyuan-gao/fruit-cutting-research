@@ -23,7 +23,7 @@ def audit(case):
     video = read("video-check.json")
     opening = read("opening-audit.json")
     clock = read("clock-history.json")
-    from geometry import blade_contact_span_mm, planned_cut_span_mm
+    from geometry import blade_contact_span_mm, planned_cut_span_mm, planned_crossings
 
     planned_span = planned_cut_span_mm(case)
     config = read("config.json")
@@ -42,6 +42,8 @@ def audit(case):
         tilt_relief = controls["rake_relief_deg"] if "rake_relief_deg" in controls else np.zeros(1)
         edge_contact_fraction = longest_gap = None
         cutting_travel = blade_contact_span_mm(controls)
+        original_exit_z = withdrawal.get("original_exit_z_m") if withdrawal else planned_crossings(case)[1]
+        measured_shortfall_mm = (1000 * (controls["executed_trace"][:, 3].min() - original_exit_z) if original_exit_z is not None else None)
         if "active_edge_pulp_contacts" in controls:
             peel = controls["phase"] == "peel"
             touch = controls["active_edge_pulp_contacts"] > 0
@@ -60,7 +62,7 @@ def audit(case):
         and result["blade_clearance_confirmed"]
     )
     assert video["frames"] == quality["frame_count"] == opening["frames"]
-    assert video["last_sim_s"] == result["valid_sim_s"]
+    np.testing.assert_allclose(video["last_sim_s"], result["valid_sim_s"], rtol=0, atol=1e-10)
     with np.load(case / "joint-torques.npz") as joint:
         channels = ["commanded_Nm", "applied_Nm", "measured_projected_Nm"]
         shape = (result["completed_intervals"], 4, 7)
@@ -142,6 +144,8 @@ def audit(case):
         else planned_span,
         executed_blade_contact_span_mm=cutting_travel,
         early_withdrawal=withdrawal,
+        reached_original_axial_endpoint=bool(measured_shortfall_mm <= 0) if measured_shortfall_mm is not None else None,
+        original_axial_endpoint_shortfall_mm=max(0.0, float(measured_shortfall_mm)) if measured_shortfall_mm is not None else None,
         unjam=unjam,
         removed_pulp_rest_cm3=summary.get("removed_pulp_rest_cm3"),
         route_screen=read("route-screen.json") if (case / "route-screen.json").is_file() else None,
@@ -211,6 +215,8 @@ def audit(case):
         row = json.loads(path.read_text())
         first_checked = row["stroke"] != 1 or (path.parent / "validation.json").exists()
         if row.get("accepted") and first_checked:
+            meta = path.parent / "training.json"
+            ready = meta.exists() and json.loads(meta.read_text()).get("status") == "ready"
             records.append(
                 dict(
                     stroke=row["stroke"],
@@ -219,6 +225,8 @@ def audit(case):
                     joint_torques=str((path.parent / "joint-torques.npz").relative_to(output)),
                     audit=str(path.relative_to(output)),
                     action_s=row["action_s"],
+                    training=str((path.parent / "training.npz").relative_to(output)) if ready else None,
+                    rgbd=str((path.parent / "rgbd.npz").relative_to(output)) if (path.parent / "rgbd.npz").exists() else None,
                     removed_pulp_rest_cm3=row.get("removed_pulp_rest_cm3"),
                     unjam=row.get("unjam"),
                     early_withdrawal=bool(row.get("early_withdrawal")),

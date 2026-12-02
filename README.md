@@ -6,17 +6,50 @@ Generate eight fruits with separate anatomical meshes and simulate their soft ti
 
 **[Download the eight USDZ models for Isaac Sim](https://github.com/zhiyuan-gao/fruit-cutting-research/releases/download/v0.1.0/fruit-models-usdz-v0.1.0.zip)**. Extract the ZIP and open any fruit's USDZ directly in Isaac Sim. All textures are embedded. These are the reference samples generated with seed 2026 and index 0.
 
-## Cucumber peeling release · 2026-12-02
+## 黄瓜削皮进展 · 2026-12-03
 
-### 相比上次发布更新了什么
+### 相比上次提交的变化
 
-上次发布用 MuJoCo 驱动 Franka、Taichi 求解瓜体，并用 Isaac Sim 回放。这次由 **Isaac Sim 6.1 的 PhysX 驱动七个关节，Taichi 继续计算切削和果皮变形**。采集仍使用整圈 2.0 mm 粒子，每刀单独保存，转瓜和机械臂复位发生在两刀之间。可通过旧提交复现上一版。[上次发布 e17156d](https://github.com/zhiyuan-gao/fruit-cutting-research/tree/e17156da385d0f9b33f704e423d4ca1d6827b5fc)
+上一版已用 Isaac Sim 6.1 和 Taichi 采集旧刀、旧底座的削皮演示，并提供新刀架和底座的运动学预览。本次将新装配接入物理求解，在同一根黄瓜上完成了两次连续削皮，并验证了从两台相机的 RGB-D 图像到专家动作和关节力矩的时间对齐。本页给出新装配的实测汇总，原始采集文件暂存于本地。[上一版 f684ff3](https://github.com/zhiyuan-gao/fruit-cutting-research/tree/f684ff3aa6af561ab10886eb184da2701a184b48)
 
-- **规划与控制。** 后续每刀根据剩余瓜皮和前几刀的实际载荷比较转瓜角度及手肘姿态。遇阻时，控制器可以微调刀的角度与深度，持续受阻时可提前出刀，并记录实际削皮长度。
-- **切口与计算。** 回放会检查弯曲表皮上相邻粒子之间尚存的材料连接。接触求解先排除该物理步内碰不到的粒子对。切削第 7 秒存档上的接触检查从 0.469 降至 0.213 ms/步，记录的 28 对接触与冲量一致。该数字只衡量接触检查。[两处存档的测试结果](demo/cucumber-peel/feedback/contact-timing.json)
-- **关节力矩。** 每 2 ms 记录一次刀口姿态和切削反力。对应的四个 0.5 ms 机器人子步各自保存七个关节的指令力矩、实际施加力矩和 PhysX 关节轴投影力矩，单位均为 N·m。[第一刀数据](demo/cucumber-peel/feedback/stroke-001/data) · [第二刀数据](demo/cucumber-peel/feedback/stroke-002/data)
+- **刀具和腕部相机。** 新刀架的内衬贴合闭合夹爪的两侧和指尖。相机一侧给黑色 Franka 官方支架留出空间，模型中刀架与支架的最小间隙为 2.55 mm。Taichi 区分刀刃与刀架外壳，记录外壳接触，只有刀刃工作区可以切开组织。相机使用官方 D435 网格及标称 RGB 光学位姿，物理模型采用的 180 g 负载覆盖刀具和刀架。[完整装配 USD](demo/cucumber-peel/sleeve/hand-assembly.usda) · [安装图](demo/cucumber-peel/sleeve/wrist-installation.png) · [贴合面剖面](demo/cucumber-peel/sleeve/sleeve-contact-section.png) · [Franka 支架模型](https://franka.de/hubfs/RealSenseD435_Camera_Mount.stl) · [D435 网格](https://github.com/realsenseai/realsense-ros/blob/960306819f45006ca3f903aa046bed32c509679a/realsense2_description/meshes/d435.dae) · [光学坐标来源](https://github.com/realsenseai/realsense-ros/blob/960306819f45006ca3f903aa046bed32c509679a/realsense2_description/urdf/_d435.urdf.xacro) · [RealSense 许可](demo/cucumber-peel/sleeve/RealSense-LICENSE.txt)
+- **连续采集与暂停。** 每刀单独保存。下一刀沿用上一刀剩下的材料、变形和断开的连接，同时核对刀具、安装姿态、底座、负载和支撑高度图。两刀之间的清理、转瓜与机械臂复位发生在记录之外。暂停在有效的 2 ms 控制区间结束时保存。第一刀从第 57 个区间恢复后，暂停前的控制记录、关节力矩及已采样材料状态逐项一致。[状态交接检查](scripts/cucumber_peel/continuation.py) · [采集入口](scripts/cucumber_peel/run.py)
+- **策略训练数据。** 固定相机（640 × 416）和腕部 D435（640 × 360）以 10 Hz 同步保存 RGB、与彩色图逐像素对齐的光轴深度及相机内外参。深度单位为米，0 表示无效，数值来自仿真几何，真实 D435 的近距离缺测需要另外评估。每张图像按时间戳关联 500 Hz 的机械臂状态和经反馈修正的下一步目标刀位、刀姿。刀口载荷按控制区间保存，七关节力矩以 2 kHz 分别记录请求值、实际施加值和 PhysX 轴向投影反馈。缺少专家目标刀姿的旧存档会被标出。已保存的三维回放可离线调整相机重新渲染；当前位姿和分辨率在脚本中设置。[动作定义与时间对齐](scripts/cucumber_peel/training.py) · [相机位姿](scripts/cucumber_peel/stage.py) · [RGB-D 渲染](scripts/peeling/franka_camera.py)
 
-### Recorded physics demos
+### 新装配的两刀验证
+
+两刀使用整圈 2.0 mm 粒子，在 RTX 5090 上通过 Isaac Sim 6.1.0.0 和 Taichi 1.7.4 完成仿真。物理耗时包含局部重算，渲染单列。
+
+| 刀次 | 起始粒子数 | 动作时长 | 每个相机的 RGB-D 帧数 | 最长自然脱落皮条 | 物理耗时 | 渲染流程耗时 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 63,085 | 9.306 秒 | 94 | 25.0 cm | 36 分 47 秒 | 1 分 37 秒 |
+| 2 | 60,539 | 10.950 秒 | 110 | 26.0 cm | 45 分 28 秒 | 1 分 52 秒 |
+
+两刀都到达计划出刀位置。按距离两端各 10 mm 以外的原始瓜身中段表面积计算，累计自然去皮率为 **24.24%**，人工清理增加的面积为零。第二刀在动作第 1.234 秒后检测到局部材料翻转，从第 1 秒的存档重算至第 2 秒，随后恢复 4 微秒的常规步长。
+
+**关节出力。** 第一刀有 11.13%、第二刀有 22.21% 的 2 ms 控制区间里，至少一个关节的请求力矩达到电机上限。J6 的峰值请求分别为 44.34 和 97.24 N·m，两次的实际施加峰值均为 12.00 N·m。两刀所有 0.5 ms 子步的实际施加力矩均在设定范围内。训练文件的动作标签使用目标刀位、刀姿；力矩日志可用于区分正常跟踪、持续受阻和恢复过程。
+
+**关节摆幅。** 取每个关节在一刀内实际角度的最大值减最小值，再对各刀等权平均。旧装配 10 刀包含早期 8 刀和其后采用反馈控制的 2 刀。后者削皮角度为 0°、62°，与新装配的 0°、64° 接近。样本量和实际刀路有差异，表中数值描述这些已执行的动作。
+
+| 平均摆幅（度） | J1 | J2 | J3 | J4 | J5 | J6 | J7 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 旧刀、旧底座（10 刀） | 107.4 | 31.2 | 77.1 | 17.2 | 84.2 | 38.0 | 57.9 |
+| 其中最近的旧装配 2 刀 | 105.7 | 35.8 | 89.0 | 16.2 | 101.7 | 38.0 | 76.5 |
+| 新刀、新底座（2 刀） | 79.5 | 53.0 | 51.3 | 19.1 | 52.6 | 58.3 | 49.1 |
+
+### 运行和下一步
+
+完成下方的环境安装后，用同一输出目录启动、暂停或续跑。安装说明中的 `prepare`、`simulate` 和 `render` 也可分别运行。
+
+```bash
+.venv/bin/python scripts/cucumber_peel/run.py collect --output outputs/new-sleeve --strokes 2
+.venv/bin/python scripts/cucumber_peel/run.py pause --output outputs/new-sleeve
+.venv/bin/python scripts/cucumber_peel/run.py collect --resume --output outputs/new-sleeve --strokes 2
+```
+
+下一步将用新装配覆盖更多转瓜角度，按每刀的实际跟踪误差、J6 力矩触顶时间和去皮面积评估轨迹，并在独立轨迹上闭环评估位姿模仿策略。当前的削皮结果和力矩来自仿真，真机跟踪能力与腕部深度质量仍待实测。
+
+### 旧刀与旧底座的已发布演示
 
 The following two strokes used the feedback controller and the original mount and base. Each `demo.mp4` shows the computed fruit deformation. Wall time includes rejected physics attempts and excludes rendering. The contact span measures axial travel from the first blade-edge contact to the furthest contact. The connected strip recovered from each stroke measured 25.6 cm.
 
@@ -27,19 +60,13 @@ The following two strokes used the feedback controller and the original mount an
 
 The feedback collection paused during stroke 3. An earlier controller completed eight primary passes on a separate cucumber and removed 68.8% of its middle surface area including simulated cleanup. Its per-pass measurements are available for comparison. [Feedback collection index](demo/cucumber-peel/feedback/dataset.json) · [Earlier eight-stroke summary](demo/cucumber-peel/earlier-eight-strokes.csv)
 
-### New tool and base placement
+### 上一版的底座选型与刀路预览
 
-The closed-gripper sleeve carries a horizontal blade modeled on the outline of the 80 mm Victorinox Swiss Classic 6.7603. The selected base is 9.5 cm closer to the board and 9.8 cm lower, at 76 cm above the floor. The two USD scenes replay the recorded tool paths with newly solved joint poses. The cucumber geometry in each scene shows the surface at the start of that stroke. After installing the physics dependencies below, run `.venv/bin/python scripts/cucumber_peel/run.py prepare` once from the repository root to resolve the pinned robot, fruit and kitchen assets before opening the scenes in Isaac Sim. The tool model also opens on its own. [Tool model](demo/cucumber-peel/sleeve/panda-horizontal-blade.usdc) · [First motion replay](demo/cucumber-peel/sleeve/workcell/stroke-01.usdc) · [Second motion replay](demo/cucumber-peel/sleeve/workcell/stroke-02.usdc)
+The closed-gripper sleeve carries a horizontal blade modeled on the outline of the 80 mm Victorinox Swiss Classic 6.7603. The selected base is 9.5 cm closer to the board and 9.8 cm lower, at 76 cm above the floor. The two USD scenes replay the recorded tool paths with newly solved joint poses. The cucumber geometry in each scene shows the surface at the start of that stroke. After installing the physics dependencies below, run `.venv/bin/python scripts/cucumber_peel/run.py prepare` once from the repository root to resolve the pinned robot, fruit and kitchen assets before opening the scenes in Isaac Sim. The two previews now display the assembled wrist camera and sleeve on the archived motion. [Hand assembly](demo/cucumber-peel/sleeve/hand-assembly.usda) · [First motion preview](demo/cucumber-peel/sleeve/workcell/stroke-01.usdc) · [Second motion preview](demo/cucumber-peel/sleeve/workcell/stroke-02.usdc)
 
 ![Old and proposed robot placements at the same blade pose](demo/cucumber-peel/sleeve/workcell/robot-posture.png)
 
 With the same historical wrenches and an assumed 180 g tool and sleeve, the estimated peak demand on the most heavily loaded joint went from 157.3% to 156.7% of its limit on stroke 1 and from 149.3% to 130.0% on stroke 2. The first stroke spent 10.8% of its intervals over a limit in the new layout, compared with 10.6% previously. These are inverse-dynamics estimates. Both setups use the original action timing. [Placement and clearance](demo/cucumber-peel/sleeve/workcell/placement.json) · [Torque comparison](demo/cucumber-peel/sleeve/workcell/placement-overview.png)
-
-### 下一步尝试什么
-
-1. 将新刀架和新底座接入 PhysX–Taichi 的切削计算，从同一个初始瓜体重跑第一刀。保持 2.0 mm 间距和原路线，对比实际刀口反力、七个关节的力矩、削皮长度、残余粘连、切下的果肉体积和计算耗时。
-2. 重点复查第一刀约 7.67 秒时第六关节的峰值，并观察刀架与变形瓜面的间隙。如果仍然超限，先在这段放慢纠偏动作，再比较同一段的切削质量和超限时间。
-3. 单刀验证后，用新装配在同一根瓜上继续逐刀采集。保留每刀的材料状态、实际脱落面积和仿真清理面积，观察在削除中段 80% 表皮的目标下，哪些角度仍容易卡住或留下窄条。
 
 ## Cucumber peeling with Isaac Sim 6.1 and Taichi
 
@@ -88,7 +115,9 @@ The first stroke is written to `outputs/cucumber-peel/stroke-001/data/`. Supply 
 | `controls.npz`, `rollout.npz` | Executed blade poses, cutting phase, contact and depth corrections, sampled particle states and bond-cut times |
 | `material-end.npz`, `lineage.npz`, `cleanup.npz` | Final material state, original particle and edge IDs, naturally detached material and simulated cleanup events |
 | `clock-history.json`, `physics-resources.csv` | Attempt wall times and step sizes, process GPU memory, device utilization and power |
-| `scene.usdc`, `demo.mp4`, `validation.json` | Isaac replay scene, two synchronized views at 50 Hz, and the first-stroke audit |
+| `scene.usdc`, `demo.mp4`, `validation.json` | Isaac replay, two presentation views at 50 Hz, per-stroke material and joint-to-blade pose checks |
+| `rgbd.npz`, `training.npz`, `training.json` | Calibrated 10 Hz observations, observation-to-control indices, measured state and expert action increments, plus a link to the raw torque streams |
+| `handoff-check.json`, `collection.md` | Material and assembly continuity for each subsequent stroke, and collection-wide coverage split by natural separation and simulated cleanup |
 
 A follow-up cut that stalls can withdraw locally if its latest measured checkpoint already contains a connected strip at least as long as the blade's front-to-back extent. The original stall, checkpoint position, new withdrawal and final separation are recorded separately. Isaac and Taichi simulate the lift under the same torque and contact limits. Each recording distinguishes the original planned axial span, the new nominal span after shortening, the measured axial distance from first blade-edge contact with the flesh to furthest contact, and the longest connected strip removed. A shorter withdrawal inherits the exact approach and cutting history. The following pass plans a new full-length route on the surviving fruit.
 

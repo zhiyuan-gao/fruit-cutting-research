@@ -1,7 +1,10 @@
 """Prepare, simulate, render and audit individual cucumber peeling strokes."""
 
 import argparse
+import fcntl
+from datetime import datetime
 import json
+from itertools import count
 import os
 from pathlib import Path
 import subprocess
@@ -12,51 +15,49 @@ ROOT = HERE.parents[1]
 SRC = str(ROOT / "src")
 sys.path.insert(0, SRC)
 os.environ["PYTHONPATH"] = SRC
-from prepare import prepare
+from pause_collection import check as check_pause, record, requested, CollectionPaused
 
 
-def render(case):
+def render(case, diagnostic=False):
     def execute(script, *args, python=sys.executable, env=None):
+        check_pause()
         subprocess.run([str(python), str(script), *map(str, args)], cwd=ROOT, env=env, check=True)
 
-    renderer = Path(
-        os.environ.get("MPM_RENDER_PYTHON", ROOT / ".cache/isaac61/bin/python")
-    ).absolute()
-    if not os.access(renderer, os.X_OK):
-        raise FileNotFoundError("Set MPM_RENDER_PYTHON to the Isaac Sim 6.1 Python executable")
     execute(HERE / "stage.py", case)
-    execute(
-        ROOT / "scripts/peeling/check_franka_cut_opening_replay.py",
-        case,
-        case / "opening-audit.json",
-    )
-    env = dict(
-        os.environ,
-        PYTHONNOUSERSITE="1",
-        PYTHONUNBUFFERED="1",
-        OMNI_KIT_ACCEPT_EULA="YES",
-    )
+    renderer = Path(os.environ.get("MPM_RENDER_PYTHON", ROOT / ".cache/isaac61/bin/python")).absolute()
+    env = dict(os.environ, PYTHONNOUSERSITE="1", PYTHONUNBUFFERED="1", OMNI_KIT_ACCEPT_EULA="YES")
     for key in ("LD_LIBRARY_PATH", "LD_PRELOAD", "PYTHONHOME"):
         env.pop(key, None)
-    for key, name in [
-        ("XDG_CACHE_HOME", "cache"),
-        ("XDG_CONFIG_HOME", "config"),
-        ("XDG_DATA_HOME", "data"),
-    ]:
+    for key, name in (("XDG_CACHE_HOME", "cache"), ("XDG_CONFIG_HOME", "config"), ("XDG_DATA_HOME", "data")):
         folder = ROOT / ".cache/renderer" / name
         folder.mkdir(parents=True, exist_ok=True)
         env[key] = str(folder)
-    execute(
-        ROOT / "scripts/peeling/franka_camera.py",
-        case / "scene.usdc",
-        python=renderer,
-        env=env,
-    )
-    execute(HERE / "movie.py", case)
-    if json.loads((case / "config.json").read_text())["stroke_id"] == 1:
-        from verify_single import verify
+    scene = case / "scene.usdc"
+    camera = ROOT / "scripts/peeling/franka_camera.py"
+    pause_args = []
+    if os.environ.get("PEEL_COLLECTION"):
+        pause_args = ["--pause-request", Path(os.environ["PEEL_COLLECTION"]) / "pause-request.json"]
 
-        verify(case)
+    def capture(*extra):
+        try:
+            execute(camera, scene, *pause_args, *extra, python=renderer, env=env)
+        except subprocess.CalledProcessError as err:
+            if err.returncode == 75 and requested():
+                raise CollectionPaused() from err
+            raise
+
+    capture("--renderer-record", case / "renderer.json")
+    if diagnostic:
+        execute(HERE / "movie.py", case, "--partial")
+        return
+    execute(ROOT / "scripts/peeling/check_franka_cut_opening_replay.py", case, case / "opening-audit.json")
+    capture("--rgbd", "--renderer-record", case / "rgbd-renderer.json")
+    from training import export
+    from verify_single import verify
+
+    export(case)
+    execute(HERE / "movie.py", case)
+    verify(case)
 
 
 def simulate(case):
@@ -72,11 +73,14 @@ def simulate(case):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=["prepare", "simulate", "render", "collect", "inspect"])
-    parser.add_argument("--output", type=Path, default=ROOT / "outputs/cucumber-peel")
+    parser.add_argument("action", choices=["prepare", "simulate", "render", "collect", "inspect", "pause"])
+    parser.add_argument("--output", type=Path)
     parser.add_argument("--reference-archive", type=Path)
+    parser.add_argument("--deadline", type=datetime.fromisoformat, help="Local or UTC stop time including its UTC offset")
     parser.add_argument("--stroke", type=int, default=1, help="Stroke to simulate or render")
-    parser.add_argument(
+    limit = parser.add_mutually_exclusive_group()
+    limit.add_argument("--until-coverage", action="store_true", help="Continue until 80%% central coverage")
+    limit.add_argument(
         "--strokes", type=int, default=1, help="Maximum number of strokes for collect"
     )
     parser.add_argument(
@@ -84,15 +88,40 @@ def main():
         action="store_true",
         help="Regenerate particle centres during inspect",
     )
+    parser.add_argument("--resume", action="store_true", help="Acknowledge a saved pause and continue collection")
     args = parser.parse_args()
-    output = args.output.resolve()
+    default_dir = "cucumber-peel"
+    output = (args.output or ROOT / "outputs" / default_dir).resolve()
     archive = args.reference_archive.resolve() if args.reference_archive else None
     os.chdir(ROOT)
+    if args.deadline:
+        if args.action != "collect" or args.deadline.utcoffset() is None:
+            parser.error("--deadline requires collect and an explicit UTC offset")
+        os.environ["PEEL_DEADLINE"] = args.deadline.isoformat()
+    if args.action == "pause":
+        record(output, request=True)
+        return
+    if args.resume and args.action != "collect":
+        parser.error("--resume requires collect")
+    if args.action == "collect":
+        output.mkdir(parents=True, exist_ok=True)
+        collection_lock = (output / "collection.lock").open("a")
+        try:
+            fcntl.flock(collection_lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            raise RuntimeError(f"A collection is already running in {output}")
+        if args.resume:
+            (output / "pause-request.json").unlink(missing_ok=True)
+            (output / "pause-status.json").unlink(missing_ok=True)
+        os.environ["PEEL_COLLECTION"] = str(output)
+        check_pause()
     if args.stroke < 1 or args.strokes < 1:
         parser.error("Stroke numbers must be positive")
 
     def data(index):
         return output / f"stroke-{index:03d}" / "data"
+
+    from prepare import prepare
 
     if args.action == "prepare":
         print(prepare(data(1), archive))
@@ -110,13 +139,24 @@ def main():
         from withdraw import extended
 
         prepare(data(1), archive)
-        for index in range(1, args.strokes + 1):
+        from continuation import verify_handoff
+        from collection_report import update
+        from check_physx_arm import check as check_robot
+
+        proof = data(1) / "robot-check.json"
+        if not proof.is_file() or json.loads(proof.read_text()).get("verified_robot_dt_s") != 0.0005:
+            check_robot(data(1))
+        indices = count(1) if args.until_coverage else range(1, args.strokes + 1)
+        for index in indices:
+            check_pause()
             case = data(index)
             if index > 1:
                 if not case.exists():
                     next_stroke(data(index - 1), case)
                 extended(case)
             while True:
+                if index > 1:
+                    verify_handoff(data(index - 1), case)
                 try:
                     summary = simulate(case)
                 except RuntimeError as err:
@@ -172,9 +212,15 @@ def main():
                     extended(case)
                     continue
                 try:
-                    if not (case / "video-check.json").exists() or (
-                        index == 1 and not (case / "validation.json").exists()
-                    ):
+                    required = ("video-check.json", "validation.json", "demo.mp4", "rgbd.npz",
+                                "training.json", "renderer.json", "rgbd-renderer.json")
+                    done = all((case / name).is_file() for name in required)
+                    if done:
+                        meta = json.loads((case / "training.json").read_text())
+                        done = meta.get("modalities") == {"fixed": "RGB-D", "wrist": "RGB-D"}
+                        if meta.get("status") == "ready":
+                            done = done and (case / "training.npz").is_file()
+                    if not done:
                         render(case)
                     else:
                         audit(case)
@@ -188,9 +234,16 @@ def main():
                     try_another_lane(data(index - 1), case)
                     continue
                 break
+            update(output, index)
             if summary["coverage_middle"] >= 0.80:
                 break
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except CollectionPaused:
+        if not os.environ.get("PEEL_COLLECTION"):
+            raise
+        record(os.environ["PEEL_COLLECTION"])
+        print("Collection paused and saved", flush=True)

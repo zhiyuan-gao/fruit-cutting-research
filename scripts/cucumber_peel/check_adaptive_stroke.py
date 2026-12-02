@@ -33,8 +33,9 @@ def check(fail_fine):
             ][n - 1]
             if n == 1:
                 (work / "state-500.npz").touch()
-            if n == 2 and fail_fine:
+            if n in (2, 3) and fail_fine:
                 end, status, failure = 800, "partial", "material_inversion"
+                np.savez(work / "controls.npz", phase=["peel"])
             elif n == 2:
                 (work / "state-1000.npz").touch()
             dump(
@@ -43,7 +44,7 @@ def check(fail_fine):
             )
             dump(work / "physics-process.json", dict(wall_s=1, exit_code=0))
 
-        with patch("adaptive_stroke.subprocess.run", side_effect=solver):
+        with patch("run.render"), patch("adaptive_stroke.subprocess.run", side_effect=solver):
             if fail_fine:
                 try:
                     run(case)
@@ -51,7 +52,8 @@ def check(fail_fine):
                     assert "inversion" in str(err)
                 else:
                     raise AssertionError("Accepted a failure at the smaller timestep")
-                assert seen == expected[:2] and not (case / "result.json").exists()
+                assert seen == expected[:2] + [(500, 4, 1000)]
+                assert not (case / "result.json").exists()
             else:
                 run(case)
                 assert seen == expected
@@ -94,7 +96,7 @@ def check_load_recovery():
             )
             dump(work / "physics-process.json", dict(wall_s=1, exit_code=0))
 
-        with patch("adaptive_stroke.subprocess.run", side_effect=solver):
+        with patch("run.render"), patch("adaptive_stroke.subprocess.run", side_effect=solver):
             run(case)
             run(case)
         assert observed == [(0, (False, False)), (1000, (True, False)), (1500, (True, True))]

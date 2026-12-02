@@ -4,7 +4,7 @@ import taichi as ti
 V=ti.types.vector(3,ti.f32)
 I=ti.types.vector(3,ti.i32)
 
-def build_mesh(verts, faces):
+def build_mesh(verts, faces, *, return_order=False):
     tri=verts[faces].astype('f4')
     lower=tri.min(1); upper=tri.max(1); centers=(lower+upper)*.5
     lo=[]; hi=[]; links=[]; ids=[]
@@ -22,7 +22,8 @@ def build_mesh(verts, faces):
             visit(sorted_ids[:mid]);visit(sorted_ids[mid:])
         links[node][2]=len(lo)
     visit(np.arange(len(faces)))
-    return np.asarray(lo,'f4'),np.asarray(hi,'f4'),np.asarray(links,'i4'),tri[ids]
+    result = np.asarray(lo,'f4'),np.asarray(hi,'f4'),np.asarray(links,'i4'),tri[ids]
+    return (*result, np.asarray(ids)) if return_order else result
 
 @ti.func
 def nearest(p, a, b, c):
@@ -58,8 +59,12 @@ def intersect(p, ray, a, b, c):
 
 @ti.data_oriented
 class Mesh:
-    def __init__(self, verts, faces):
-        lo,hi,links,tris=build_mesh(verts,faces)
+    def __init__(self, verts, faces, blade_face_count=None):
+        lo,hi,links,tris,order=build_mesh(verts,faces,return_order=True)
+        self.has_housing = blade_face_count is not None
+        if self.has_housing:
+            self.is_blade = ti.field(ti.i32, len(order))
+            self.is_blade.from_numpy((order < blade_face_count).astype("i4"))
         self.node_count=len(lo)
         self.lo=ti.Vector.field(3,ti.f32,shape=len(lo)); self.lo.from_numpy(lo)
         self.hi=ti.Vector.field(3,ti.f32,shape=len(hi)); self.hi.from_numpy(hi)

@@ -75,7 +75,7 @@ class TaichiPeel:
             self.blade=field(a['blade'],2);self.wrist=tuple(a['wrist']);self.gravity=tuple(a['gravity'])
         with np.load(src/'stroke.npz') as a:
             xyz=a['rest'].astype('f4');self.edges_np=a['edges'].astype('i4')
-            self.mesh=Mesh(a['verts'],a['faces'])
+            self.mesh=Mesh(a['verts'],a['faces'],int(a['blade_face_count']) if 'blade_face_count' in a else None)
         self.count=N=len(xyz);self.nodes=len(self.raw_anchor);self.cells=self.offset.shape[0]-1
         self.trace_inversions=trace_inversions
         self.filter_contact_first = filter_contact_first
@@ -127,6 +127,9 @@ class TaichiPeel:
         if not np.isclose(self.substeps*self.dt, 0.002, rtol=0., atol=1e-9):
             raise ValueError("Expected an integer number of substeps per 2 ms command")
         self.topology_period = max(1, round(0.000256 / self.dt))
+        if self.mesh.has_housing:
+            self.housing_contacts = ti.field(ti.i32, shape=intervals)
+            self.housing_normal_impulse = ti.field(ti.f32, shape=intervals)
         steps=intervals*self.substeps
         self.force=vec(steps);self.moment=vec(steps);self.minimum=ti.field(ti.f32,steps)
         self.energy=vec(steps,2);self.clamp=vec(steps);self.parts=vec(steps,4)
@@ -276,6 +279,11 @@ class TaichiPeel:
                 ti.atomic_add(self.fr_energy[step][2],.5*self.gamma_k*mass*u.norm_sqr()/(self.dt*self.dt))
                 jtool=jn*n+jt;e=self.edge_at(local[0]);front=e[1]-local[2]
                 at_edge=0.<=front<2.*self.radius and ti.abs(local[1]-e[0])<self.half_band
+                if ti.static(self.mesh.has_housing):
+                    at_edge = at_edge and self.mesh.is_blade[face] != 0 and self.xmin <= local[0] <= self.xmin+self.pitch*(self.blade.shape[0]-1)
+                    if self.mesh.is_blade[face] == 0:
+                        ti.atomic_add(self.housing_contacts[step//self.substeps],1)
+                        ti.atomic_add(self.housing_normal_impulse[step//self.substeps],jn)
                 raw=jtool.dot(axis);speed=rel.dot(axis)
                 if self.forward[k]<0. and speed>0. and at_edge:
                     j=ti.max(0.,-raw)

@@ -97,6 +97,30 @@ replay(
     island_filename="kitchen_island_local.usdc",
 )
 stage = Usd.Stage.Open(str(stage_path))
+if cfg.get("tool_layout") == "horizontal_sleeve":
+    # The source USD already contains the hand, both closed fingers and the tool.
+    hand = "/World/Robot/panda_hand"
+    for prim in (hand + "/Visual", hand + "/KnifeAdapter", "/World/Robot/panda_leftfinger/Visual",
+                 "/World/Robot/panda_rightfinger/Visual", "/World/Robot/Knife/Blade", "/World/Stand"):
+        stage.RemovePrim(prim)
+    model = UsdGeom.Xform.Define(stage, hand + "/MountedSleeve")
+    model.GetPrim().GetReferences().AddReference(os.path.relpath(root / cfg["tool_asset"], stage_path.parent))
+    rig = UsdGeom.Xform.Define(stage, hand + "/WristD435")
+    rig_file = root / "demo/cucumber-peel/sleeve/d435-rig.usdc"
+    rig.GetPrim().GetReferences().AddReference(os.path.relpath(rig_file, stage_path.parent))
+    if not UsdGeom.Camera.Get(stage, hand + "/WristD435/OfficialD435/RGB"):
+        raise ValueError("Missing official wrist RGB camera")
+    lo, hi = np.array(cfg["stand_bounds_world_m"])
+    stand = UsdGeom.Cube.Define(stage, "/World/Stand")
+    stand.CreateSizeAttr(1)
+    stand.AddTranslateOp().Set(Gf.Vec3d(*((lo + hi) / 2)))
+    stand.AddScaleOp().Set(Gf.Vec3f(*(hi - lo)))
+    stand.CreateDisplayColorAttr([(0.21, 0.24, 0.26)])
+    edge = stage.GetPrimAtPath(hand + "/MountedSleeve/PeelingEdgeFrame")
+    for t, pose in zip(stamps, tip):
+        mat = np.array(UsdGeom.XformCache(float(t * 1000)).GetLocalToWorldTransform(edge)).T
+        np.testing.assert_allclose(mat[:3, 3], pose[:3], atol=2e-6, rtol=0)
+        np.testing.assert_allclose(mat[:3, :3], Rotation.from_quat(np.roll(pose[3:], -1)).as_matrix(), atol=2e-6, rtol=0)
 fruit = CucumberAsset(WORLD, origins, asset_path=asset)
 center = (fruit.world.max(0) + fruit.world.min(0)) / 2
 focus = center + [0, 0, 0.035]
@@ -104,7 +128,13 @@ wide = UsdGeom.Camera.Get(stage, "/World/WorkCamera")
 close = UsdGeom.Camera.Get(stage, "/World/PeelCloseCamera")
 for cam in [wide, close]:
     cam.CreateVerticalApertureAttr(cam.GetHorizontalApertureAttr().Get() * 416 / 640)
-wide.GetOrderedXformOps()[0].Set(camera_transform(focus + [0.045, 0.395, 0.168], focus))
+if cfg.get("tool_layout") == "horizontal_sleeve":
+    wide.GetOrderedXformOps()[0].Set(camera_transform([1.40, -1.28, 1.34], [0, -0.23, 0.96]))
+    wide.CreateFocalLengthAttr(44.0)
+    wide.CreateHorizontalApertureAttr(36.0)
+    wide.CreateVerticalApertureAttr(36.0 * 416 / 640)
+else:
+    wide.GetOrderedXformOps()[0].Set(camera_transform(focus + [0.045, 0.395, 0.168], focus))
 op = close.GetOrderedXformOps()[0]
 for k, t in enumerate(stamps):
     focus = tip[k, :3] + [0.001, 0, 0.004]

@@ -18,8 +18,8 @@ def blade_contact_span_mm(controls):
     return 1000 * float(z[0] - z.min()) if len(z) else None
 
 
-def planned_cut_span_mm(case):
-    """Axial distance between nominal skin entry and exit, interpolated at zero depth."""
+def planned_crossings(case):
+    """Nominal skin entry and exit z coordinates in the longitudinal solver frame."""
     with np.load(case / "plan.npz") as plan:
         z, depth = plan["xyz_m"][:, 2], plan["depth_m"]
         inside = depth > 0
@@ -29,7 +29,12 @@ def planned_cut_span_mm(case):
             crossings.append(z[i] + fraction * (z[i + 1] - z[i]))
         if len(crossings) < 2:
             raise ValueError("The nominal peel has no measurable entry-to-exit surface span")
-        return 1000 * (max(crossings) - min(crossings))
+        return max(crossings), min(crossings)
+
+
+def planned_cut_span_mm(case):
+    entry, exit_z = planned_crossings(case)
+    return 1000 * (entry - exit_z)
 
 
 def mesh_points(mesh, transforms, fruit):

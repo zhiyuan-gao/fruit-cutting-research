@@ -128,6 +128,8 @@ def retry_raised_rind(case, attempt):
         data.mkdir(parents=True)
         for key in ("initial.npz", "material-start.npz", "lineage.npz"):
             os.link(case / key, data / key)
+        if (case / "kitchen-heights.npz").is_file():
+            os.link(case / "kitchen-heights.npz", data / "kitchen-heights.npz")
         if (case / "route-screen.json").is_file():
             os.link(case / "route-screen.json", data / "route-screen.json")
         if (case.parent / "reference.json").exists():

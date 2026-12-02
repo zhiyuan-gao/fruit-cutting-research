@@ -34,7 +34,7 @@ def collision_checker(panda, case, ref):
     for lo, hi in [
         ([-0.30257, -0.13000, 0.82355], [0.30015, 0.13, 0.84769]),
         ([-0.57482, -0.38068, -0.03468], [0.57482, 0.38068, 0.82378]),
-        ([-0.19994, -0.78010, -0.00023], [0.19994, -0.37990, 0.85823]),
+        ref.get("stand_bounds_world_m", ([-0.19994, -0.78010, -0.00023], [0.19994, -0.37990, 0.85823])),
     ]:
         lo, hi = np.array(lo), np.array(hi)
         boards.append(fcl.CollisionObject(fcl.Box(*(hi - lo)), fcl.Transform((lo + hi) / 2)))
@@ -358,6 +358,8 @@ def retry_stalled(case, attempt):
             "material-start.npz",
         ):
             os.link(case / name, data / name)
+        if (case / "kitchen-heights.npz").is_file():
+            os.link(case / "kitchen-heights.npz", data / "kitchen-heights.npz")
         if (case / "route-screen.json").is_file():
             os.link(case / "route-screen.json", data / "route-screen.json")
         loadfile = attempt / "joint-torques.npz"

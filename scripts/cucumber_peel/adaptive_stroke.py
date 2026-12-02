@@ -5,6 +5,7 @@ import numpy as np
 import json
 import os
 from pathlib import Path
+from pause_collection import check as check_pause
 import subprocess
 import sys
 
@@ -82,6 +83,7 @@ def _run_locked(case):
     env = dict(os.environ, PEEL_SAVE_EXIT_STATE="1", OPENBLAS_NUM_THREADS="1", OMP_NUM_THREADS="2")
     monitor = here / "monitor.py"
     for number in range(1, 2 * config["intervals"] + 4):
+        check_pause()
         work = attempts / f"{number:03d}" / "data"
         work.mkdir(parents=True, exist_ok=True)
         for name in ("initial.npz", "lineage.npz", "stroke.npz", "plan.npz", "material-start.npz"):
@@ -160,6 +162,18 @@ def _run_locked(case):
                 total_process_s=sum(h["process_wall_s"] for h in history),
             ),
         )
+        check_pause()
+        if result["status"] == "paused":
+            if not (work / f"state-{end}.npz").is_file():
+                raise RuntimeError("Missing cooperative pause checkpoint")
+            parent, start = work, end
+            if factor > 1 and stop is not None and end >= stop:
+                factor, stop = 1, None
+            continue
+        if (result["status"] == "partial" or overspeed) and not (work / "partial-video.json").exists():
+            from run import render
+            if end > 0:
+                render(work, diagnostic=True)
         if overspeed and speed_guard is None:
             with np.load(work / "joint-torques.npz") as joints:
                 ratio = joints["peak_velocity_ratio"]

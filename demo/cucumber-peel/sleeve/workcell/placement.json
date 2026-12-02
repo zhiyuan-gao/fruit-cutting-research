@@ -1,5 +1,6 @@
 {
   "model": "../panda-horizontal-blade.usdc",
+  "replay_tool_model": "../hand-assembly.usda",
   "source_strokes": [
     "demo/cucumber-peel/feedback/stroke-001/data",
     "demo/cucumber-peel/feedback/stroke-002/data"

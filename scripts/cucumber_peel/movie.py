@@ -22,7 +22,7 @@ class Clip:
     def __init__(self, folder):
         self.folder = folder
         cfg = json.loads((folder / "config.json").read_text())
-        self.name = f"{cfg['spacing_mm']:.1f} 毫米   ·   {cfg['particles']:,} 个粒子"
+        self.name = f"第 {cfg['stroke_id']} 刀 · {cfg['spacing_mm']:.1f} 毫米   ·   {cfg['particles']:,} 个粒子"
         self.result = json.loads((folder / "result.json").read_text())
         with np.load(folder / "trajectory.npz") as s:
             self.stamps = s["sample_s"]
@@ -161,10 +161,11 @@ def encode(clips, path, stamps):
 if __name__ == "__main__":
     case = Path(sys.argv[1])
     clip = Clip(case)
-    result = encode([clip], case / "demo.mp4", clip.stamps)
+    partial = "--partial" in sys.argv
+    if partial:
+        clip.name += " · 未采纳轨迹"
+    result = encode([clip], case / ("partial.mp4" if partial else "demo.mp4"), clip.stamps)
     start = json.loads((case / "render-start.json").read_text())["monotonic_s"]
     result["render_pipeline_s"] = time.monotonic() - start
-    (case / "video-check.json").write_text(json.dumps(result, indent=2) + "\n")
-    from recording_audit import audit
-
-    audit(case)
+    report = "partial-video.json" if partial else "video-check.json"
+    (case / report).write_text(json.dumps(result, indent=2) + "\n")

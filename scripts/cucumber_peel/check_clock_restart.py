@@ -8,6 +8,7 @@ import sys
 import tempfile
 import numpy as np
 from material import dump
+from pause_collection import check as check_pause
 
 
 def check(case):
@@ -22,9 +23,10 @@ def check(case):
             raise ValueError("No accepted 1 s regular-timestep checkpoint in the stroke ancestry")
         work = (work / launch["parent"]).resolve()
     here = Path(__file__).resolve().parent
-    with tempfile.TemporaryDirectory(prefix="peel-clock-restart-") as tmp:
+    with tempfile.TemporaryDirectory(dir=case, prefix="peel-clock-restart-") as tmp:
         parent = work
         for start, end, factor in [(500, 510, 2), (510, 520, 1)]:
+            check_pause()
             dest = Path(tmp) / str(factor) / "data"
             dest.mkdir(parents=True)
             for name in ["initial.npz", "stroke.npz", "lineage.npz", "plan.npz"]:
@@ -56,6 +58,7 @@ def check(case):
                         OMP_NUM_THREADS="2",
                     ),
                 )
+            check_pause()
             if proc.returncode:
                 raise RuntimeError((dest / "physics.log").read_text()[-5000:])
             result = json.loads((dest / "result.json").read_text())
@@ -76,6 +79,9 @@ def check(case):
             ):
                 for key in ("commanded_Nm", "applied_Nm", "measured_projected_Nm"):
                     np.testing.assert_array_equal(old[key][:start], new[key][:start])
+            with np.load(parent / "controls.npz") as old, np.load(dest / "controls.npz") as new:
+                if "target_quat_xyzw" in old:
+                    np.testing.assert_array_equal(old["target_quat_xyzw"][:start+1], new["target_quat_xyzw"][:start+1])
             parent = dest
         dump(
             case / "clock-restart-check.json",

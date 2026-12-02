@@ -11,7 +11,8 @@ import numpy as np
 from scipy.spatial.transform import Rotation
 
 from continuation import end_material
-from material import BASE, dump
+from material import dump
+from support import for_case
 
 
 def settled_material(case, intervals=12):
@@ -44,7 +45,7 @@ def settled_material(case, intervals=12):
             intervals,
             trace_inversions=True,
             cut_stencil=True,
-            support_map=BASE / "kitchen-heights.npz",
+            support_map=for_case(case),
             compensated_advection=True,
         )
         with np.load(checkpoint) as saved:

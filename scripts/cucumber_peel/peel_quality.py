@@ -44,10 +44,10 @@ def measure(case):
         largest_component_with_particle_over_1m=0,
     )
     if config.get("detached_support"):
-        from support import clearance
+        from support import clearance, for_case
 
         with (
-            np.load(BASE / "kitchen-heights.npz") as grid,
+            np.load(for_case(case)) as grid,
             np.load(case / "initial.npz") as physics,
         ):
             floor = dict(grid)

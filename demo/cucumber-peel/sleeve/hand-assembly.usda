@@ -1,0 +1,17 @@
+#usda 1.0
+(
+    defaultPrim = "HandAssembly"
+    metersPerUnit = 1
+    upAxis = "Z"
+)
+
+def Xform "HandAssembly" (
+    prepend references = @./panda-horizontal-blade-d435.usdc@
+)
+{
+    def Xform "WristD435" (
+        prepend references = @./d435-rig.usdc@
+    )
+    {
+    }
+}

@@ -1,10 +1,8 @@
 """Cross-check an exported single-stroke replay against its material and torque logs."""
 
 import csv
-import os
 import json
 from importlib.metadata import version
-import subprocess
 from pathlib import Path
 import sys
 import numpy as np
@@ -27,12 +25,17 @@ def compare_recorded_prefix(case, prefix, regular_substeps):
         ("joint-torques.npz", ["commanded_Nm", "applied_Nm", "measured_projected_Nm"], step),
     ]:
         with np.load(source / file) as old, np.load(case / file) as new:
+            if file == "controls.npz" and "target_quat_xyzw" in old:
+                fields = [*fields, "target_quat_xyzw", "planned_xyz_m"]
             for key in fields:
                 np.testing.assert_array_equal(old[key][:count], new[key][:count])
     with np.load(source / "rollout.npz") as old, np.load(case / "rollout.npz") as new:
-        frames = int(np.sum(old["idx"] <= step))
+        # A pause can land between the 50 Hz material frames. Its terminal
+        # preview remains in the checkpoint, outside the regular resumed stream.
+        mask = (old["idx"] <= step) & ((old["idx"] % 10 == 0) | np.isin(old["idx"], new["idx"]))
+        frames = int(mask.sum())
         for key in ["idx", "particles", "sample_pieces"]:
-            np.testing.assert_array_equal(old[key][:frames], new[key][:frames])
+            np.testing.assert_array_equal(old[key][mask], new[key][:frames])
         a, b = old["break_tick"], new["break_tick"]
         end = step * regular_substeps
         np.testing.assert_array_equal(np.where(a <= end, a, 0), np.where(b <= end, b, 0))
@@ -69,9 +72,11 @@ def verify(case):
     summary = read(case, "stroke-summary.json")
     clock = read(case, "clock-history.json")
     assert result["status"] == "complete" and result["blade_clearance_confirmed"]
-    assert result["min_J"] > 0 and result["pulp_entry"] is not None
+    assert result["min_J"] > 0
+    if cfg["stroke_id"] == 1:
+        assert result["pulp_entry"] is not None
     assert mesh["frames"] == video["frames"] == quality["frame_count"]
-    assert video["last_sim_s"] == result["valid_sim_s"]
+    np.testing.assert_allclose(video["last_sim_s"], result["valid_sim_s"], rtol=0, atol=1e-10)
     assert not any(v["frames_over_threshold"] for v in mesh["all_frames"].values())
     assert quality["intact_skin_neighbor_audit"]["first_time_over_5x_spacing_s"] is None
     with np.load(case / "stroke.npz") as s, np.load(case / "material-end.npz") as m:
@@ -106,20 +111,32 @@ def verify(case):
         np.testing.assert_array_equal(joint["time_s"][1:], joint["interval_end_s"])
         assert joint["applied_Nm"].shape == (result["completed_intervals"], 4, 7)
         assert np.isfinite(joint["commanded_Nm"]).all() and np.isfinite(joint["applied_Nm"]).all()
+        from panda import Panda
+        from scipy.spatial.transform import Rotation
+        robot = Panda(case.parent / "reference.npz")
+        tool = joint["links"][:, joint["body_names"].tolist().index("Knife")]
+        fk = np.stack([robot.forward(q)[-1] @ robot.tool for q in joint["q_rad"]])
+        fk_mm = 1000 * np.linalg.norm(fk[:, :3, 3] - tool[:, :3], axis=1).max()
+        fk_rad = (Rotation.from_matrix(fk[:, :3, :3]).inv() *
+                  Rotation.from_quat(np.roll(tool[:, 3:], -1, axis=1))).magnitude().max()
+        if fk_mm > 0.01 or fk_rad > 1e-4:
+            raise ValueError(f"Measured joints disagree with recorded blade pose: {fk_mm} mm, {fk_rad} rad")
         # The longest bridge in the original first stroke, identified in original particle coordinates.
-        with np.load(case / "lineage.npz") as lineage:
-            match = np.all(np.sort(lineage["pids"][edges], axis=1) == [50848, 50976], axis=1)
-        (bridge,) = np.flatnonzero(match)
-        idx = r["idx"]
-        tick = int(r["break_tick"][bridge])
-        keep = (idx * cfg["substeps_per_interval"] < tick) if tick else np.ones(len(idx), bool)
-        x = r["particles"][:, edges[bridge]]
-        old_pair = dict(
-            original_ids=[50848, 50976],
-            cut_at_s=tick * cfg["dt_s"] if tick else None,
-            max_mm_while_intact=1000
-            * float(np.max(np.linalg.norm(x[keep, 1] - x[keep, 0], axis=1))),
-        )
+        old_pair = None
+        if cfg["stroke_id"] == 1:
+            with np.load(case / "lineage.npz") as lineage:
+                match = np.all(np.sort(lineage["pids"][edges], axis=1) == [50848, 50976], axis=1)
+            (bridge,) = np.flatnonzero(match)
+            idx = r["idx"]
+            tick = int(r["break_tick"][bridge])
+            keep = (idx * cfg["substeps_per_interval"] < tick) if tick else np.ones(len(idx), bool)
+            x = r["particles"][:, edges[bridge]]
+            old_pair = dict(
+                original_ids=[50848, 50976],
+                cut_at_s=tick * cfg["dt_s"] if tick else None,
+                max_mm_while_intact=1000
+                * float(np.max(np.linalg.norm(x[keep, 1] - x[keep, 0], axis=1))),
+            )
     checks = []
     with np.load(case / "initial.npz") as initial:
         original = initial["index"]
@@ -155,25 +172,21 @@ def verify(case):
         final_tether_lengths_mm=tether_lengths,
         all_frames=mesh["all_frames"],
         previous_worst_bond=old_pair,
+        max_fk_error_mm=float(fk_mm), max_fk_error_deg=float(np.rad2deg(fk_rad)),
         checkpoint_checks=checks,
         clock_attempts=clock["attempts"],
     )
-    render_env = Path(os.environ.get("MPM_RENDER_PYTHON", Path.cwd() / ".cache/isaac61/bin/python"))
-    if render_env.exists():
-        render_version = subprocess.check_output(
-            [
-                str(render_env),
-                "-c",
-                "from importlib.metadata import version;print(version('isaacsim'))",
-            ],
-            text=True,
-        ).strip()
-        report["software"] = dict(
-            material_taichi=version("taichi"),
-            robot_isaac_physx=render_version,
-            isaac_rtx_renderer=render_version,
-        )
-    if not (case / "clock-restart-check.json").exists():
+    renderer = read(case, "renderer.json")
+    physics_file = (case / "result.json").resolve().with_name("physx-version.json")
+    physics_version = json.loads(physics_file.read_text())["isaac_sim"] if physics_file.exists() else None
+    assert renderer["isaac_sim"].startswith("6.1.")
+    if physics_version is not None:
+        assert renderer["isaac_sim"] == physics_version
+    assert renderer["frames"] == video["frames"]
+    rgbd = read(case, "rgbd-renderer.json")
+    assert rgbd["isaac_sim"] == renderer["isaac_sim"] and rgbd["frames"] == read(case, "training.json")["camera_frames"]
+    report["software"] = dict(material_taichi=version("taichi"), robot_isaac_physx=physics_version, isaac_rtx_renderer=renderer["isaac_sim"])
+    if cfg["stroke_id"] == 1 and not (case / "clock-restart-check.json").exists():
         from check_clock_restart import check
 
         check(case)

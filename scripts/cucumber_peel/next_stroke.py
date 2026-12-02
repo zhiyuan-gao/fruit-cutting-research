@@ -2,6 +2,7 @@
 
 from pathlib import Path
 import json
+import shutil
 import tempfile
 import time
 import subprocess
@@ -74,10 +75,11 @@ def surface_profile(surface, live, current, rest_world, angle, tr, zgrid, plane_
     )
 
 
-def make_reference(surface, live, current, rest_world, angle, tr, folder, inset_caps=False):
+def make_reference(surface, live, current, rest_world, angle, tr, folder, inset_caps=False, assembly_reference=None):
     with np.load(BASE / "plan.npz") as z:
         base = dict(z)
-    with np.load(BASE / "reference.npz") as z:
+    reference = assembly_reference or BASE / "reference.npz"
+    with np.load(reference) as z:
         ref = dict(z)
     end = (
         np.searchsorted(
@@ -161,8 +163,28 @@ def make_reference(surface, live, current, rest_world, angle, tr, folder, inset_
     rot = Rotation.from_euler("z", roll) * Rotation.from_rotvec(angles[:, None] * [1.0, 0.0, 0.0])
     worldxyz = WORLD.apply(xyz) + ref["origin"]
     worldrot = WORLD * rot
-    panda = Panda(BASE / "reference.npz")
-    q = np.array([panda.ik(seed, pos, rot) for seed, pos, rot in zip(ref["q"], worldxyz, worldrot)])
+    panda = Panda(reference)
+    if assembly_reference is None:
+        q = np.array([panda.ik(seed, pos, ori) for seed, pos, ori in zip(ref["q"], worldxyz, worldrot)])
+    else:
+        # Match the elbow to the preceding cut at the middle of the lane.
+        mid = len(xyz) // 2
+        with np.load(assembly_reference.parent / "data/plan.npz") as parent_plan:
+            seed_idx = np.argmin(abs(parent_plan["xyz_m"][:, 2] - xyz[mid, 2]))
+        with np.load(assembly_reference) as parent_ref:
+            seed = parent_ref["q"][seed_idx]
+        # Try the inherited elbow first, then the same local null direction as
+        # the load-aware posture search if a joint would run into its stop.
+        anchor = panda.ik(seed, worldxyz[mid], worldrot[mid])
+        null = np.linalg.svd(panda.geometry(anchor)[1])[2][-1]
+        q = np.empty((len(xyz), 7))
+        for shift in (0.0, -0.16, 0.16, -0.32, 0.32, -0.64, 0.64):
+            q[mid] = panda.ik(anchor + shift * null, worldxyz[mid], worldrot[mid])
+            for step in (1, -1):
+                for i in range(mid + step, len(q) if step == 1 else -1, step):
+                    q[i] = panda.ik(q[i-step], worldxyz[i], worldrot[i])
+            if np.all(q >= panda.limits[:, 0] + .02) and np.all(q <= panda.limits[:, 1] - .02):
+                break
     lim = ref["q_limits"]
     dt = 0.002
     if np.any((q < panda.limits[:, 0]) | (q > panda.limits[:, 1])):
@@ -319,6 +341,9 @@ def prepare_angle(previous, target, *, inset_caps=None, excluded=(), angle=None,
         end = dict(e)
     with np.load(previous / "stroke.npz") as p:
         oldedges = p["edges"]
+        tool = {key: p[key] for key in ("verts", "faces", "edge", "blade_face_count", "tool_mass_kg",
+                                        "tool_com_m", "tool_inertia_kg_m2") if key in p}
+    sleeve = cfg.get("tool_layout") == "horizontal_sleeve"
     ids = oldids[keep]
     live = np.zeros(len(full["rest"]), bool)
     live[ids] = True
@@ -351,7 +376,8 @@ def prepare_angle(previous, target, *, inset_caps=None, excluded=(), angle=None,
         case = stage / "data"
         case.mkdir(parents=True)
         trace, phase, nomratio = make_reference(
-            surf, live, current, rest_world, ang, tr, case, inset_caps
+            surf, live, current, rest_world, ang, tr, case, inset_caps,
+            assembly_reference=previous.parent / "reference.npz" if sleeve else None,
         )
         edgekeep = (end["broken"] == 0) & keep[oldedges].all(axis=1)
         eids = olde[edgekeep]
@@ -364,15 +390,17 @@ def prepare_angle(previous, target, *, inset_caps=None, excluded=(), angle=None,
             rest=rest_world[ids],
             skin=full["skin"][ids],
             edges=edges,
-            verts=full["verts"],
-            faces=full["faces"],
-            edge=full["edge"],
+            **tool,
             depths=full["depths"][ids],
             trace=trace,
             phase=phase,
         )
         with np.load(BASE / "initial.npz") as z:
             grid = dict(z)
+        if sleeve:
+            with np.load(previous / "initial.npz") as prior:
+                grid.update({key: prior[key] for key in ("blade", "xmin", "wrist")})
+            shutil.copyfile(previous / "kitchen-heights.npz", case / "kitchen-heights.npz")
         seq = grid["index_cells"]
         counts = np.diff(grid["offsets"])
         mask = live[seq]

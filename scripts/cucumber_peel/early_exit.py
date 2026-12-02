@@ -8,7 +8,7 @@ import tempfile
 import numpy as np
 from scipy.spatial.transform import Rotation
 
-from geometry import planned_cut_span_mm
+from geometry import planned_cut_span_mm, planned_crossings
 from material import dump, removed_mask
 from panda import Panda
 from posture import collision_checker
@@ -94,6 +94,8 @@ def build(case, attempt, destination, final_case, archived_case):
         os.link(case / name, destination / name)
     if (case / "material-start.npz").is_file():
         os.link(case / "material-start.npz", destination / "material-start.npz")
+    if (case / "kitchen-heights.npz").is_file():
+        os.link(case / "kitchen-heights.npz", destination / "kitchen-heights.npz")
     if (case / "route-screen.json").is_file():
         os.link(case / "route-screen.json", destination / "route-screen.json")
     if (case.parent / "reference.json").exists():
@@ -134,6 +136,7 @@ def build(case, attempt, destination, final_case, archived_case):
             reason=reason,
             furthest_inverted_point_from_edge_mm=local_distance,
             original_planned_span_mm=planned_cut_span_mm(case),
+            original_exit_z_m=planned_crossings(case)[1],
             interruption_time_s=result["valid_sim_s"],
             interruption_z_m=stalled_z,
             withdrawal_checkpoint_s=step * config["control_s"],
@@ -151,8 +154,8 @@ def build(case, attempt, destination, final_case, archived_case):
         from prepare import sha
 
         original = json.loads(manifest.read_text())
-        dump(destination.parent / manifest.name, dict(
-            seed=original["seed"], sha256={k: sha(destination / k) for k in original["sha256"]},
+        dump(destination.parent / manifest.name, dict(original,
+            sha256={k: sha(destination / k) for k in original["sha256"]},
             withdrawal_source=os.path.relpath(archived_case, final_case.parent),
         ))
     if source.is_relative_to(case.parent):

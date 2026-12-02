@@ -95,6 +95,7 @@ def integrate(conn):
 
     case, reference, qinit = conn.recv()
     cfg = json.loads((Path(case) / "config.json").read_text())
+    (Path(case) / "physx-version.json").write_text(json.dumps({"isaac_sim": installed}) + "\n")
     guard_start = cfg.get("limit_tracking_from_s")
     with np.load(reference) as ref:
         speed_limits = ref["q_limits"]

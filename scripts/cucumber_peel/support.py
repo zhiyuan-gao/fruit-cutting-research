@@ -44,13 +44,29 @@ def rasterize(surface, triangles, origin, pitch):
                     surface[i, j] = max(surface[i, j], height)
 
 
+def for_case(case):
+    local = (case / "stroke.npz").resolve().with_name("kitchen-heights.npz")
+    return local if local.exists() else ROOT / "configs/cucumber-peel/kitchen-heights.npz"
+
+
 def bake(scene, reference, output):
     stage = Usd.Stage.Open(str(scene))
     cache = UsdGeom.XformCache()
     with np.load(reference) as data:
         world_origin = data["origin"]
     tops = []
-    for path in ("/World/Board", "/World/Island", "/World/Stand"):
+    cube = UsdGeom.Cube.Get(stage, "/World/RobotStand")
+    paths = ["/World/Board", "/World/Island"]
+    if cube:
+        h = cube.GetSizeAttr().Get() / 2
+        corners = np.array([[-h,-h,h], [h,-h,h], [h,h,h], [-h,h,h]])
+        mat = np.asarray(cache.GetLocalToWorldTransform(cube.GetPrim()))
+        world = corners @ mat[:3, :3] + mat[3, :3]
+        points = WORLD.inv().apply(world - world_origin)
+        tops.append(points[[[0,1,2], [0,2,3]]])
+    else:
+        paths.append("/World/Stand")
+    for path in paths:
         meshes = [
             prim for prim in Usd.PrimRange(stage.GetPrimAtPath(path)) if prim.IsA(UsdGeom.Mesh)
         ]

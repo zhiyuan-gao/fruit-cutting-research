@@ -118,12 +118,19 @@ def prepare(case, archive=None):
             from first_shoulder import build as plan_shoulder
 
             plan_shoulder(data)
+            from sleeve_first import install
+
+            install(data)
             stroke.rename(case.parent)
     derived = case.parent / "derived-inputs.json"
     if derived.exists():
         manifest = json.loads(derived.read_text())
         if manifest["seed"] != sha(SEED / "inputs.sha256.json"):
             raise ValueError("Derived stroke belongs to another seed")
+        if "tool_asset_sha256" in manifest:
+            config = json.loads((case / "config.json").read_text())
+            if sha(ROOT / config["tool_asset"]) != manifest["tool_asset_sha256"]:
+                raise ValueError("The sleeve asset no longer matches this collection")
         for name, expected in manifest["sha256"].items():
             if sha(case / name) != expected:
                 raise ValueError(f"Changed derived input {name}")

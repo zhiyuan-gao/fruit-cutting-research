@@ -8,6 +8,7 @@ import time
 import numpy as np
 from scipy.sparse import coo_matrix
 from scipy.sparse.csgraph import connected_components
+from pause_collection import requested
 from arm import Arm
 from continuation import start_material, end_material
 from mpm_cutting.taichi_solver import TaichiPeel
@@ -39,9 +40,10 @@ def run(case, parent=None, resume_step=0, factor=1, stop_step=None):
     init = time.monotonic()
     support_map = None
     if cfg.get("detached_support", False):
-        support_map = (
-            Path(__file__).resolve().parents[2] / "configs/cucumber-peel/kitchen-heights.npz"
-        )
+        from support import for_case
+        support_map = for_case(case)
+        if cfg.get("tool_layout") == "horizontal_sleeve" and support_map.parent.name != "data":
+            raise ValueError("Missing support heights for the selected lower stand")
         with np.load(support_map) as surface, np.load(case.parent / "reference.npz") as reference:
             np.testing.assert_array_equal(surface["solver_origin_world_m"], reference["origin"])
     sim = TaichiPeel(
@@ -150,6 +152,8 @@ def run(case, parent=None, resume_step=0, factor=1, stop_step=None):
     cleared = False
     exit_clock = cfg.get("nominal_exit_s", end)
     prefix_wall = 0.0
+    deadline_pause = False
+    prefix_target_quat = None
     if parent is not None:
         (
             geom,
@@ -177,6 +181,11 @@ def run(case, parent=None, resume_step=0, factor=1, stop_step=None):
         clear_count = getattr(recovery, "checkpoint_clear_count", 0)
         steps = resume_step
         pos = point_frames[-1]
+        if ids[-1] % 10:
+            # Off-grid pause frames are terminal previews, not regular 50 Hz samples.
+            ids.pop()
+            point_frames.pop()
+            label_frames.pop()
         wrench = wrenches[-1]
         p0, r0 = robot.pose()
         if controlled:
@@ -193,6 +202,10 @@ def run(case, parent=None, resume_step=0, factor=1, stop_step=None):
                 )
                 phase[ran] = prev["phase"][ran]
                 robot.target[ran] = prev["planned_xyz_m"][ran]
+                if "target_quat_xyzw" in prev:
+                    prefix_target_quat = prev["target_quat_xyzw"][ran]
+                else:
+                    prefix_target_quat = np.full((resume_step + 1, 4), np.nan)
                 progress, rates, loads, relief = [
                     list(prev[k][ran])
                     for k in ("nominal_sample", "feed_ratio", "last_torque_usage", "load_relief_m")
@@ -373,7 +386,10 @@ def run(case, parent=None, resume_step=0, factor=1, stop_step=None):
             label_frames.append(sim.labels.copy())
         p0, r0 = p1, r1
         steps = i
+        deadline_pause = requested()
         if os.environ.get("PEEL_SAVE_EXIT_STATE") and (
+            deadline_pause
+            or
             i % checkpoint_intervals == 0
             or i in (3400, 3550, 3620, 3670)
             or i == n
@@ -459,7 +475,7 @@ def run(case, parent=None, resume_step=0, factor=1, stop_step=None):
             failure = "mechanical feed stalled at the current cutting load"
             print(failure, feed.state(), flush=True)
             break
-        if cleared:
+        if cleared or deadline_pause:
             break
     complete = (cleared or (not controlled and steps == n)) and failure is None
     pause = (
@@ -469,11 +485,11 @@ def run(case, parent=None, resume_step=0, factor=1, stop_step=None):
         and failure is None
         and not complete
     )
-    if controlled and not complete and not pause and failure is None:
+    if controlled and not complete and not pause and not deadline_pause and failure is None:
         failure = "mechanical feed exceeded allocated command horizon"
     sim.sync()
     done = time.monotonic()
-    if complete:
+    if complete or deadline_pause:
         end_material(case, sim, steps)
     if steps != ids[-1] and steps:
         ids.append(steps)
@@ -511,13 +527,28 @@ def run(case, parent=None, resume_step=0, factor=1, stop_step=None):
         solver_origin_world_m=robot.origin,
     )
     np.savez_compressed(case / "joint-torques.npz", **dynamics)
+    housing = {}
+    if sim.mesh.has_housing:
+        housing = {
+            "housing_substep_particle_contacts": sim.housing_contacts.to_numpy()[:steps],
+            "housing_normal_impulse_Ns": sim.housing_normal_impulse.to_numpy()[:steps],
+        }
+        if parent is not None:
+            with np.load(parent / "controls.npz") as previous:
+                for key, values in housing.items():
+                    values[:resume_step] = previous[key][:resume_step]
+    target_quat = robot.rot[: steps + 1].as_quat()
+    if prefix_target_quat is not None:
+        target_quat[:len(prefix_target_quat)] = prefix_target_quat
     np.savez_compressed(
         case / "controls.npz",
+        **housing,
         executed_trace=geom,
         phase=phase[: steps + 1],
         edge_body_pulp_contacts=contacts,
         active_edge_pulp_contacts=edge_contacts,
         planned_xyz_m=robot.target[: steps + 1],
+        target_quat_xyzw=target_quat,
         nominal_sample=progress,
         feed_ratio=rates,
         last_torque_usage=loads,
@@ -547,7 +578,7 @@ def run(case, parent=None, resume_step=0, factor=1, stop_step=None):
             trace=np.c_[times[1 : steps + 1], np.asarray(wrenches).reshape(-1, 6), js],
         )
     result = dict(
-        status="complete" if complete else ("checkpoint" if pause else "partial"),
+        status="complete" if complete else ("paused" if deadline_pause and not failure else ("checkpoint" if pause else "partial")),
         failure=failure,
         failure_kind=failure_kind,
         requested_intervals=n,
