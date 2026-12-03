@@ -1,4 +1,4 @@
-"""One expert stroke with an Isaac Sim 5.1 Panda and geometric skin removal."""
+"""Run one expert stroke or a continuous eight-stroke episode with a PhysX Panda."""
 
 import argparse
 import json
@@ -14,7 +14,7 @@ EXPERT = ROOT / "configs/avocado-peel"
 sys.path[:0] = [str(ROOT / "scripts/cucumber_peel"), str(ROOT / "scripts/peeling")]
 
 
-def simulate(dest):
+def simulate(dest, sequence=False):
     import omni.kit.app
     from panda import Panda
     from physx_robot import make_stage, SUBSTEP
@@ -25,9 +25,13 @@ def simulate(dest):
         manager.set_extension_enabled_immediate(name, True)
 
     panda = Panda(EXPERT / "reference.npz")
-    with np.load(EXPERT / "reference.npz") as reference:
-        target = reference["q"]
-        times = reference["time_s"]
+    if sequence:
+        from sequence import targets
+        target, times, angles, chapters = targets()
+    else:
+        with np.load(EXPERT / "reference.npz") as reference:
+            target = reference["q"]
+            times = reference["time_s"]
     dt = float(times[1] - times[0])
     substeps = round(dt / SUBSTEP)
     np.testing.assert_allclose(np.diff(times), substeps * SUBSTEP, atol=1e-10)
@@ -78,19 +82,28 @@ def simulate(dest):
     np.savez_compressed(dest / "control.npz", time_s=times, joint_position_rad=q,
                         joint_velocity_rad_s=velocities, body_names=panda.names, links_world=poses,
                         action_time_s=times[:-1], action_target_joint_rad=target[1:])
-    print("PhysX completed one stroke:", len(q) - 1, "control intervals", flush=True)
+    if sequence:
+        np.savez_compressed(dest / "sequence.npz", fruit_angle_rad=angles, chapter_indices=chapters)
+    print("PhysX completed", len(q) - 1, "control intervals", flush=True)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("phase", choices=("simulate", "render"))
     parser.add_argument("output", type=Path)
+    parser.add_argument("--eight", action="store_true", help="Run eight strokes in one episode")
+    parser.add_argument("--chapter", type=int, choices=range(1, 9), help="Render one chapter of --eight")
     args = parser.parse_args()
+    if (args.phase == "render" and args.eight) != (args.chapter is not None):
+        parser.error("--chapter is required only when rendering with --eight")
     path = args.output.resolve()
     path.mkdir(parents=True, exist_ok=True)
+    if args.phase == "render" and args.eight != (path / "sequence.npz").is_file():
+        parser.error("Render with --eight --chapter N for an eight-stroke episode only")
     artifact = "control.npz" if args.phase == "simulate" else "rgbd.npz"
-    if (path / artifact).exists():
-        parser.error(f"{path / artifact} already exists. Use a fresh output directory.")
+    artifact_dir = path / f"stroke-{args.chapter:02d}" if args.chapter else path
+    if (artifact_dir / artifact).exists():
+        parser.error(f"{artifact_dir / artifact} already exists. Use a fresh output directory.")
     sys.argv = sys.argv[:1]
     build = Path("/isaac-sim/VERSION").read_text().strip()
     if not build.startswith("5.1."):
@@ -103,11 +116,11 @@ def main():
         experience=str(Path(os.environ["EXP_PATH"]) / "isaacsim.exp.base.python.kit"),
     )
     if args.phase == "simulate":
-        simulate(path)
+        simulate(path, args.eight)
         (path / "isaac.json").write_text(json.dumps({"isaac_sim": build}) + "\n")
     else:
         from scene import capture
-        capture(app, path)
+        capture(app, path, args.chapter)
     sys.stdout.flush()
     sys.stderr.flush()
     os._exit(0)
