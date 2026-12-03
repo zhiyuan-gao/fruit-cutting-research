@@ -127,9 +127,12 @@ class Panda:
                 I,
             )
         with np.load(case / "stroke.npz") as data:
-            mesh = trimesh.Trimesh(data["verts"], data["faces"], process=False)
-        mesh.density = 0.18 / mesh.volume
-        props["Knife"] = (0.18, mesh.center_mass, mesh.moment_inertia)
+            if "tool_mass_kg" in data:
+                props["Knife"] = (float(data["tool_mass_kg"]), data["tool_com_m"], data["tool_inertia_kg_m2"])
+            else:
+                mesh = trimesh.Trimesh(data["verts"], data["faces"], process=False)
+                mesh.density = 0.18 / mesh.volume
+                props["Knife"] = (0.18, mesh.center_mass, mesh.moment_inertia)
         bodies = []
         for i, name in enumerate(self.link_names):
             masses = []

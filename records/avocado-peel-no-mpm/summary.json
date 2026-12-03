@@ -1,0 +1,12 @@
+{
+  "episodes": 1,
+  "strokes": 1,
+  "expert": "moderate/stroke-001",
+  "simulation_s": 3.838,
+  "control_intervals": 1919,
+  "rgbd_frames_per_camera": 78,
+  "first_exposure_s": 0.07,
+  "exposed_area_cm2": 32.35982646934455,
+  "exposed_faces": 7016,
+  "outer_surface_area_cm2": 292.80279299160406
+}

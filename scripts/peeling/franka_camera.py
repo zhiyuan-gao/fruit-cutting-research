@@ -11,7 +11,7 @@ import numpy as np
 from PIL import Image
 
 
-def render(path, rgbd, pause_request=None, *, app, views=None, times=None):
+def render(path, rgbd, pause_request=None, *, app, views=None, times=None, exact_rgbd_times=False):
     import omni.usd
     import omni.replicator.core as rep
     from pxr import Usd, UsdGeom
@@ -35,7 +35,8 @@ def render(path, rgbd, pause_request=None, *, app, views=None, times=None):
             "fruit": close if source.GetPrimAtPath(close) else RGBD_CAMERAS["fixed"],
         }
     )
-    width, height = RGBD_SIZE
+    official = "/World/Robot/panda_hand/WristD435/OfficialD435/RGB"
+    sizes = {name: ((640, 360) if rgbd and prim == official else RGBD_SIZE) for name, prim in paths.items()}
     readers = {}
     output = {}
     for name, prim_path in paths.items():
@@ -44,7 +45,8 @@ def render(path, rgbd, pause_request=None, *, app, views=None, times=None):
             raise ValueError(
                 f"Missing {prim_path}. Rebuild the stage with franka_replay.py."
             )
-        product = rep.create.render_product(prim_path, RGBD_SIZE)
+        width, height = sizes[name]
+        product = rep.create.render_product(prim_path, (width, height))
         for kind in ["rgb", "distance_to_image_plane"] if rgbd else ["rgb"]:
             reader = rep.AnnotatorRegistry.get_annotator(kind)
             reader.attach([product])
@@ -56,6 +58,7 @@ def render(path, rgbd, pause_request=None, *, app, views=None, times=None):
             output[name + "_K"] = np.array(
                 [[fx, 0, (width - 1) / 2], [0, fy, (height - 1) / 2], [0, 0, 1]]
             )
+            output[name + "_prim_path"] = np.asarray(prim_path)
             for key in ("rgb", "depth_m", "world_from_optical"):
                 output[name + "_" + key] = []
 
@@ -64,6 +67,8 @@ def render(path, rgbd, pause_request=None, *, app, views=None, times=None):
         for a in prim.GetAttributes():
             if a.GetNumTimeSamples() > 1:
                 props.append((a, live.GetAttributeAtPath(a.GetPath())))
+    if exact_rgbd_times and times is None:
+        raise ValueError("Explicit RGB-D timestamps are required")
     if times is None:
         times = source.GetAttributeAtPath(
             "/World/Robot/panda_hand.xformOp:translate"
@@ -71,7 +76,9 @@ def render(path, rgbd, pause_request=None, *, app, views=None, times=None):
     if rgbd:
         rate = source.GetTimeCodesPerSecond()
         clock = (np.array(times) - times[0]) * DEFAULT_CONTROL_HZ / rate
-        times = np.asarray(times)[np.isclose(clock, np.rint(clock), rtol=0, atol=1e-7)]
+        times = np.asarray(times)
+        if not exact_rgbd_times:
+            times = times[np.isclose(clock, np.rint(clock), rtol=0, atol=1e-7)]
         output["time_s"] = times / rate
     else:
         dest = path.parent / "frames"
@@ -90,8 +97,8 @@ def render(path, rgbd, pause_request=None, *, app, views=None, times=None):
         # buffers are ready. Keep both cameras on the same recorded pose.
         for attempt in range(48):
             captures = {name: np.asarray(readers[name, "rgb"].get_data()) for name in paths}
-            if all(img.ndim == 3 and img.shape[:2] == (height, width) and img.shape[2] >= 3
-                   and np.ptp(img[:, :, :3]) > 10 for img in captures.values()):
+            if all(img.ndim == 3 and img.shape[:2] == sizes[name][::-1] and img.shape[2] >= 3
+                   and np.ptp(img[:, :, :3]) > 10 for name, img in captures.items()):
                 break
             app.update()
             rep.orchestrator.step(rt_subframes=3, delta_time=0.0)
@@ -100,17 +107,12 @@ def render(path, rgbd, pause_request=None, *, app, views=None, times=None):
                                f"{ {name: img.shape for name, img in captures.items()} }")
         images = []
         for name, prim_path in paths.items():
+            width, height = sizes[name]
             color = captures[name][:, :, :3]
             if color.shape != (height, width, 3) or np.ptp(color) <= 10:
                 raise ValueError(f"Invalid {name} RGB capture")
             images.append(color)
             if rgbd:
-                depth = np.asarray(
-                    readers[name, "distance_to_image_plane"].get_data()
-                ).reshape(height, width)
-                valid = np.isfinite(depth) & (depth > 0)
-                if not valid.any():
-                    raise ValueError(f"No valid {name} depth at {t}")
                 # USD camera looks down -Z, Y up. Optical coordinates use Z forward, Y down.
                 xf = UsdGeom.Xformable(
                     source.GetPrimAtPath(prim_path)
@@ -119,6 +121,12 @@ def render(path, rgbd, pause_request=None, *, app, views=None, times=None):
                     np.asarray(xf).T @ np.diag([1, -1, -1, 1])
                 )
                 output[name + "_rgb"].append(color.copy())
+                depth = np.asarray(
+                    readers[name, "distance_to_image_plane"].get_data()
+                ).reshape(height, width)
+                valid = np.isfinite(depth) & (depth > 0)
+                if not valid.any():
+                    raise ValueError(f"No valid {name} depth at {t}")
                 output[name + "_depth_m"].append(
                     np.where(valid, depth, 0).astype(np.float32)
                 )
