@@ -1,0 +1,88 @@
+# 固定摆位的八刀专家采集清单。所有路径均相对仓库根目录。
+# 每行对应一颗果实的一次完整采集，八刀共用该行的果形、时钟和数据划分。
+version: 1
+episode_count: 50
+split_counts: {train: 40, validation: 5, test: 5}
+environment:
+  isaac_sim: '5.1'
+  robot: franka_panda
+  arms: 1
+  peeling: geometric_blade_sweep
+  fruit_asset: assets/models/avocado.usdz
+shape:
+  # 对同一颗果实的外皮、果肉和果核使用同一个以标准果包围盒中心为原点的缩放。
+  scale_xyz_bounds: [[0.97, 1.03], [0.97, 1.03], [0.98, 1.02]]
+  model_axes_xyz: [length, width, height]
+  pivot: reference_peel_bounding_box_center
+  # 前三行是已采的标准果及两种边界果形。其余果形在每个划分内分层取样。
+  # 每行的 scale_xyz 为最终值。acquisition_seed 供日后采集复跑使用。
+  design_seed: 51050
+placement:
+  center_world_xy_m: [-0.05933280, 0.05344261]
+  initial_rotation_xyzw: [0, 0, 0, 1]
+  board_top_world_z_m: 0.8435463326334953
+  support: place_lowest_shell_point_on_board_at_each_roll
+expert:
+  reference: configs/avocado-peel/reference.npz
+  sequence: configs/avocado-peel/sequence.npz
+  tool: configs/avocado-peel/stroke.npz
+  adapt_path_to: individual_fruit_surface_and_tangent
+  roll_axis_world: [-1, 0, 0]
+  lane_angles_deg: [0, 104, 144, 314, 284, 46, 180, 238]
+recording:
+  control_hz: 500
+  camera_hz: 20
+  camera_views: [fixed, wrist, overview]
+  fields: [rgb, depth_m, camera_intrinsics, camera_pose, joint_position_rad, joint_velocity_rad_s, action_target_joint_rad, simulation_time_s, peel_mask]
+  unit_of_completion: one_eight_stroke_episode_read_back_from_disk
+episodes:
+  - {id: avocado-000, split: train, acquisition_seed: null, scale_xyz: [1.000000, 1.000000, 1.000000], existing_episode: outputs/avocado-eight-continuous}
+  - {id: avocado-001, split: train, acquisition_seed: 510001, scale_xyz: [1.030000, 0.970000, 0.980000]}
+  - {id: avocado-002, split: train, acquisition_seed: 510002, scale_xyz: [0.970000, 1.030000, 1.020000]}
+  - {id: avocado-003, split: train, acquisition_seed: 510003, scale_xyz: [1.007494, 0.974592, 0.981753]}
+  - {id: avocado-004, split: train, acquisition_seed: 510004, scale_xyz: [1.018351, 0.993097, 0.984228]}
+  - {id: avocado-005, split: train, acquisition_seed: 510005, scale_xyz: [0.983688, 0.977706, 0.998572]}
+  - {id: avocado-006, split: train, acquisition_seed: 510006, scale_xyz: [0.990885, 1.010316, 0.997680]}
+  - {id: avocado-007, split: train, acquisition_seed: 510007, scale_xyz: [0.992227, 1.021858, 0.985217]}
+  - {id: avocado-008, split: train, acquisition_seed: 510008, scale_xyz: [1.002499, 0.996182, 1.006235]}
+  - {id: avocado-009, split: train, acquisition_seed: 510009, scale_xyz: [0.984711, 1.028368, 0.988043]}
+  - {id: avocado-010, split: train, acquisition_seed: 510010, scale_xyz: [0.975772, 1.022802, 1.013771]}
+  - {id: avocado-011, split: train, acquisition_seed: 510011, scale_xyz: [0.999131, 1.028919, 1.019348]}
+  - {id: avocado-012, split: train, acquisition_seed: 510012, scale_xyz: [1.009160, 0.988767, 0.993252]}
+  - {id: avocado-013, split: train, acquisition_seed: 510013, scale_xyz: [0.997247, 0.998246, 0.989063]}
+  - {id: avocado-014, split: train, acquisition_seed: 510014, scale_xyz: [0.995771, 0.991097, 1.002184]}
+  - {id: avocado-015, split: train, acquisition_seed: 510015, scale_xyz: [1.023058, 0.971555, 0.982190]}
+  - {id: avocado-016, split: train, acquisition_seed: 510016, scale_xyz: [1.028594, 0.985204, 1.009486]}
+  - {id: avocado-017, split: train, acquisition_seed: 510017, scale_xyz: [0.982261, 1.004391, 0.996618]}
+  - {id: avocado-018, split: train, acquisition_seed: 510018, scale_xyz: [0.972149, 1.016464, 1.018018]}
+  - {id: avocado-019, split: train, acquisition_seed: 510019, scale_xyz: [0.976708, 1.007709, 0.992239]}
+  - {id: avocado-020, split: train, acquisition_seed: 510020, scale_xyz: [0.993325, 0.979867, 1.004694]}
+  - {id: avocado-021, split: train, acquisition_seed: 510021, scale_xyz: [1.012427, 1.013489, 0.991819]}
+  - {id: avocado-022, split: train, acquisition_seed: 510022, scale_xyz: [0.970478, 0.972991, 1.002783]}
+  - {id: avocado-023, split: train, acquisition_seed: 510023, scale_xyz: [1.020636, 0.976143, 1.010470]}
+  - {id: avocado-024, split: train, acquisition_seed: 510024, scale_xyz: [1.010684, 1.006377, 0.980434]}
+  - {id: avocado-025, split: train, acquisition_seed: 510025, scale_xyz: [1.015191, 0.984198, 1.009019]}
+  - {id: avocado-026, split: train, acquisition_seed: 510026, scale_xyz: [1.019255, 0.999819, 1.017647]}
+  - {id: avocado-027, split: train, acquisition_seed: 510027, scale_xyz: [0.979427, 1.024696, 1.001508]}
+  - {id: avocado-028, split: train, acquisition_seed: 510028, scale_xyz: [0.973486, 1.025455, 1.014770]}
+  - {id: avocado-029, split: train, acquisition_seed: 510029, scale_xyz: [1.006721, 1.001969, 1.013277]}
+  - {id: avocado-030, split: train, acquisition_seed: 510030, scale_xyz: [1.025587, 0.990558, 1.012401]}
+  - {id: avocado-031, split: train, acquisition_seed: 510031, scale_xyz: [1.000739, 1.002600, 1.015862]}
+  - {id: avocado-032, split: train, acquisition_seed: 510032, scale_xyz: [1.024209, 1.018250, 1.005600]}
+  - {id: avocado-033, split: train, acquisition_seed: 510033, scale_xyz: [0.988568, 1.011568, 1.007400]}
+  - {id: avocado-034, split: train, acquisition_seed: 510034, scale_xyz: [1.016917, 0.981668, 0.994202]}
+  - {id: avocado-035, split: train, acquisition_seed: 510035, scale_xyz: [0.987144, 0.995196, 0.986542]}
+  - {id: avocado-036, split: train, acquisition_seed: 510036, scale_xyz: [0.979790, 1.014667, 0.995984]}
+  - {id: avocado-037, split: train, acquisition_seed: 510037, scale_xyz: [1.004130, 0.987129, 0.990455]}
+  - {id: avocado-038, split: train, acquisition_seed: 510038, scale_xyz: [1.027930, 1.020122, 0.986202]}
+  - {id: avocado-039, split: train, acquisition_seed: 510039, scale_xyz: [1.001672, 0.978704, 1.000290]}
+  - {id: avocado-040, split: validation, acquisition_seed: 510040, scale_xyz: [0.996572, 0.978035, 0.994683]}
+  - {id: avocado-041, split: validation, acquisition_seed: 510041, scale_xyz: [1.015579, 1.016615, 1.017122]}
+  - {id: avocado-042, split: validation, acquisition_seed: 510042, scale_xyz: [0.978832, 1.023402, 1.000555]}
+  - {id: avocado-043, split: validation, acquisition_seed: 510043, scale_xyz: [0.990418, 0.991680, 0.980471]}
+  - {id: avocado-044, split: validation, acquisition_seed: 510044, scale_xyz: [1.021552, 0.997393, 1.009882]}
+  - {id: avocado-045, split: test, acquisition_seed: 510045, scale_xyz: [1.011576, 1.015249, 0.981463]}
+  - {id: avocado-046, split: test, acquisition_seed: 510046, scale_xyz: [1.024635, 0.988443, 0.994557]}
+  - {id: avocado-047, split: test, acquisition_seed: 510047, scale_xyz: [0.988066, 1.019820, 1.007126]}
+  - {id: avocado-048, split: test, acquisition_seed: 510048, scale_xyz: [0.980147, 0.997144, 1.015346]}
+  - {id: avocado-049, split: test, acquisition_seed: 510049, scale_xyz: [0.996378, 0.974994, 0.998904]}
