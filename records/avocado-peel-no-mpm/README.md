@@ -44,3 +44,9 @@ episode=$(mktemp -d -p outputs avocado-single-XXXXXX)
 | `one-stroke.mp4`、`one-stroke.jpg` | 三视角视频与固定近景关键帧 |
 
 预览程序从磁盘读回数据，核对首末观测、关节与动作长度、时间戳对齐、逐帧有效深度、相机运动、累计去皮面积及视频帧数。
+
+## 采集果形静态预览
+
+[六种果形与尺寸](shape-gallery.png) · [标准果和两种边界果形的轮廓叠图](shape-outlines.png)。尺寸单位为 mm。六个编号均取自[50 条采集配置](../../configs/avocado-peel/fixed-pose-50.yaml)。静态图使用正式 USDZ 的外皮网格、UV 和颜色贴图，所有样本共用正交相机、布光和砧板基准高度。轮廓图按实际比例投影网格。
+
+在本机从仓库根目录执行 `../cucumber-d435-isaac51/.venv/bin/python scripts/avocado_peel/shape_gallery.py` 可使用 Blender 重新生成两张图。
