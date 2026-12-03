@@ -1,5 +1,7 @@
 """Join the eight calibrated blade paths and roll one rigid avocado between cuts."""
 
+import json
+
 import numpy as np
 from pxr import Usd, UsdGeom
 from scipy.interpolate import CubicSpline
@@ -12,15 +14,26 @@ from peeling_env.fruit import PATCHES
 EXPERT = ROOT / "configs/avocado-peel"
 
 
+def episode_scale(folder):
+    spec = folder / "shape.json"
+    if not spec.is_file():
+        return np.ones(3)
+    scale = np.asarray(json.loads(spec.read_text())["scale_xyz"], dtype=float)
+    if scale.shape != (3,) or not np.isfinite(scale).all() or np.any(scale <= 0):
+        raise ValueError(f"Invalid fruit dimensions in {spec}")
+    return scale
+
+
 class FruitPlacement:
     """Rotate about the model's long axis and support its reference hull on the board."""
 
-    def __init__(self):
+    def __init__(self, scale=(1.0, 1.0, 1.0)):
         stage = Usd.Stage.Open(str(ROOT / "assets/models/avocado.usdz"))
         peel = UsdGeom.Mesh.Get(stage, "/World/CulinaryCut/Fruit/Peel")
         vertices = np.asarray(peel.GetPointsAttr().Get())
         self.center = (vertices.min(0) + vertices.max(0)) / 2
-        yz = (vertices - self.center)[:, 1:]
+        self.scale = np.asarray(scale, dtype=float)
+        yz = ((vertices - self.center) * self.scale)[:, 1:]
         self.hull = yz[ConvexHull(yz).vertices]
         with np.load(EXPERT / "reference.npz") as reference:
             self.origin = reference["origin"]
@@ -71,9 +84,9 @@ def overhead_transfer(arm, start, end, speed_limits):
     return curve(fraction), fraction
 
 
-def targets():
+def targets(scale=(1.0, 1.0, 1.0)):
     arm = Panda(EXPERT / "reference.npz")
-    placement = FruitPlacement()
+    placement = FruitPlacement(scale)
     with np.load(EXPERT / "reference.npz") as ref, np.load(EXPERT / "sequence.npz") as data:
         dt = ref["time_s"][1]
         speed_limits = ref["q_limits"]
@@ -88,15 +101,30 @@ def targets():
         old_shift = placement.origin + WORLD.apply(translations[i]) - rotation.apply(placement.anchor)
         # Reproduce each archived tip pose relative to the fruit, including the
         # small height change from supporting rigid geometry on the board.
-        adjustment = shift - old_shift
-        if i:
+        changed_shape = np.any(placement.scale != 1)
+        if i or changed_shape:
+            # Map the original knife origin between the two fruit frames. Transport
+            # the blade edge and feed tangent separately, keeping a rigid tool frame.
+            axes = rotation.as_matrix()
+            stretch = (axes * placement.scale) @ axes.T
+            old_center = rotation.apply(placement.center) + old_shift
+            new_center = rotation.apply(placement.center) + shift
             retargeted = []
             q = first[0]
             for archived in lane:
                 pose = arm.geometry(archived)[0]
-                q = arm.ik(q, pose[:3, 3] + adjustment, Rotation.from_matrix(pose[:3, :3]))
+                xyz = new_center + stretch @ (pose[:3, 3] - old_center)
+                ori = pose[:3, :3]
+                if changed_shape:
+                    edge = stretch @ ori[:, 0]
+                    edge /= np.linalg.norm(edge)
+                    normal = np.cross(stretch @ ori[:, 2], edge)
+                    normal /= np.linalg.norm(normal)
+                    ori = np.column_stack((edge, normal, np.cross(edge, normal)))
+                q = arm.ik(q, xyz, Rotation.from_matrix(ori))
                 retargeted.append(q)
             lane = np.stack(retargeted)
+        if i:
             last = q_blocks[-1][-1]
             lift = raised(arm, last)
             over = raised(arm, lane[0])
@@ -113,7 +141,8 @@ def targets():
             lane = lane[1:]  # The descent already produced the initial cut pose.
         else:
             start = cut_start = 0
-            np.testing.assert_allclose(adjustment, 0, atol=1e-8)
+            if not changed_shape:
+                np.testing.assert_allclose(shift, old_shift, atol=1e-8)
         q_blocks.append(lane)
         angle_blocks.append(np.full(len(lane), angle))
         total += len(lane)

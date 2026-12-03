@@ -44,6 +44,10 @@ def load_episode(folder, *, episode=None, bounds=None):
             assert rgb.shape[:-1] == depth.shape and rgb.shape == (len(time_s), *depth.shape[1:], 3)
             assert np.isfinite(depth).all() and (depth >= 0).all() and (depth > 0).any(axis=(1, 2)).all()
             assert rgb.dtype == np.uint8 and np.any(rgb[0] != rgb[-1])
+            calibration = data[name + "_K"]
+            assert calibration.shape == (3, 3) and np.isfinite(calibration).all()
+            assert calibration[0, 0] > 0 and calibration[1, 1] > 0
+            assert str(data[name + "_prim_path"]).startswith("/World/")
             poses = data[name + "_world_from_optical"]
             assert poses.shape == (len(time_s), 4, 4) and np.isfinite(poses).all()
             if name == "wrist":
@@ -107,7 +111,9 @@ def create(folder):
     print(json.dumps(summary, indent=2))
 
 
-def sequence_preview(folder):
+def sequence_preview(folder, output=None):
+    output = folder if output is None else output
+    output.mkdir(parents=True, exist_ok=True)
     with np.load(folder / "sequence.npz") as state, np.load(folder / "control.npz") as control:
         chapters = state["chapter_indices"]
         assert chapters.shape == (8, 3)
@@ -120,7 +126,8 @@ def sequence_preview(folder):
     rows, recorded_ticks, video_ticks = [], [], []
     previous_area = 0.0
     previous_first = None
-    with encoder(folder / "eight-strokes.mp4") as writer:
+    video = output / "eight-strokes.mp4"
+    with encoder(video) as writer:
         for n, (start, cut_start, end) in enumerate(chapters, 1):
             segment = folder / f"stroke-{n:02d}"
             images, times, area = load_episode(segment, episode=folder, bounds=[start, end])
@@ -163,15 +170,15 @@ def sequence_preview(folder):
             raise RuntimeError("FFmpeg could not encode the sequence")
     expected = np.unique(np.r_[np.arange(0, len(clock), 25), len(clock)-1])
     np.testing.assert_array_equal(video_ticks, expected)
-    output = subprocess.check_output(["ffprobe", "-v", "error", "-select_streams", "v:0", "-count_frames",
-                  "-show_entries", "stream=nb_read_frames", "-of", "csv=p=0", folder / "eight-strokes.mp4"], text=True)
-    assert int(output) == len(video_ticks) + FPS
-    still.save(folder / "eight-strokes.jpg", quality=94)
+    frames = int(subprocess.check_output(["ffprobe", "-v", "error", "-select_streams", "v:0", "-count_frames",
+                 "-show_entries", "stream=nb_read_frames", "-of", "csv=p=0", video], text=True))
+    assert frames == len(video_ticks) + FPS
+    still.save(output / "eight-strokes.jpg", quality=94)
     report = dict(episodes=1, strokes=len(rows), simulation_s=float(clock[-1]), control_intervals=len(clock)-1,
-                  unique_rgbd_frames_per_camera=len(set(recorded_ticks)), video_frames=int(output),
+                  unique_rgbd_frames_per_camera=len(set(recorded_ticks)), video_frames=frames,
                   exposed_area_cm2=previous_area, outer_surface_area_cm2=rows[-1]["outer_surface_area_cm2"],
                   coverage_fraction=previous_area/rows[-1]["outer_surface_area_cm2"], chapters=rows)
-    (folder / "summary.json").write_text(json.dumps(report, indent=2) + "\n")
+    (output / "summary.json").write_text(json.dumps(report, indent=2) + "\n")
     print("Verified", len(rows), "strokes,", report["unique_rgbd_frames_per_camera"],
           "unique RGB-D timestamps,", round(previous_area, 2), "cm²", flush=True)
 
@@ -180,8 +187,11 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("episode", type=Path)
     parser.add_argument("--eight", action="store_true")
+    parser.add_argument("--preview-dir", type=Path, help="Write eight-stroke previews to a separate directory")
     args = parser.parse_args()
     if args.eight:
-        sequence_preview(args.episode)
+        sequence_preview(args.episode, args.preview_dir)
+    elif args.preview_dir:
+        parser.error("--preview-dir requires --eight")
     else:
         create(args.episode)

@@ -7,6 +7,7 @@ from importlib.metadata import version
 import os
 from pathlib import Path
 import sys
+import zipfile
 import numpy as np
 from PIL import Image
 
@@ -37,6 +38,7 @@ def render(path, rgbd, pause_request=None, *, app, views=None, times=None, exact
     )
     official = "/World/Robot/panda_hand/WristD435/OfficialD435/RGB"
     sizes = {name: ((640, 360) if rgbd and prim == official else RGBD_SIZE) for name, prim in paths.items()}
+    products = {}
     readers = {}
     output = {}
     for name, prim_path in paths.items():
@@ -47,6 +49,7 @@ def render(path, rgbd, pause_request=None, *, app, views=None, times=None, exact
             )
         width, height = sizes[name]
         product = rep.create.render_product(prim_path, (width, height))
+        products[name] = product
         for kind in ["rgb", "distance_to_image_plane"] if rgbd else ["rgb"]:
             reader = rep.AnnotatorRegistry.get_annotator(kind)
             reader.attach([product])
@@ -136,8 +139,15 @@ def render(path, rgbd, pause_request=None, *, app, views=None, times=None, exact
             )
     if rgbd:
         tmp = path.parent / "rgbd.tmp.npz"
-        np.savez_compressed(tmp, **output)
+        with zipfile.ZipFile(tmp, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=1) as archive:
+            for key, values in output.items():
+                with archive.open(key + ".npy", "w", force_zip64=True) as member:
+                    np.lib.format.write_array(member, np.asarray(values), allow_pickle=False)
         tmp.replace(path.parent / "rgbd.npz")
+    for (name, _), reader in readers.items():
+        reader.detach([products[name].path])
+    for product in products.values():
+        product.destroy()
     print("Captured", len(times), path, flush=True)
     return len(times)
 

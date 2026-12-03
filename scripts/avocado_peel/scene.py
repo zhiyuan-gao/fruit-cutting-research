@@ -13,7 +13,7 @@ import trimesh
 from franka_camera import render
 from franka_trial import camera
 from panda import ROOT
-from sequence import FruitPlacement
+from sequence import FruitPlacement, episode_scale
 
 MODEL = ROOT / "assets/models/avocado.usdz"
 EXPERT = ROOT / "configs/avocado-peel"
@@ -86,25 +86,32 @@ def peel_ticks(mesh, poses, edge):
     return first
 
 
-def fruit(stage, poses, edge, angles, samples, times, offset, previous):
+def fruit(stage, poses, edge, angles, samples, times, offset, previous, scale):
     source = Usd.Stage.Open(str(MODEL))
     src_root = "/World/CulinaryCut/Fruit"
     original = UsdGeom.Mesh.Get(source, src_root + "/Peel")
-    placement = FruitPlacement()
+    placement = FruitPlacement(scale)
     root = UsdGeom.Xform.Define(stage, "/World/Avocado")
     root.GetPrim().GetReferences().AddReference(relative(MODEL, stage), src_root)
     translation, orientation = root.AddTranslateOp(), root.AddRotateXOp()
     for k in samples:
-        _, shift = placement.transform(angles[k])
+        rot, shift = placement.transform(angles[k])
+        shift = shift + rot.apply(placement.center * (1 - placement.scale))
         if k == 0:
             translation.Set(Gf.Vec3d(*shift))
             orientation.Set(-np.rad2deg(angles[k]))
         translation.Set(Gf.Vec3d(*shift), times[k])
         orientation.Set(-np.rad2deg(angles[k]), times[k])
-    p = np.asarray(original.GetPointsAttr().Get())
+    root.AddScaleOp().Set(Gf.Vec3f(*placement.scale))
+    raw_points = np.asarray(original.GetPointsAttr().Get())
+    p = placement.center + (raw_points - placement.center) * placement.scale
     np.testing.assert_allclose(UsdGeom.XformCache().GetLocalToWorldTransform(original.GetPrim()), np.eye(4))
     faces = np.asarray(original.GetFaceVertexIndicesAttr().Get()).reshape(-1, 3)
-    shell = trimesh.Trimesh(p, faces, process=False)
+    world_mesh = UsdGeom.Xformable(root.GetPrim()).ComputeLocalToWorldTransform(times[0])
+    rendered = raw_points @ np.asarray(world_mesh)[:3, :3] + np.asarray(world_mesh)[3, :3]
+    rot, shift = placement.transform(angles[0])
+    np.testing.assert_allclose(rendered, rot.apply(p) + shift, atol=1e-7, rtol=0)
+    shell = trimesh.Trimesh(raw_points, faces, process=False)
     groups = trimesh.graph.connected_components(shell.face_adjacency, nodes=np.arange(len(faces)))
     outer, = [g for g in groups if shell.submesh([g], append=True).volume > 0]
     faces = faces[outer]
@@ -203,7 +210,7 @@ def capture(app, episode, chapter=None):
     workcell(stage, names, links, samples, times)
     previous = episode / f"stroke-{chapter-1:02d}/peel.npz" if chapter and chapter > 1 else None
     first, face_ids, areas, center, clearance = fruit(
-        stage, links[:, names.index("Knife")], edge, angles, samples, times, offset, previous)
+        stage, links[:, names.index("Knife")], edge, angles, samples, times, offset, previous, episode_scale(episode))
     exposed = first >= 0
     new = exposed & (first > offset)
     if not new.any() or (first == 0).any():
@@ -219,16 +226,32 @@ def capture(app, episode, chapter=None):
         cam.CreateVerticalApertureAttr(cam.GetHorizontalApertureAttr().Get() * 416 / 640)
     stage.GetRootLayer().Save()
     views = {"fixed": "/World/FruitCamera", "wrist": WRIST, "overview": "/World/WorkCamera"}
+    metadata = episode / "shape.json"
+    seed = None
+    if metadata.is_file():
+        import omni.replicator.core as rep
+        # The manifest fixes the geometry; the per-chapter seed is also stable
+        # when only the unfinished render chapters are replayed after a stop.
+        acquisition_seed = json.loads(metadata.read_text())["acquisition_seed"]
+        seed = int(np.random.SeedSequence([acquisition_seed, chapter or 1]).generate_state(1)[0]) & 0x7fffffff
+        rep.set_global_seed(seed)
+        if rep.get_global_seed() != seed:
+            raise RuntimeError("The camera randomizer seed was not applied")
     count = render(file, True, app=app, views=views, times=times[samples], exact_rgbd_times=True)
     stats = dict(episodes=1, strokes=1, expert=f"moderate/stroke-{chapter or 1:03d}", simulation_s=float(time_s[-1] - time_s[0]),
                  control_intervals=len(time_s)-1, rgbd_frames_per_camera=count,
                  first_exposure_s=float(time_s[first[new].min() - offset]),
                  exposed_area_cm2=float(areas[exposed].sum()*1e4), exposed_faces=int(exposed.sum()),
                  outer_surface_area_cm2=float(areas.sum()*1e4))
+    stats["scale_xyz"] = episode_scale(episode).tolist()
+    if seed is not None:
+        stats["replicator_seed"] = seed
     if chapter is not None:
         stats.pop("episodes")
         stats.update(chapter=chapter, start_s=float(time_s[0]), end_s=float(time_s[-1]),
                      cut_start_s=float(time_s[cut_start-offset]), lane_deg=float(np.rad2deg(angles[-1]) % 360),
                      new_area_cm2=float(areas[new].sum() * 1e4), min_turn_clearance_m=clearance,
                      new_faces_during_transfer=int(np.count_nonzero(new & (first < cut_start))))
-    (dest / "summary.json").write_text(json.dumps(stats, indent=2) + "\n")
+    pending = dest / "summary.json.tmp"
+    pending.write_text(json.dumps(stats, indent=2) + "\n")
+    pending.replace(dest / "summary.json")

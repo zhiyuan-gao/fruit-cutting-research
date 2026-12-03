@@ -26,8 +26,8 @@ def simulate(dest, sequence=False):
 
     panda = Panda(EXPERT / "reference.npz")
     if sequence:
-        from sequence import targets
-        target, times, angles, chapters = targets()
+        from sequence import episode_scale, targets
+        target, times, angles, chapters = targets(episode_scale(dest))
     else:
         with np.load(EXPERT / "reference.npz") as reference:
             target = reference["q"]
@@ -89,16 +89,18 @@ def simulate(dest, sequence=False):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("phase", choices=("simulate", "render"))
+    parser.add_argument("phase", choices=("simulate", "render", "render-eight"))
     parser.add_argument("output", type=Path)
     parser.add_argument("--eight", action="store_true", help="Run eight strokes in one episode")
     parser.add_argument("--chapter", type=int, choices=range(1, 9), help="Render one chapter of --eight")
     args = parser.parse_args()
     if (args.phase == "render" and args.eight) != (args.chapter is not None):
         parser.error("--chapter is required only when rendering with --eight")
+    if args.phase == "render-eight" and not args.eight:
+        parser.error("render-eight requires --eight")
     path = args.output.resolve()
     path.mkdir(parents=True, exist_ok=True)
-    if args.phase == "render" and args.eight != (path / "sequence.npz").is_file():
+    if args.phase != "simulate" and args.eight != (path / "sequence.npz").is_file():
         parser.error("Render with --eight --chapter N for an eight-stroke episode only")
     artifact = "control.npz" if args.phase == "simulate" else "rgbd.npz"
     artifact_dir = path / f"stroke-{args.chapter:02d}" if args.chapter else path
@@ -120,7 +122,18 @@ def main():
         (path / "isaac.json").write_text(json.dumps({"isaac_sim": build}) + "\n")
     else:
         from scene import capture
-        capture(app, path, args.chapter)
+        if args.phase == "render-eight":
+            for chapter in range(1, 9):
+                if (path.parent / "pause.request").exists():
+                    print("Paused at a chapter boundary", flush=True)
+                    os._exit(75)
+                folder = path / f"stroke-{chapter:02d}"
+                # A chapter is published only after cameras and surface state are written.
+                if all((folder / f).is_file() for f in ("rgbd.npz", "peel.npz", "summary.json", "scene.usdc")):
+                    continue
+                capture(app, path, chapter)
+        else:
+            capture(app, path, args.chapter)
     sys.stdout.flush()
     sys.stderr.flush()
     os._exit(0)
