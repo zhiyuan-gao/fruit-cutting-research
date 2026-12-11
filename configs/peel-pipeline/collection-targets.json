@@ -1,0 +1,69 @@
+{
+  "source": "https://arxiv.org/html/2603.03280v2#A5",
+  "categories": {
+    "cucumber": {
+      "reference_produce": "cucumber",
+      "models_to_collect": 8,
+      "strokes_to_select": 50,
+      "models": {
+        "german-class-i-C01": "71b4c26ab7fea24d3a17d7fbdd9ae83c6595345c86c33989356c2db3093f64e6",
+        "german-class-i-C04": "0cc9b2064b383ff9c0d8192351f8bb1e62802c7255535518fd9c1fcc3e1ff708",
+        "german-class-i-C05": "0b0fe7ea721523065bc581f37005e74dec72d8d91241594ecb3cbdbaf6de7519",
+        "german-class-i-C06": "5090cf90e69b741d1872a28017c971a3c07bc59d755569195e296c2d63ca3725",
+        "german-class-i-C07": "cecc6248f2af673064f120f2a5ba78c8fa4d7b978f9239f0c8f37f88a1f985d3",
+        "german-class-i-C08": "bbae2dae78e658907cd29a3b45939868d16ec2453792e39dc848129f3b3212e4",
+        "german-class-i-C11": "54f459db68fea04c3ecccaeb5743ca3043ae83cd6c3f5c4150e245da3d934274",
+        "german-class-i-C12": "052c907f7453c3c4e5db01421ac227764634095fc62c640cfc0cbe61f912a12f"
+      },
+      "source_files": {
+        "german-class-i-C01": "peeling-assets/cucumber/german-class-i/models/C01.usdz",
+        "german-class-i-C04": "peeling-assets/cucumber/german-class-i/models/C04.usdz",
+        "german-class-i-C05": "peeling-assets/cucumber/german-class-i/models/C05.usdz",
+        "german-class-i-C06": "peeling-assets/cucumber/german-class-i/models/C06.usdz",
+        "german-class-i-C07": "peeling-assets/cucumber/german-class-i/models/C07.usdz",
+        "german-class-i-C08": "peeling-assets/cucumber/german-class-i/models/C08.usdz",
+        "german-class-i-C11": "peeling-assets/cucumber/german-class-i/models/C11.usdz",
+        "german-class-i-C12": "peeling-assets/cucumber/german-class-i/models/C12.usdz"
+      }
+    },
+    "avocado": {
+      "reference_produce": "apple",
+      "models_to_collect": 15,
+      "strokes_to_select": 100,
+      "models": {
+        "fruit-001": "221afd5a60ac4e19318c39395d1a664809ad858fdc6ae2d07d580acf7bf976bc",
+        "fruit-002": "01bc1f1adceba0406057efc896d0a11a59f0955542ee9dcf7aeda3d665f23762",
+        "fruit-003": "95f592de6ef9d33d9794731f930cae0a2ef44a59e4640b9ee6a3a8c372b80948",
+        "fruit-004": "8c996bd71a16c6afb9a25eac6a285133b3f37a66ffa01038e9bbc6d30a7c9b3d",
+        "fruit-005": "cf5b6a2050e03f1c045cb54b67c14294bd6000a09f0ccf1f9267992b3d11a89a",
+        "fruit-006": "058cbea6613b97592d02e6557b289640c9278556ad3a278a9a25c3dc427b15b6",
+        "fruit-007": "2dc7a72aa67574ebd3624fd8321982e3839225f48d68db7faa20446295b22fe5",
+        "fruit-008": "ad5c4f1587c5de5b98dc1855fc3284aa34eaacfbaf12a910dbd2ed874942d885",
+        "fruit-009": "0572576e0db14381dd5efccce001ee31f3db846332ee8dbf0a72c37b9b2fc0e8",
+        "fruit-010": "7ace99f10db96e790cf614aa6889c154d4966bc968c18b7461abe979aec0de55",
+        "food2sim-2026-0000": "20f5f689a2a98008d42154466a5bf757c2e6bc0af9582d70a7750c34064d134c",
+        "food2sim-2026-0001": "aa0b599c4e777051a44a4d2a28621b3d29bb46fb666e40939e406147799a679b",
+        "food2sim-2026-0002": "711e8b1d606362b191ceabffc7c95eab3c4aa15072ecde42fd24a12ae1f2bb7e",
+        "food2sim-2027-0000": "05565fd889082f934b2c80b2e246c6884f17c9982d318ea0671f7955d15f5bcb",
+        "food2sim-2027-0002": "6ccbd7e6e506bf988d31321e88f30ca7634403659101eb6027505a9595103912"
+      },
+      "source_files": {
+        "fruit-001": "peeling-assets/avocado/fixed-volume-10/models/fruit-001.usdz",
+        "fruit-002": "peeling-assets/avocado/fixed-volume-10/models/fruit-002.usdz",
+        "fruit-003": "peeling-assets/avocado/fixed-volume-10/models/fruit-003.usdz",
+        "fruit-004": "peeling-assets/avocado/fixed-volume-10/models/fruit-004.usdz",
+        "fruit-005": "peeling-assets/avocado/fixed-volume-10/models/fruit-005.usdz",
+        "fruit-006": "peeling-assets/avocado/fixed-volume-10/models/fruit-006.usdz",
+        "fruit-007": "peeling-assets/avocado/fixed-volume-10/models/fruit-007.usdz",
+        "fruit-008": "peeling-assets/avocado/fixed-volume-10/models/fruit-008.usdz",
+        "fruit-009": "peeling-assets/avocado/fixed-volume-10/models/fruit-009.usdz",
+        "fruit-010": "peeling-assets/avocado/fixed-volume-10/models/fruit-010.usdz",
+        "food2sim-2026-0000": "research-outputs/food2sim-comparison/sessions/avocado-food2sim-2026/work/batch/0000/fruit.usdz",
+        "food2sim-2026-0001": "research-outputs/food2sim-comparison/sessions/avocado-food2sim-2026/work/batch/0001/fruit.usdz",
+        "food2sim-2026-0002": "research-outputs/food2sim-comparison/sessions/avocado-food2sim-2026/work/batch/0002/fruit.usdz",
+        "food2sim-2027-0000": "research-outputs/food2sim-comparison/sessions/avocado-food2sim-2027/work/batch/0000/fruit.usdz",
+        "food2sim-2027-0002": "research-outputs/food2sim-comparison/sessions/avocado-food2sim-2027/work/batch/0002/fruit.usdz"
+      }
+    }
+  }
+}

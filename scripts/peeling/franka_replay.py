@@ -36,7 +36,7 @@ def recorded_bonds(source, data, rest, samples):
     return None
 
 
-def replay(source, path, *, focus_on_stroke=False, island_filename="kitchen_island.usd"):
+def replay(source, path, *, focus_on_stroke=False, island_filename="kitchen_island.usd", flesh_texture=None):
     data = np.load(source)
     path.parent.mkdir(parents=True, exist_ok=True)
     stage = Usd.Stage.CreateNew(str(path))
@@ -69,6 +69,8 @@ def replay(source, path, *, focus_on_stroke=False, island_filename="kitchen_isla
         fruit_origin,
         fruit=fruit,
         asset_path=source.parent / str(data["fruit_asset"]) if "fruit_asset" in data else None,
+        source_translation=data.get("asset_translation_world_m"),
+        outer_centers=data.get("outer_face_centers_m"),
         tip_section=bool(data["tip_section"]) if "tip_section" in data else False,
     )
     shift = fruit_asset.board_height - 0.882
@@ -126,6 +128,8 @@ def replay(source, path, *, focus_on_stroke=False, island_filename="kitchen_isla
         samples = data["particles"]
         bonds = recorded_bonds(source, data, rest, samples) if "sample_pieces" in data else None
         view = CucumberView(stage, fruit_asset, rest, data["skin"], bonds)
+        if flesh_texture is not None:
+            view.bind_flesh_image(stage, flesh_texture)
         result = source.parent / "result.json"
         if "sample_pieces" in data:
             for time, pts, pieces, cut in zip(
@@ -179,5 +183,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("trial", type=Path)
     parser.add_argument("output", type=Path)
+    parser.add_argument("--flesh-texture", type=Path, help="Shallow cucumber flesh image, lengthwise fibres horizontal (50 × 33 mm)")
     args = parser.parse_args()
-    replay(args.trial, args.output.resolve())
+    replay(args.trial, args.output.resolve(), flesh_texture=args.flesh_texture)

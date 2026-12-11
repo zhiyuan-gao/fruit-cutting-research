@@ -16,8 +16,31 @@ def dump(path, values):
     tmp.replace(path)
 
 
+def canonical(case):
+    # Retry branches link back to the stroke's material lineage. The original
+    # particle numbering belongs to that collection's first stroke.
+    lineage = (case / "lineage.npz").resolve()
+    first = lineage.parents[2] / "stroke-001" / "data"
+    if (first / "surface.npz").is_file():
+        return first
+    config = case / "config.json"
+    if config.is_file():
+        cfg = json.loads(config.read_text())
+        if cfg.get("fruit_usdz_sha256"):
+            # Route fitting and retry branches may live several levels below the collection.
+            for parent in lineage.parents[2:]:
+                candidate = parent / "stroke-001/data"
+                if (candidate / "surface.npz").is_file() and (
+                    json.loads((candidate / "config.json").read_text()).get("fruit_usdz_sha256")
+                    == cfg["fruit_usdz_sha256"]
+                ):
+                    return candidate
+            raise FileNotFoundError(f"Missing original surface for {cfg['fruit_usdz_sha256']}")
+    return BASE
+
+
 def first_lineage(case):
-    with np.load(BASE / "stroke.npz") as s:
+    with np.load(canonical(case) / "stroke.npz") as s:
         np.savez_compressed(
             case / "lineage.npz",
             pids=np.arange(len(s["rest"]), dtype="i4"),
@@ -97,7 +120,8 @@ def removed_mask(case, *, state_file=None):
         upper = np.full(len(lower), -np.inf)
         np.minimum.at(lower, label, rest[rind_ids, 2])
         np.maximum.at(upper, label, rest[rind_ids, 2])
-        spans = upper - lower + 0.002
+        spacing = json.loads((case / "config.json").read_text())["spacing_mm"] * 0.001
+        spans = upper - lower + spacing
         longest_group = int(np.argmax(spans))
         longest = float(1000 * spans[longest_group])
         main_strip = rind_ids[label == longest_group]
@@ -128,21 +152,27 @@ def removed_mask(case, *, state_file=None):
     )
 
 
-def evaluate(case):
-    result = json.loads((case / "result.json").read_text())
-    if result["status"] != "complete" or not (case / "material-end.npz").exists():
-        raise ValueError("Incomplete physical stroke")
+def material_outcome(case, *, state_file=None):
+    """Measure one stroke on its own final material state without applying cleanup."""
     cfg = json.loads((case / "config.json").read_text())
-    keep, report, (free, magic, tethers) = removed_mask(case)
+    keep, report, (free, magic, tethers) = removed_mask(case, state_file=state_file)
     with np.load(case / "stroke.npz") as stroke, np.load(case / "initial.npz") as initial:
         pulp = ~stroke["skin"]
+        particle_volume_cm3 = 1e6 * float(initial["volume"])
+        particle_mass_g = 1000.0 * initial["prop"][:, 0].astype(float)
         report["removed_pulp_particles"] = int(np.count_nonzero(~keep & pulp))
         report["removed_pulp_rest_cm3"] = (
-            float(initial["volume"]) * 1e6 * report["removed_pulp_particles"]
+            particle_volume_cm3 * report["removed_pulp_particles"]
         )
-    with np.load(case / "lineage.npz") as lin, np.load(BASE / "surface.npz") as surface:
+        report["removed_pulp_g_including_eligible_cleanup"] = float(
+            particle_mass_g[~keep & pulp].sum()
+        )
+    with np.load(case / "lineage.npz") as lin, np.load(canonical(case) / "surface.npz") as surface:
         pids = lin["pids"]
-        original_count = 63085
+        original_count = int(surface["original_count"]) if "original_count" in surface else 63085
+        detached_pulp = pulp & np.isin(pids, free)
+        report["detached_pulp_cm3"] = float(detached_pulp.sum() * particle_volume_cm3)
+        report["detached_pulp_g"] = float(particle_mass_g[detached_pulp].sum())
         owners = surface["sample_owner"]
         area = surface["sample_area_m2"]
         central = surface["central"]
@@ -163,6 +193,9 @@ def evaluate(case):
             fruit_angle_deg=float(np.rad2deg(lin["angle"])),
             coverage_middle_before=float(area_sum(before & central) / central_area),
             coverage_middle=float(area_sum(after & central) / central_area),
+            coverage_whole_before=area_sum(before) / total,
+            newly_detached_whole_cm2=area_sum(np.isin(owners, free)) * 1e4,
+            eligible_cleanup_whole_cm2=area_sum(np.isin(owners, magic)) * 1e4,
             coverage_whole=area_sum(after) / total,
             this_stroke_central_cm2=area_sum(new & central) * 1e4,
             middle_area_cm2=central_area * 1e4,
@@ -171,6 +204,14 @@ def evaluate(case):
             * 1e4,
             whole_area_cm2=total * 1e4,
         )
+    return keep, report, (free, magic, tethers)
+
+
+def evaluate(case):
+    result = json.loads((case / "result.json").read_text())
+    if result["status"] != "complete" or not (case / "material-end.npz").exists():
+        raise ValueError("Incomplete physical stroke")
+    keep, report, (free, magic, tethers) = material_outcome(case)
     with (
         np.load(case / "joint-torques.npz") as arm,
         np.load(case / "controls.npz") as c,
@@ -239,7 +280,7 @@ def evaluate(case):
 
 def angle_candidates(case, surface, overlap=0.10, excluded=(), count=1):
     with np.load(case / "lineage.npz") as lin, np.load(case / "cleanup.npz") as clean:
-        angle = float(lin["angle"])
+        angle = float(lin["cut_meridian_angle"] if "cut_meridian_angle" in lin else lin["angle"])
         pids = lin["pids"]
         keep = clean["keep"]
     mask = surface["central"]

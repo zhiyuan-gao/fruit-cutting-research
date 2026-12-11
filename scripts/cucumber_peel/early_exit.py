@@ -92,6 +92,10 @@ def build(case, attempt, destination, final_case, archived_case):
     destination.mkdir(parents=True)
     for name in ("lineage.npz", "initial.npz"):
         os.link(case / name, destination / name)
+    if (case / "surface.npz").is_file():
+        os.link(case / "surface.npz", destination / "surface.npz")
+    if (case.parent / "shell-check.json").is_file():
+        os.link(case.parent / "shell-check.json", destination.parent / "shell-check.json")
     if (case / "material-start.npz").is_file():
         os.link(case / "material-start.npz", destination / "material-start.npz")
     if (case / "kitchen-heights.npz").is_file():
@@ -154,8 +158,9 @@ def build(case, attempt, destination, final_case, archived_case):
         from prepare import sha
 
         original = json.loads(manifest.read_text())
+        if "sha256" in original:
+            original["sha256"] = {k: sha(destination / k) for k in original["sha256"]}
         dump(destination.parent / manifest.name, dict(original,
-            sha256={k: sha(destination / k) for k in original["sha256"]},
             withdrawal_source=os.path.relpath(archived_case, final_case.parent),
         ))
     if source.is_relative_to(case.parent):

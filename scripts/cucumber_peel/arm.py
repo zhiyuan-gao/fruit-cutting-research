@@ -32,7 +32,7 @@ class Arm:
             os.environ.get("MPM_RENDER_PYTHON", ROOT / ".cache/isaac61/bin/python")
         ).absolute()
         env = dict(
-            os.environ, PYTHONNOUSERSITE="1", PYTHONUNBUFFERED="1", OMNI_KIT_ACCEPT_EULA="YES"
+            os.environ, CUDA_VISIBLE_DEVICES="", PYTHONNOUSERSITE="1", PYTHONUNBUFFERED="1", OMNI_KIT_ACCEPT_EULA="YES"
         )
         for key in ("LD_LIBRARY_PATH", "LD_PRELOAD", "PYTHONHOME"):
             env.pop(key, None)
@@ -97,7 +97,11 @@ class Arm:
 
     def step(self, i, off, wrench):
         target = self.origin + WORLD.apply(self.target[i] - [0, off, 0])
-        qref = self.panda.ik(self.ref[i], target, WORLD * self.rot[i])
+        return self.step_target(target, WORLD * self.rot[i], self.ref[i], wrench)
+
+    def step_target(self, target, rotation, seed, wrench):
+        """Advance the existing torque controller toward an explicit world-frame pose."""
+        qref = self.panda.ik(seed, target, rotation)
         vref = np.clip((qref - self.prev_ref) / DT, -self.vel_lim * 0.9, self.vel_lim * 0.9)
         acc = np.clip((vref - self.prev_vel) / DT, -20, 20)
         load = np.r_[WORLD.apply(wrench[:3]), WORLD.apply(wrench[3:])]

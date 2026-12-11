@@ -5,12 +5,14 @@ import json
 from material import dump, removed_mask
 
 
-def update(output, last):
+def update(output, last, *, physics_only=False):
     rows = []
+    fruit = json.loads((output / "stroke-001/data/config.json").read_text()).get("fruit", "cucumber")
+    name = {"avocado": "牛油果", "cucumber": "黄瓜"}.get(fruit, fruit)
     lines = [
-        "# 黄瓜连续削皮",
+        f"# {name}连续削皮",
         "",
-        "每个视频从该刀开始记录。两刀之间在仿真里清理符合条件的残余连接，然后转动同一根黄瓜。面积单位为 cm²，中央区域沿瓜轴两端各扣除 10 mm。",
+        f"每个视频从该刀开始记录。两刀之间清理符合条件的残余连接，再转动同一个{name}。面积单位为 cm²，中央区域沿长轴两端各扣除 10 mm。",
         "",
         "| 刀次与录像 | 越过原定出刀位置 | 退刀方式 | 刃口接触跨度 mm | 最长连续皮条 mm | 最长条自然脱落 | 清理连接数 | 自然脱落 cm² | 清理新增 cm² | 中段累计 |",
         "| --- | --- | --- | ---: | ---: | --- | ---: | ---: | ---: | ---: |",
@@ -28,8 +30,8 @@ def update(output, last):
             _, separation, _ = removed_mask(case)
             s["longest_strip_detached_naturally"] = separation["longest_strip_detached_naturally"]
             dump(case / "stroke-summary.json", s)
-        v = read("validation.json")
-        audit = read("recording-audit.json")
+        v = read("physics-validation.json" if physics_only else "validation.json")
+        audit = read("physics-audit.json" if physics_only else "recording-audit.json")
         natural = s["removed_without_magic_central_cm2"]
         cleanup = s["removed_after_tether_release_central_cm2"]
         area = s["middle_area_cm2"]
@@ -42,7 +44,7 @@ def update(output, last):
         cumulative_natural += natural
         cumulative_cleanup += cleanup
         training_meta = case / "training.json"
-        training = json.loads(training_meta.read_text()) if training_meta.is_file() else {}
+        training = json.loads(training_meta.read_text()) if not physics_only and training_meta.is_file() else {}
         item = dict(
             stroke=i,
             reached_original_axial_endpoint=audit["reached_original_axial_endpoint"],
@@ -51,7 +53,7 @@ def update(output, last):
             longest_connected_rind_mm=audit["longest_removed_rind_mm"],
             cleanup_tethers=audit["tether_count"],
             longest_strip_detached_naturally=s["longest_strip_detached_naturally"],
-            demo=str((case / "demo.mp4").relative_to(output)),
+            demo=None if physics_only else str((case / "demo.mp4").relative_to(output)),
             training=str((case / "training.npz").relative_to(output)) if training.get("status") == "ready" else None,
             observation_modalities=training.get("modalities"),
             middle_coverage=prior,
@@ -82,9 +84,11 @@ def update(output, last):
                        f"自然脱落占原中段面积 {cumulative_natural / area:.2%}，"
                        f"清理残余连接增加 {cumulative_cleanup / area:.2%}。"])
     dump(
-        output / "collection.json",
+        output / ("physics-collection.json" if physics_only else "collection.json"),
         dict(target_middle_coverage=0.8, reached=prior >= 0.8, strokes=rows),
     )
+    if physics_only:
+        return
     pending = output / "collection.md.tmp"
     pending.write_text("\n".join(lines) + "\n")
     pending.replace(output / "collection.md")

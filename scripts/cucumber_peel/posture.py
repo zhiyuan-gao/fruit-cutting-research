@@ -10,9 +10,10 @@ from scipy.spatial import ConvexHull
 from scipy.spatial.transform import Rotation
 from scipy.cluster.vq import kmeans2
 from panda import Panda, ROOT, WORLD
+from material import canonical
 
 
-def collision_checker(panda, case, ref):
+def collision_checker(panda, case, ref, fruit_world=None):
     import fcl
 
     def convex(vertices):
@@ -38,14 +39,10 @@ def collision_checker(panda, case, ref):
     ]:
         lo, hi = np.array(lo), np.array(hi)
         boards.append(fcl.CollisionObject(fcl.Box(*(hi - lo)), fcl.Transform((lo + hi) / 2)))
-    with np.load(case / "lineage.npz") as l, np.load(base / "surface.npz") as sf:
-        v = (
-            WORLD.apply(
-                Rotation.from_euler("z", float(l["angle"])).apply(sf["v"]) + l["translation"]
-            )
-            + ref["origin"]
-        )
-        boards.append(convex(v[ConvexHull(v).vertices]))
+    if fruit_world is None:
+        with np.load(case / "lineage.npz") as l, np.load(canonical(case) / "surface.npz") as sf:
+            fruit_world = WORLD.apply(Rotation.from_euler("z", float(l["angle"])).apply(sf["v"]) + l["translation"]) + ref["origin"]
+    boards.append(convex(fruit_world[ConvexHull(fruit_world).vertices]))
     pairs = [(ob, b) for i, ob in enumerate(obs) for j, b in enumerate(boards) if j != 2 or i >= 2]
     for i, ob in enumerate(obs):
         for j in range(i):

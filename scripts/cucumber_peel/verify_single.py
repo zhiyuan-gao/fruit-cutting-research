@@ -63,10 +63,10 @@ def shared_nodes_of_intact_bonds(edges, broken, original, actual):
     return checked
 
 
-def verify(case):
+def verify(case, *, physics_only=False):
     cfg = read(case, "config.json")
     result = read(case, "result.json")
-    video = read(case, "video-check.json")
+    video = None if physics_only else read(case, "video-check.json")
     mesh = read(case, "opening-audit.json")
     quality = read(case, "peel-quality.json")
     summary = read(case, "stroke-summary.json")
@@ -75,8 +75,10 @@ def verify(case):
     assert result["min_J"] > 0
     if cfg["stroke_id"] == 1:
         assert result["pulp_entry"] is not None
-    assert mesh["frames"] == video["frames"] == quality["frame_count"]
-    np.testing.assert_allclose(video["last_sim_s"], result["valid_sim_s"], rtol=0, atol=1e-10)
+    assert mesh["frames"] == quality["frame_count"]
+    if video is not None:
+        assert video["frames"] == mesh["frames"]
+        np.testing.assert_allclose(video["last_sim_s"], result["valid_sim_s"], rtol=0, atol=1e-10)
     assert not any(v["frames_over_threshold"] for v in mesh["all_frames"].values())
     assert quality["intact_skin_neighbor_audit"]["first_time_over_5x_spacing_s"] is None
     with np.load(case / "stroke.npz") as s, np.load(case / "material-end.npz") as m:
@@ -123,7 +125,7 @@ def verify(case):
             raise ValueError(f"Measured joints disagree with recorded blade pose: {fk_mm} mm, {fk_rad} rad")
         # The longest bridge in the original first stroke, identified in original particle coordinates.
         old_pair = None
-        if cfg["stroke_id"] == 1:
+        if cfg["stroke_id"] == 1 and cfg.get("cucumber_id") == "cucumber-001" and cfg.get("fruit") == "cucumber":
             with np.load(case / "lineage.npz") as lineage:
                 match = np.all(np.sort(lineage["pids"][edges], axis=1) == [50848, 50976], axis=1)
             (bridge,) = np.flatnonzero(match)
@@ -147,18 +149,18 @@ def verify(case):
                 dict(checkpoint=str(state.relative_to(case)), shared_nodes_checked=int(checked))
             )
     assert checks
-    peak = 0.0
+    peaks = []
     for path in (case / "clock-attempts").glob("*/data/physics-resources.csv"):
         with path.open() as f:
-            peak = max(peak, max(float(row["pid_vram_MiB"]) for row in csv.DictReader(f)))
+            peaks.extend(float(row["pid_vram_MiB"]) for row in csv.DictReader(f) if row["pid_vram_MiB"])
     report = dict(
         simulated_s=result["valid_sim_s"],
         particles=cfg["particles"],
         spacing_mm=cfg["spacing_mm"],
-        frames=video["frames"],
+        frames=mesh["frames"],
         solver_s=result["solver_s"],
         physics_wall_s=clock["total_process_s"],
-        peak_gpu_memory_MiB=peak,
+        peak_gpu_memory_MiB=max(peaks, default=None),
         minimum_J=result["min_J"],
         peak_velocity_ratio=summary["peak_velocity_ratio"],
         peak_force_N=result["peak_force_N"],
@@ -176,16 +178,17 @@ def verify(case):
         checkpoint_checks=checks,
         clock_attempts=clock["attempts"],
     )
-    renderer = read(case, "renderer.json")
     physics_file = (case / "result.json").resolve().with_name("physx-version.json")
     physics_version = json.loads(physics_file.read_text())["isaac_sim"] if physics_file.exists() else None
-    assert renderer["isaac_sim"].startswith("6.1.")
-    if physics_version is not None:
-        assert renderer["isaac_sim"] == physics_version
-    assert renderer["frames"] == video["frames"]
-    rgbd = read(case, "rgbd-renderer.json")
-    assert rgbd["isaac_sim"] == renderer["isaac_sim"] and rgbd["frames"] == read(case, "training.json")["camera_frames"]
-    report["software"] = dict(material_taichi=version("taichi"), robot_isaac_physx=physics_version, isaac_rtx_renderer=renderer["isaac_sim"])
+    report["software"] = dict(material_taichi=version("taichi"), robot_isaac_physx=physics_version)
+    if not physics_only:
+        renderer, rgbd = read(case, "renderer.json"), read(case, "rgbd-renderer.json")
+        assert renderer["isaac_sim"].startswith("6.1.")
+        if physics_version is not None:
+            assert renderer["isaac_sim"] == physics_version
+        assert renderer["frames"] == video["frames"]
+        assert rgbd["isaac_sim"] == renderer["isaac_sim"] and rgbd["frames"] == read(case, "training.json")["camera_frames"]
+        report["software"]["isaac_rtx_renderer"] = renderer["isaac_sim"]
     if cfg["stroke_id"] == 1 and not (case / "clock-restart-check.json").exists():
         from check_clock_restart import check
 
@@ -194,10 +197,10 @@ def verify(case):
         report["reused_prefix"] = compare_recorded_prefix(
             case, read(case, "prefix-source.json"), cfg["substeps_per_interval"]
         )
-    dump(case / "validation.json", report)
+    dump(case / ("physics-validation.json" if physics_only else "validation.json"), report)
     from recording_audit import audit
 
-    audit(case)
+    audit(case, physics_only=physics_only)
     return report
 
 

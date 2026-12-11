@@ -3,6 +3,7 @@
 import csv
 import ctypes as c
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -14,7 +15,10 @@ tag = str(Path(sys.argv[1]).absolute())
 lib = c.CDLL("libnvidia-ml.so.1")
 assert lib.nvmlInit_v2() == 0
 gpu = c.c_void_p()
-assert lib.nvmlDeviceGetHandleByIndex_v2(0, c.byref(gpu)) == 0
+if "PEEL_GPU_UUID" in os.environ:
+    assert lib.nvmlDeviceGetHandleByUUID(os.environ["PEEL_GPU_UUID"].encode(), c.byref(gpu)) == 0
+else:
+    assert lib.nvmlDeviceGetHandleByIndex_v2(0, c.byref(gpu)) == 0
 
 
 class Proc(c.Structure):
@@ -29,15 +33,13 @@ def sample(ids):
     count = c.c_uint(128)
     pp = (Proc * 128)()
     code = lib.nvmlDeviceGetComputeRunningProcesses_v2(gpu, c.byref(count), pp)
-    if code:
-        raise RuntimeError(("NVML GPU process list", code))
-    ours = sum(p.used for p in pp[: count.value] if p.pid in ids) / 2**20
+    ours = None if code else sum(p.used for p in pp[: count.value] if p.pid in ids) / 2**20
     other = [p.pid for p in pp[: count.value] if p.pid not in ids]
     use = Util()
     power = c.c_uint()
-    assert lib.nvmlDeviceGetUtilizationRates(gpu, c.byref(use)) == 0
-    assert lib.nvmlDeviceGetPowerUsage(gpu, c.byref(power)) == 0
-    return ours, use.gpu, power.value / 1000, len(other)
+    utilization = use.gpu if lib.nvmlDeviceGetUtilizationRates(gpu, c.byref(use)) == 0 else None
+    watts = power.value / 1000 if lib.nvmlDeviceGetPowerUsage(gpu, c.byref(power)) == 0 else None
+    return ours, utilization, watts, None if code else len(other)
 
 
 start = time.monotonic()

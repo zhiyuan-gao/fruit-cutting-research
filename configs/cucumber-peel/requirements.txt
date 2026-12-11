@@ -7,3 +7,4 @@ Pillow==11.3.0
 psutil==6.1.1
 usd-core==25.5.1
 python-fcl==0.7.0.10
+warp-lang==1.18.0

@@ -170,7 +170,7 @@ def _run_locked(case):
             if factor > 1 and stop is not None and end >= stop:
                 factor, stop = 1, None
             continue
-        if (result["status"] == "partial" or overspeed) and not (work / "partial-video.json").exists():
+        if not os.environ.get("PEEL_DEFER_RENDER") == "1" and not config.get("prescribed_pose_commands") and (result["status"] == "partial" or overspeed) and not (work / "partial-video.json").exists():
             from run import render
             if end > 0:
                 render(work, diagnostic=True)
@@ -221,7 +221,7 @@ def _run_locked(case):
         elif factor in (1, 2) and result.get("failure_kind") == "material_inversion":
             parent, start = checkpoint(work, end)
             stop, factor = (end // block + 1) * block, 2 * factor
-        elif factor == 4 and withdrawal_rate == 1.0 and result.get("failure_kind") == "material_inversion":
+        elif not config.get("prescribed_pose_commands") and factor == 4 and withdrawal_rate == 1.0 and result.get("failure_kind") == "material_inversion":
             with np.load(work / "controls.npz") as controls:
                 phases = controls["phase"]
             if phases[-1] != "exit":

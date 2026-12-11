@@ -6,12 +6,14 @@ from scipy.interpolate import PchipInterpolator
 from scipy.spatial import cKDTree
 
 
-def supported_roof(z, guide, original, rest, current, depth, spacing, rind, focus=None):
+def supported_roof(z, guide, original, rest, current, depth, spacing, rind, focus=None, centerline=None):
     """Project measured displacement in a deep pulp layer onto the original surface normal."""
     deep = depth >= rind + 2 * spacing
     if deep.sum() < 27:
         return guide.copy()
     sample = np.c_[np.zeros(len(z)), original - (rind + 3 * spacing), z]
+    if centerline is not None:
+        sample[:, 0] = centerline(z)
     _, idx = cKDTree(rest[deep]).query(sample, k=27)
     displacement = np.median((current[deep] - rest[deep])[idx], axis=1)
     slope = np.gradient(original, z)
@@ -91,6 +93,8 @@ def retry_raised_rind(case, attempt):
             spacing,
             cfg["rind_mm"] * 0.001,
             focus,
+            centerline=(lambda z: np.interp(z, plan["center_section_z_top_bottom_m"][:, 0],
+                                          plan["centerline_x_m"])) if "centerline_x_m" in plan else None,
         )
     if np.array_equal(roof, plan["surface_guide_y_m"]):
         return False

@@ -6,7 +6,7 @@ import sys
 
 import numpy as np
 
-from material import BASE, dump
+from material import canonical, dump
 
 
 def measure(case):
@@ -19,8 +19,8 @@ def measure(case):
         pair_ids = lineage["pids"][pairs]
         rest = stroke["rest"]
         rest_lengths = np.linalg.norm(rest[pairs[:, 0]] - rest[pairs[:, 1]], axis=1)
-    with np.load(BASE / "surface.npz") as surface:
-        areas = np.bincount(surface["sample_owner"], weights=surface["sample_area_m2"])
+    with np.load(canonical(case) / "surface.npz") as surface:
+        areas = np.bincount(surface["sample_owner"], weights=surface["sample_area_m2"], minlength=int(original_ids.max()) + 1)
         rind_area = areas[original_ids] * 1e4
     with np.load(case / "rollout.npz") as rollout:
         frames = rollout["particles"]

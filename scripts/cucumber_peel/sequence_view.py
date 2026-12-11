@@ -6,10 +6,11 @@ import numpy as np
 from scipy.spatial.transform import Rotation
 from franka_cucumber import CucumberView
 from franka_trial import WORLD
+from material import canonical
 
 
 def view_for(case):
-    base = Path(__file__).resolve().parents[2] / "configs/cucumber-peel"
+    base = canonical(case)
     with np.load(case / "lineage.npz") as l:
         ids = l["pids"]
         edge_ids = l["eids"]

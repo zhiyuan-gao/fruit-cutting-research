@@ -12,18 +12,20 @@ from panda import Panda
 from scipy import ndimage
 from scipy.interpolate import PchipInterpolator
 from scipy.spatial.transform import Rotation, Slerp
-from material import BASE, dump, angle_candidates, select_angle, remap_pairs, release_empty_banks
+from material import BASE, canonical, dump, angle_candidates, select_angle, remap_pairs, release_empty_banks
 from arm import WORLD
 from geometry import planned_cut_span_mm
 
 
-def surface_profile(surface, live, current, rest_world, angle, tr, zgrid, plane_x=0.0):
+def surface_profile(surface, live, current, rest_world, angle, tr, zgrid, plane_x=0.0, centerline=None):
     rot = Rotation.from_euler("z", angle)
     v = rot.apply(surface["v"]) + tr
     vi = surface["vertex_owner"]
     # Mesh vertices follow their original material owners if still present.
     v += current[vi] - rest_world[vi]
     v[:, 0] -= plane_x
+    if centerline is not None:
+        v[:, 0] -= centerline(v[:, 2])
     supported = live & (np.linalg.norm(current - rest_world, axis=1) < 0.008)
     faces = surface["f"]
     f = faces[supported[vi[faces]].all(1) & supported[surface["face_owner"]]]
@@ -49,7 +51,8 @@ def surface_profile(surface, live, current, rest_world, angle, tr, zgrid, plane_
         top[ids] = np.maximum(top[ids], ys)
         bottom[ids] = np.minimum(bottom[ids], ys)
     # Where the former rind is missing, use the actual top of the surviving particle material.
-    band = np.abs(current[:, 0] - plane_x) <= 0.0025
+    offset = 0 if centerline is None else centerline(current[:, 2])
+    band = np.abs(current[:, 0] - plane_x - offset) <= 0.0025
     # Exclude old lifted flaps from body support when measuring an exposed channel.
     p = current[live & band & (np.linalg.norm(current - rest_world, axis=1) < 0.008)]
     if not len(p):
@@ -75,7 +78,26 @@ def surface_profile(surface, live, current, rest_world, angle, tr, zgrid, plane_
     )
 
 
-def make_reference(surface, live, current, rest_world, angle, tr, folder, inset_caps=False, assembly_reference=None):
+def shape_section(vertices, template_z):
+    """Fit the longitudinal slice to the size and bow of this rotated cucumber."""
+    z = vertices[:, 2]
+    grid = np.linspace(z.min() + .0007, z.max() - .0007, len(template_z))
+    edges = np.linspace(z.min(), z.max(), 101)
+    bins = np.clip(np.searchsorted(edges, z, side="right") - 1, 0, len(edges)-2)
+    lo, hi = np.full(100, np.inf), np.full(100, -np.inf)
+    np.minimum.at(lo, bins, vertices[:, 0])
+    np.maximum.at(hi, bins, vertices[:, 0])
+    valid = np.isfinite(lo)
+    centers = (edges[:-1] + edges[1:]) / 2
+    mid = np.interp(centers, centers[valid], (lo[valid] + hi[valid]) / 2)
+    mid = ndimage.gaussian_filter1d(mid, 2, mode="nearest")
+    def centerline(stations):
+        return np.interp(stations, centers, mid)
+    return grid, centerline
+
+
+def make_reference(surface, live, current, rest_world, angle, tr, folder, inset_caps=False,
+                   assembly_reference=None, shape_depths=None):
     with np.load(BASE / "plan.npz") as z:
         base = dict(z)
     reference = assembly_reference or BASE / "reference.npz"
@@ -95,31 +117,33 @@ def make_reference(surface, live, current, rest_world, angle, tr, folder, inset_
     for key in ("q", "time_s"):
         ref[key] = ref[key][:end]
     zgrid = base["center_section_z_top_bottom_m"][:, 0]
-    top, bot = surface_profile(surface, live, current, rest_world, angle, tr, zgrid)
+    z = base["xyz_m"][:, 2]
+    centerline = None
+    if shape_depths is not None:
+        grid, centerline = shape_section(Rotation.from_euler("z", angle).apply(surface["v"]) + tr, zgrid)
+        z = grid[0] + (z - zgrid[0]) * np.ptp(grid) / np.ptp(zgrid)
+        zgrid = grid
+    top, bot = surface_profile(surface, live, current, rest_world, angle, tr, zgrid, centerline=centerline)
     full_top, _ = surface_profile(
-        surface, np.ones(len(live), bool), rest_world, rest_world, angle, tr, zgrid
+        surface, np.ones(len(live), bool), rest_world, rest_world, angle, tr, zgrid, centerline=centerline
     )
     guide = np.maximum(top, full_top - 0.00045)
     measured_rise = None
     if not np.all(live):
         from bulk_surface import supported_roof
 
-        with np.load(BASE / "stroke.npz") as material:
-            supported = supported_roof(
-                zgrid,
-                guide,
-                full_top,
-                rest_world[live],
-                current[live],
-                material["depths"][live],
-                0.002,
-                float(base["rind_m"]),
-            )
+        depths = shape_depths
+        if depths is None:
+            with np.load(BASE / "stroke.npz") as material:
+                depths = material["depths"]
+        supported = supported_roof(
+            zgrid, guide, full_top, rest_world[live], current[live],
+            depths[live], 0.002, float(base["rind_m"]), centerline=centerline,
+        )
         measured_rise = guide - supported
         guide = supported
     roof = PchipInterpolator(zgrid, guide)
     floor = PchipInterpolator(zgrid, bot)
-    z = base["xyz_m"][:, 2]
     original = base["depth_m"]
     work, maximum, rake = 0.00290, 0.0045, 13.0
     if inset_caps:
@@ -139,7 +163,7 @@ def make_reference(surface, live, current, rest_world, angle, tr, folder, inset_
         angle,
         tr,
         zgrid,
-        -0.005,
+        -0.005, centerline,
     )
     right, _ = surface_profile(
         surface,
@@ -149,7 +173,7 @@ def make_reference(surface, live, current, rest_world, angle, tr, folder, inset_
         angle,
         tr,
         zgrid,
-        0.005,
+        0.005, centerline,
     )
     transverse = ndimage.gaussian_filter1d(
         np.arctan((right - left) / 0.010), 0.005 / np.median(np.diff(zgrid))
@@ -161,6 +185,10 @@ def make_reference(surface, live, current, rest_world, angle, tr, folder, inset_
         raise ValueError("Insufficient material below the path")
     angles = -np.arctan(slope) - np.deg2rad(rake)
     rot = Rotation.from_euler("z", roll) * Rotation.from_rotvec(angles[:, None] * [1.0, 0.0, 0.0])
+    if centerline is not None:
+        xyz[:, 0] = centerline(z)
+        yaw = np.arctan((centerline(z + .003) - centerline(z - .003)) / .006)
+        rot = Rotation.from_euler("y", yaw) * rot
     worldxyz = WORLD.apply(xyz) + ref["origin"]
     worldrot = WORLD * rot
     panda = Panda(reference)
@@ -215,6 +243,7 @@ def make_reference(surface, live, current, rest_world, angle, tr, folder, inset_
         depth_m=np.interp(index, axis, depth),
         center_section_z_top_bottom_m=np.c_[zgrid, top, bot],
         surface_guide_y_m=guide,
+        **({"centerline_x_m": centerline(zgrid)} if centerline is not None else {}),
         original_skin_y_m=full_top,
         rind_m=base["rind_m"],
         **({"raised_rind_adjustment_m": measured_rise} if measured_rise is not None else {}),
@@ -236,7 +265,7 @@ def prepare(previous, target, *, inset_caps=None, excluded=(), screen=None):
     if inset_caps is None:
         inset_caps = config.get("route_variant") == "inset_shoulder"
     started = time.monotonic()
-    with np.load(BASE / "surface.npz") as surface:
+    with np.load(canonical(previous) / "surface.npz") as surface:
         rows = angle_candidates(previous, surface, 0.24 if inset_caps else 0.16, excluded, count=3)
     target.parent.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=target.parent.parent) as tmp:
@@ -287,7 +316,7 @@ def prepare(previous, target, *, inset_caps=None, excluded=(), screen=None):
     return cfg
 
 
-def prepare_angle(previous, target, *, inset_caps=None, excluded=(), angle=None, fit=False):
+def prepare_angle(previous, target, *, inset_caps=None, excluded=(), angle=None, fit=False, reference_planner=None):
     cfg = json.loads((previous / "config.json").read_text())
     history = previous / "clock-history.json"
     if history.exists():
@@ -318,7 +347,7 @@ def prepare_angle(previous, target, *, inset_caps=None, excluded=(), angle=None,
         cfg.pop(key, None)
     cfg.pop("posture_retry", None)
     cfg.pop("posture_load_source", None)
-    with np.load(BASE / "surface.npz") as z:
+    with np.load(canonical(previous) / "surface.npz") as z:
         surf = dict(z)
     with np.load(previous / "lineage.npz") as l:
         oldids = l["pids"]
@@ -327,7 +356,7 @@ def prepare_angle(previous, target, *, inset_caps=None, excluded=(), angle=None,
         oldt = l["translation"]
     with np.load(previous / "cleanup.npz") as c:
         keep = c["keep"]
-    with np.load(BASE / "stroke.npz") as z:
+    with np.load(canonical(previous) / "stroke.npz") as z:
         full = dict(z)
     summary = json.loads((previous / "stroke-summary.json").read_text())
     material = previous / "material-end.npz"
@@ -375,9 +404,12 @@ def prepare_angle(previous, target, *, inset_caps=None, excluded=(), angle=None,
         stage = Path(tmp) / target.parent.name
         case = stage / "data"
         case.mkdir(parents=True)
-        trace, phase, nomratio = make_reference(
+        planner = reference_planner or make_reference
+        shape = ({"shape_depths": full["depths"]} if reference_planner is None and
+                 cfg.get("shape_specific_route") else {})
+        trace, phase, nomratio = planner(
             surf, live, current, rest_world, ang, tr, case, inset_caps,
-            assembly_reference=previous.parent / "reference.npz" if sleeve else None,
+            assembly_reference=previous.parent / "reference.npz" if sleeve else None, **shape,
         )
         edgekeep = (end["broken"] == 0) & keep[oldedges].all(axis=1)
         eids = olde[edgekeep]
@@ -392,10 +424,11 @@ def prepare_angle(previous, target, *, inset_caps=None, excluded=(), angle=None,
             edges=edges,
             **tool,
             depths=full["depths"][ids],
+            **({"pulp_signed_depth": full["pulp_signed_depth"][ids]} if "pulp_signed_depth" in full else {}),
             trace=trace,
             phase=phase,
         )
-        with np.load(BASE / "initial.npz") as z:
+        with np.load(canonical(previous) / "initial.npz") as z:
             grid = dict(z)
         if sleeve:
             with np.load(previous / "initial.npz") as prior:
@@ -460,6 +493,12 @@ def prepare_angle(previous, target, *, inset_caps=None, excluded=(), angle=None,
             requested_footprint_overlap=overlap,
             path="Rotated supported surface, longitudinal and transverse tangent; torque-aware depth relief and feed with actual tracking feedback",
         )
+        if "cut_meridian_deg" in cfg:
+            cfg["cut_meridian_deg"] = float(np.degrees(ang))
+        if reference_planner is not None:
+            prior = json.loads((previous / "config.json").read_text())
+            cfg.update({k: prior[k] for k in ("working_depth_mm", "entry_depth_cap_mm", "nominal_rake_deg", "route_variant")})
+            cfg.update(nominal_exit_s=float(trace[-1, 0]), path="Supported meridian with normal approach and withdrawal")
         dump(case / "config.json", cfg)
         if use_previous_load or fit:
             from posture import search

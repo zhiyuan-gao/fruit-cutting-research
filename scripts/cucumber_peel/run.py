@@ -18,6 +18,18 @@ os.environ["PYTHONPATH"] = SRC
 from pause_collection import check as check_pause, record, requested, CollectionPaused
 
 
+def deferred():
+    return os.environ.get("PEEL_DEFER_RENDER") == "1"
+
+
+def check_physics(case):
+    from verify_single import verify
+    subprocess.run([sys.executable, HERE / "stage.py", case], cwd=ROOT, check=True)
+    subprocess.run([sys.executable, ROOT / "scripts/peeling/check_franka_cut_opening_replay.py",
+                    case, case / "opening-audit.json"], cwd=ROOT, check=True)
+    verify(case, physics_only=True)
+
+
 def render(case, diagnostic=False):
     def execute(script, *args, python=sys.executable, env=None):
         check_pause()
@@ -29,7 +41,7 @@ def render(case, diagnostic=False):
     for key in ("LD_LIBRARY_PATH", "LD_PRELOAD", "PYTHONHOME"):
         env.pop(key, None)
     for key, name in (("XDG_CACHE_HOME", "cache"), ("XDG_CONFIG_HOME", "config"), ("XDG_DATA_HOME", "data")):
-        folder = ROOT / ".cache/renderer" / name
+        folder = Path(os.environ.get("PEEL_RENDER_CACHE", ROOT / ".cache/renderer")) / name
         folder.mkdir(parents=True, exist_ok=True)
         env[key] = str(folder)
     scene = case / "scene.usdc"
@@ -73,9 +85,9 @@ def simulate(case):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=["prepare", "simulate", "render", "collect", "inspect", "pause"])
+    parser.add_argument("action", choices=["simulate", "render", "collect", "pause"])
     parser.add_argument("--output", type=Path)
-    parser.add_argument("--reference-archive", type=Path)
+    parser.add_argument("--use-prepared", action="store_true", help="Use the already verified collection inputs from the scheduler")
     parser.add_argument("--deadline", type=datetime.fromisoformat, help="Local or UTC stop time including its UTC offset")
     parser.add_argument("--stroke", type=int, default=1, help="Stroke to simulate or render")
     limit = parser.add_mutually_exclusive_group()
@@ -83,16 +95,10 @@ def main():
     limit.add_argument(
         "--strokes", type=int, default=1, help="Maximum number of strokes for collect"
     )
-    parser.add_argument(
-        "--check-shell",
-        action="store_true",
-        help="Regenerate particle centres during inspect",
-    )
     parser.add_argument("--resume", action="store_true", help="Acknowledge a saved pause and continue collection")
     args = parser.parse_args()
     default_dir = "cucumber-peel"
     output = (args.output or ROOT / "outputs" / default_dir).resolve()
-    archive = args.reference_archive.resolve() if args.reference_archive else None
     os.chdir(ROOT)
     if args.deadline:
         if args.action != "collect" or args.deadline.utcoffset() is None:
@@ -121,15 +127,8 @@ def main():
     def data(index):
         return output / f"stroke-{index:03d}" / "data"
 
-    from prepare import prepare
 
-    if args.action == "prepare":
-        print(prepare(data(1), archive))
-    elif args.action == "inspect":
-        from inspect_geometry import inspect
-
-        inspect(prepare(data(1), archive), args.check_shell)
-    elif args.action == "simulate":
+    if args.action == "simulate":
         simulate(data(args.stroke))
     elif args.action == "render":
         render(data(args.stroke))
@@ -138,7 +137,8 @@ def main():
         from recording_audit import audit
         from withdraw import extended
 
-        prepare(data(1), archive)
+        from prepare import verify_prepared
+        verify_prepared(data(1))
         from continuation import verify_handoff
         from collection_report import update
         from check_physx_arm import check as check_robot
@@ -220,12 +220,14 @@ def main():
                         done = meta.get("modalities") == {"fixed": "RGB-D", "wrist": "RGB-D"}
                         if meta.get("status") == "ready":
                             done = done and (case / "training.npz").is_file()
-                    if not done:
+                    if deferred():
+                        check_physics(case)
+                    elif not done:
                         render(case)
                     else:
                         audit(case)
                 except (RuntimeError, subprocess.CalledProcessError):
-                    report = case / "recording-audit.json"
+                    report = case / ("physics-audit.json" if deferred() else "recording-audit.json")
                     if index == 1 or not report.is_file():
                         raise
                     flags = json.loads(report.read_text()).get("review_flags")
@@ -234,7 +236,7 @@ def main():
                     try_another_lane(data(index - 1), case)
                     continue
                 break
-            update(output, index)
+            update(output, index, physics_only=deferred())
             if summary["coverage_middle"] >= 0.80:
                 break
 

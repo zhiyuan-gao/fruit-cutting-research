@@ -1,0 +1,34 @@
+#usda 1.0
+(
+    defaultPrim = "World"
+    metersPerUnit = 1
+    upAxis = "Z"
+)
+
+def Xform "World"
+{
+    def Xform "Island" (
+        prepend references = @../../../../.cache/franka/EmbodiedSWE/robobench/suites/cutting/assets/kitchen_island_local.usdc@
+    )
+    {
+        matrix4d xformOp:transform = ( (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 1, 0), (0, 0, 0.39454618529677393, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "Board" (
+        prepend references = @../../../../.cache/franka/EmbodiedSWE/robobench/suites/cutting/assets/chopping_board.usd@
+    )
+    {
+        matrix4d xformOp:transform = ( (0.009999999776482582, 0, 0, 0), (0, 0.009999999776482582, 0, 0), (0, 0, 0.009999999776482582, 0), (-0.12, 0.13, 0.8235461852967739, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Cube "RobotStand"
+    {
+        color3f[] primvars:displayColor = [(0.21, 0.24, 0.26)]
+        double size = 1
+        float3 xformOp:scale = (0.4, 0.4, 0.76023)
+        double3 xformOp:translate = (0, -0.581, 0.37988500000000003)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+    }
+}

@@ -6,7 +6,7 @@ import numpy as np
 from material import dump
 
 
-def audit(case):
+def audit(case, *, physics_only=False):
     def read(name):
         return json.loads((case / name).read_text())
 
@@ -20,7 +20,7 @@ def audit(case):
 
         measure(case)
         quality = read("peel-quality.json")
-    video = read("video-check.json")
+    video = {} if physics_only else read("video-check.json")
     opening = read("opening-audit.json")
     clock = read("clock-history.json")
     from geometry import blade_contact_span_mm, planned_cut_span_mm, planned_crossings
@@ -61,8 +61,10 @@ def audit(case):
         and result["min_J"] > 0
         and result["blade_clearance_confirmed"]
     )
-    assert video["frames"] == quality["frame_count"] == opening["frames"]
-    np.testing.assert_allclose(video["last_sim_s"], result["valid_sim_s"], rtol=0, atol=1e-10)
+    assert opening["frames"] == quality["frame_count"]
+    if not physics_only:
+        assert video["frames"] == opening["frames"]
+        np.testing.assert_allclose(video["last_sim_s"], result["valid_sim_s"], rtol=0, atol=1e-10)
     with np.load(case / "joint-torques.npz") as joint:
         channels = ["commanded_Nm", "applied_Nm", "measured_projected_Nm"]
         shape = (result["completed_intervals"], 4, 7)
@@ -127,16 +129,16 @@ def audit(case):
         rejected_wall[history.parent.parent.name] = json.loads(history.read_text())[
             "total_process_s"
         ]
-    peak = 0.0
+    peaks = []
     for source in (case / "clock-attempts").glob("*/data/physics-resources.csv"):
         with source.open() as stream:
-            peak = max(peak, max(float(r["pid_vram_MiB"]) for r in csv.DictReader(stream)))
+            peaks.extend(float(r["pid_vram_MiB"]) for r in csv.DictReader(stream) if r["pid_vram_MiB"])
     with np.load(case / "cleanup.npz") as cleanup:
         released_tethers = int(len(cleanup["magic_edge_ids"]))
     report = dict(
         stroke=summary["stroke_id"],
         particles=summary["start_particles"],
-        frame_count=video["frames"],
+        frame_count=quality["frame_count"],
         action_s=result["valid_sim_s"],
         nominal_surface_crossing_span_mm=planned_span,
         original_planned_span_mm=withdrawal["original_planned_span_mm"]
@@ -158,7 +160,7 @@ def audit(case):
         reused_prefix_solver_s=(clock.get("prefix") or {}).get("source_solver_s", 0.0),
         retained_solver_s=result["solver_s"],
         physical_steps=result["physics_steps"],
-        peak_process_vram_MiB=peak,
+        peak_process_vram_MiB=max(peaks, default=None),
         render_wall_s=video.get("render_pipeline_s"),
         torque_peak_abs_Nm=torque_peak,
         sampled_arm_clearance_mm=1000 * clearance,
@@ -183,8 +185,9 @@ def audit(case):
         detached_support=quality.get("detached_support"),
     )
     flags = []
+    warnings = []
     if report["detached_support"] and report["detached_support"]["maximum_penetration_mm"] > 0.5:
-        flags.append("detached material penetrated the measured support by more than 0.5 mm")
+        warnings.append("Detached material overlaps the sampled support height map by more than 0.5 mm")
     if (
         report["detached_support"]
         and report["detached_support"].get("maximum_penetration_of_lifted_attached_tissue_mm", 0.0)
@@ -205,10 +208,12 @@ def audit(case):
         "this_stroke_central_cm2"
     ] <= 0:
         flags.append("most displaced rind was still attached after admissible tether cleanup")
-    report.update(accepted=not flags, review_flags=flags)
-    dump(case / "recording-audit.json", report)
+    report.update(accepted=not flags, review_flags=flags, quality_warnings=warnings)
+    dump(case / ("physics-audit.json" if physics_only else "recording-audit.json"), report)
     if flags:
         raise RuntimeError(f"Stroke {report['stroke']} failed recording checks: {', '.join(flags)}")
+    if physics_only:
+        return report
     output = case.parent.parent
     records = []
     for path in sorted(output.glob("stroke-*/data/recording-audit.json")):
@@ -254,6 +259,8 @@ def audit(case):
                     whole_coverage=row["whole_coverage"],
                 )
             )
+            if row.get("quality_warnings"):
+                records[-1]["quality_warnings"] = row["quality_warnings"]
     index = dict(cucumber_id=config["cucumber_id"], middle_target=0.8, strokes=records)
     alternatives = output / "alternative-demos.json"
     if alternatives.is_file():

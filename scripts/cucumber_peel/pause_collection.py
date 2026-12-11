@@ -32,8 +32,11 @@ def check():
 
 def record(output, *, request=False):
     output = Path(output)
-    output.mkdir(parents=True, exist_ok=True)
+    if not output.is_dir():
+        raise ValueError(f"No existing collection to pause: {output}")
     index = output / "collection.json"
+    if (output / "physics-collection.json").is_file() and (not index.is_file() or os.environ.get("PEEL_DEFER_RENDER") == "1"):
+        index = output / "physics-collection.json"
     collection = json.loads(index.read_text()) if index.exists() else {}
     if collection.get("reached"):
         return

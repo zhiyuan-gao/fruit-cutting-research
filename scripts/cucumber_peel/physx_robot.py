@@ -97,6 +97,10 @@ def integrate(conn):
     cfg = json.loads((Path(case) / "config.json").read_text())
     (Path(case) / "physx-version.json").write_text(json.dumps({"isaac_sim": installed}) + "\n")
     guard_start = cfg.get("limit_tracking_from_s")
+    torque_period = cfg.get("torque_update_s", SUBSTEP)
+    if torque_period not in (SUBSTEP, 4 * SUBSTEP):
+        raise ValueError(f"Unsupported torque period {torque_period}")
+    hold = round(torque_period / SUBSTEP)
     with np.load(reference) as ref:
         speed_limits = ref["q_limits"]
     limited_steps, first_limited_s, peak_requested = 0, None, 0.0
@@ -184,28 +188,29 @@ def integrate(conn):
             q = robot.get_dof_positions()[0].astype(float)
             qd = robot.get_dof_velocities()[0].astype(float)
             tip, J = panda.geometry(q)
-            ext = J.T @ load
-            m = robot.get_generalized_mass_matrices()[0].astype(float) + rotor
-            bias = (
-                robot.get_gravity_compensation_forces()[0]
-                + robot.get_coriolis_and_centrifugal_compensation_forces()[0]
-            ).astype(float)
-            local = prev + (k + 1) / 4 * (qref - prev)
-            desired_acc = acc + 140**2 * (local - q) + 280 * (vref - qd)
-            if guard_start is not None and clock + 1e-9 >= guard_start:
-                # The position-error term can ask for more speed than the nominal trajectory.
-                desired_speed = vref + (140**2 / 280) * (local - q)
-                ratio = float(np.max(np.abs(desired_speed) / speed_limits))
-                peak_requested = max(peak_requested, ratio)
-                if ratio > 0.9:
-                    limited_steps += 1
-                    if first_limited_s is None:
-                        first_limited_s = clock
-                    desired_acc = acc + 280 * (
-                        np.clip(desired_speed, -0.9 * speed_limits, 0.9 * speed_limits) - qd
-                    )
-            cmd = m @ desired_acc + bias - 0.98 * ext
-            motor = np.clip(cmd, -panda.effort, panda.effort)
+            if k % hold == 0:
+                ext = J.T @ load
+                m = robot.get_generalized_mass_matrices()[0].astype(float) + rotor
+                bias = (
+                    robot.get_gravity_compensation_forces()[0]
+                    + robot.get_coriolis_and_centrifugal_compensation_forces()[0]
+                ).astype(float)
+                local = prev + (k + hold) / 4 * (qref - prev)
+                desired_acc = acc + 140**2 * (local - q) + 280 * (vref - qd)
+                if guard_start is not None and clock + 1e-9 >= guard_start:
+                    # The position-error term can ask for more speed than the nominal trajectory.
+                    desired_speed = vref + (140**2 / 280) * (local - q)
+                    ratio = float(np.max(np.abs(desired_speed) / speed_limits))
+                    peak_requested = max(peak_requested, ratio)
+                    if ratio > 0.9:
+                        limited_steps += 1
+                        if first_limited_s is None:
+                            first_limited_s = clock
+                        desired_acc = acc + 280 * (
+                            np.clip(desired_speed, -0.9 * speed_limits, 0.9 * speed_limits) - qd
+                        )
+                cmd = m @ desired_acc + bias - 0.98 * ext
+                motor = np.clip(cmd, -panda.effort, panda.effort)
             # Viscous friction is passive. Apply via the joint drive's zero-speed target.
             robot.set_dof_actuation_forces(motor.astype("f")[None], idx)
             forces[0, wrist] = load[:3]
@@ -240,22 +245,18 @@ if __name__ == "__main__":
         installed = version("isaacsim")
         if installed.split(".")[:2] != ["6", "1"]:
             raise RuntimeError(f"The cucumber collection requires Isaac Sim 6.1.x, found {installed}")
-        from isaacsim import SimulationApp
+        import isaacsim
+        from isaacsim.simulation_app import AppFramework
 
-        app = SimulationApp(
-            {
-                "headless": True,
-                "multi_gpu": False,
-                "limit_cpu_threads": 4,
-                "extra_args": ["--/app/extensions/registryEnabled=false"],
-            },
-            experience=str(Path(os.environ["EXP_PATH"]) / "isaacsim.exp.base.python.kit"),
-        )
-        import omni.kit.app
-
-        manager = omni.kit.app.get_app().get_extension_manager()
-        for name in ("omni.physx", "omni.physics.tensors", "omni.physx.tensors"):
-            manager.set_extension_enabled_immediate(name, True)
+        # No viewport, RTX renderer or camera plugins. Only the CPU articulation runs in Kit.
+        package = Path(isaacsim.__file__).parent
+        args = ["--no-window", "--/app/extensions/registryEnabled=false",
+                "--/app/renderer/skipWhileMinimized=false", "--/plugins/carb.tasking.plugin/threadCount=4"]
+        for folder in ("extsPhysics", "extscache", "exts", "kit/exts", "kit/extscore"):
+            args.extend(["--ext-folder", str(package / folder)])
+        for extension in ("omni.physx", "omni.physics.tensors", "omni.physx.tensors"):
+            args.extend(["--enable", extension])
+        app = AppFramework(argv=args)
         integrate(conn)
     except EOFError:
         pass

@@ -1,6 +1,7 @@
 """Render actual torque-driven FK alongside the recorded Taichi material states."""
 
 from pathlib import Path
+import argparse
 import json
 import os
 import sys
@@ -22,10 +23,24 @@ def camera_transform(eye, target):
     )
 
 
-case = Path(sys.argv[1])
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("case", type=Path)
+parser.add_argument("--flesh-texture", type=Path, help="Shallow cucumber flesh image, lengthwise fibres horizontal (50 × 33 mm)")
+args = parser.parse_args()
+case = args.case
 (case / "render-start.json").write_text(json.dumps({"monotonic_s": time.monotonic()}) + "\n")
 cfg = json.loads((case / "config.json").read_text())
-asset = root / cfg["fruit_sample"] / "fruit.usdz"
+from prepare import fruit_asset
+asset = fruit_asset(case, cfg)
+from material import canonical
+with np.load(canonical(case) / "surface.npz") as surface:
+    placement = {}
+    if "asset_translation_world_m" in surface:
+        placement = dict(asset_translation_world_m=surface["asset_translation_world_m"],
+                         outer_face_centers_m=surface["v"][surface["f"]].mean(axis=1))
+    elif cfg.get("shape_specific_route"):
+        placement = dict(outer_face_centers_m=surface["v"][surface["f"]].mean(axis=1))
+fruit_name = cfg.get("fruit", "cucumber")
 if cfg["stroke_id"] > 1:
     import franka_replay
     from sequence_view import view_for
@@ -67,7 +82,8 @@ with (
         np.testing.assert_array_equal(parts[0], s["rest"].astype("f4"))
     np.savez_compressed(
         case / "trajectory.npz",
-        fruit="cucumber",
+        fruit=fruit_name,
+        **placement,
         fruit_asset=os.path.relpath(asset, case),
         dt=cfg["dt_s"],
         time_s=cmd[:, 0],
@@ -95,6 +111,7 @@ replay(
     stage_path,
     focus_on_stroke=True,
     island_filename="kitchen_island_local.usdc",
+    flesh_texture=args.flesh_texture,
 )
 stage = Usd.Stage.Open(str(stage_path))
 if cfg.get("tool_layout") == "horizontal_sleeve":
@@ -121,7 +138,7 @@ if cfg.get("tool_layout") == "horizontal_sleeve":
         mat = np.array(UsdGeom.XformCache(float(t * 1000)).GetLocalToWorldTransform(edge)).T
         np.testing.assert_allclose(mat[:3, 3], pose[:3], atol=2e-6, rtol=0)
         np.testing.assert_allclose(mat[:3, :3], Rotation.from_quat(np.roll(pose[3:], -1)).as_matrix(), atol=2e-6, rtol=0)
-fruit = CucumberAsset(WORLD, origins, asset_path=asset)
+fruit = CucumberAsset(WORLD, origins, fruit=fruit_name, asset_path=asset, source_translation=placement.get("asset_translation_world_m"))
 center = (fruit.world.max(0) + fruit.world.min(0)) / 2
 focus = center + [0, 0, 0.035]
 wide = UsdGeom.Camera.Get(stage, "/World/WorkCamera")
@@ -144,7 +161,7 @@ for k, t in enumerate(stamps):
         op.Set(xf)
 np.testing.assert_allclose(
     np.asarray(
-        UsdGeom.Mesh.Get(stage, "/World/Cucumber/ActiveSkin").GetPointsAttr().GetTimeSamples()
+        UsdGeom.Mesh.Get(stage, f"/World/{fruit_name.capitalize()}/ActiveSkin").GetPointsAttr().GetTimeSamples()
     )
     / 1000,
     stamps,

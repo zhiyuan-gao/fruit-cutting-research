@@ -25,8 +25,11 @@ def run(case, parent=None, resume_step=0, factor=1, stop_step=None):
         rest, skin, edges, depths, knife_edge = (
             s[k] for k in ("rest", "skin", "edges", "depths", "edge")
         )
+        interface_depth = s["pulp_signed_depth"] if "pulp_signed_depth" in s else depths
+        interface_level = 0.0 if "pulp_signed_depth" in s else cfg["rind_mm"] * .001
     with np.load(case / "plan.npz") as p:
         times, phase = p["time_s"], p["phase"]
+    prescribed = cfg.get("prescribed_pose_commands", False)
     nominal_time = times.copy()
     nominal_phase = phase.copy()
     nominal_n = len(times) - 1
@@ -67,7 +70,7 @@ def run(case, parent=None, resume_step=0, factor=1, stop_step=None):
     robot = Arm(case)
     start_material(case, sim)
     recovery = BoundedRecovery()
-    probe = FleshEntry(rest, skin, depths, cfg["rind_mm"] * 0.001, edges)
+    probe = FleshEntry(rest, skin, interface_depth, interface_level, edges)
     # Of the two skin/pulp interfaces of each vertical column, use the upper one for entry.
     if cfg.get("stroke_id", 1) > 1:
         u, v = edges.T
@@ -79,7 +82,7 @@ def run(case, parent=None, resume_step=0, factor=1, stop_step=None):
         probe.spans = np.flatnonzero(selected)
         probe.a, probe.b = edges[selected].T
         probe.fraction = (
-            (cfg["rind_mm"] * 0.001 - depths[probe.a]) / (depths[probe.b] - depths[probe.a])
+            (interface_level - interface_depth[probe.a]) / (interface_depth[probe.b] - interface_depth[probe.a])
         )[:, None]
     a, b = probe.a, probe.b
     upper = (rest[a, 1] - rest[b, 1]) * (skin[a].astype(float) - skin[b].astype(float)) > 0.0
@@ -94,6 +97,7 @@ def run(case, parent=None, resume_step=0, factor=1, stop_step=None):
     nominal_end_height = robot.target[
         np.searchsorted(nominal_time, cfg.get("nominal_exit_s", end)), 1
     ]
+    final_target = robot.target[-1].copy()
     if controlled:
         relief_angle = (
             max(0.0, cfg.get("nominal_rake_deg", 18.0) - 4.0)
@@ -235,9 +239,11 @@ def run(case, parent=None, resume_step=0, factor=1, stop_step=None):
             travel = geom[-51][3] - p0[2] if len(geom) >= 51 else np.inf
             phase[i], usage = feed.target(i, robot, p0, wrench, travel, edge_contacts[-1])
             path_time = feed.progress * control
-        off, _ = recovery.command(
-            phase[i], control, min(1.0, (path_time - begin) / (exit_clock - begin))
-        )
+        off = 0.0
+        if not prescribed:
+            off, _ = recovery.command(
+                phase[i], control, min(1.0, (path_time - begin) / (exit_clock - begin))
+            )
         if controlled:
             off -= feed.relief
             if feed.unjam is not None:
@@ -296,6 +302,8 @@ def run(case, parent=None, resume_step=0, factor=1, stop_step=None):
             break
         pos = sim.positions()
         check_clear = path_time > exit_clock and p1[1] > nominal_end_height + 0.006
+        if cfg.get("normal_withdrawal"):
+            check_clear = path_time >= exit_clock and np.linalg.norm(p1 - final_target) <= .002
 
         def observations(method):
             if method == "gpu":
@@ -331,10 +339,10 @@ def run(case, parent=None, resume_step=0, factor=1, stop_step=None):
             count, edge_count, supported_count = observed["gpu"]
         else:
             count, edge_count, supported_count = observations(mode)
-        if not controlled:
+        if not controlled and not prescribed:
             edge_count = count
         edge_contacts.append(edge_count)
-        if phase[i] == "peel":
+        if phase[i] == "peel" and not prescribed:
             recovery.observe(times[i], edge_count)
         pen, fresh, _ = probe.measure(
             p1,
@@ -375,12 +383,12 @@ def run(case, parent=None, resume_step=0, factor=1, stop_step=None):
         relief.append(feed.relief if controlled else 0.0)
         if "nominal_exit_s" in cfg and path_time >= exit_clock:
             clear_now = count == 0 and np.linalg.norm(wrench[:3]) < 0.5
-            if not clear_now and path_time > exit_clock and p1[1] > nominal_end_height + 0.006:
+            if not clear_now and check_clear:
                 # A hanging strip can still rub on the knife after the edge has cleared the supported fruit.
                 clear_now = supported_count == 0
             clear_count = clear_count + 1 if clear_now else 0
             cleared = clear_count >= 5 and (not controlled or feed.backoff < 0.00025)
-        if i % 10 == 0 or i == n or i == stop_step or cleared:
+        if i % 10 == 0 or i == n or i == stop_step or (cleared and not prescribed):
             ids.append(i)
             point_frames.append(pos)
             label_frames.append(sim.labels.copy())
@@ -394,7 +402,7 @@ def run(case, parent=None, resume_step=0, factor=1, stop_step=None):
             or i in (3400, 3550, 3620, 3670)
             or i == n
             or i == stop_step
-            or cleared
+            or (cleared and not prescribed)
         ):
             checkpoint_start = time.monotonic()
             recovery.checkpoint_clear_count = clear_count
@@ -443,7 +451,9 @@ def run(case, parent=None, resume_step=0, factor=1, stop_step=None):
                 consecutive=consecutive,
                 entry=json.dumps(entry),
             )
-            np.savez_compressed(case / f"state-{i}.npz", **values)
+            pending = case / "checkpoint.pending.npz"
+            np.savez_compressed(pending, **values)
+            os.replace(pending, case / f"state-{i}.npz")
             checkpoint_wall += time.monotonic() - checkpoint_start
             print(
                 "Saved exact end-of-interval state",
@@ -475,9 +485,9 @@ def run(case, parent=None, resume_step=0, factor=1, stop_step=None):
             failure = "mechanical feed stalled at the current cutting load"
             print(failure, feed.state(), flush=True)
             break
-        if cleared or deadline_pause:
+        if (cleared and not prescribed) or deadline_pause:
             break
-    complete = (cleared or (not controlled and steps == n)) and failure is None
+    complete = ((cleared and not prescribed) or (not controlled and steps == n)) and failure is None
     pause = (
         stop_step is not None
         and steps == stop_step

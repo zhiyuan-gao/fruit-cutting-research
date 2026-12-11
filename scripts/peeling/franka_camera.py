@@ -12,7 +12,7 @@ import numpy as np
 from PIL import Image
 
 
-def render(path, rgbd, pause_request=None, *, app, views=None, times=None):
+def render(path, rgbd, pause_request=None, *, app, views=None, times=None, release=False):
     import omni.usd
     import omni.replicator.core as rep
     from pxr import Usd, UsdGeom
@@ -41,6 +41,7 @@ def render(path, rgbd, pause_request=None, *, app, views=None, times=None):
         paths = {"fixed": "/World/WorkCamera", "wrist": official}
     sizes = {name: ((640, 360) if prim == official else RGBD_SIZE) for name, prim in paths.items()}
     readers = {}
+    products = {}
     output = {}
     for name, prim_path in paths.items():
         cam = UsdGeom.Camera.Get(source, prim_path)
@@ -50,6 +51,7 @@ def render(path, rgbd, pause_request=None, *, app, views=None, times=None):
             )
         width, height = sizes[name]
         product = rep.create.render_product(prim_path, (width, height))
+        products[name] = product
         for kind in ["rgb", "distance_to_image_plane"] if rgbd else ["rgb"]:
             reader = rep.AnnotatorRegistry.get_annotator(kind)
             reader.attach([product])
@@ -139,6 +141,12 @@ def render(path, rgbd, pause_request=None, *, app, views=None, times=None):
         np.savez_compressed(tmp, **output)
         tmp.replace(path.parent / "rgbd.npz")
     print("Captured", len(times), path, flush=True)
+    if release:
+        for (name, _), reader in readers.items():
+            reader.detach([products[name]])
+        for product in products.values():
+            product.destroy()
+        ctx.close_stage()
     return len(times)
 
 
@@ -161,6 +169,7 @@ if __name__ == "__main__":
         {
             "headless": True,
             "multi_gpu": False,
+            **({"active_gpu": int(os.environ["PEEL_KIT_GPU"])} if "PEEL_KIT_GPU" in os.environ else {}),
             "renderer": "RayTracedLighting",
             "limit_cpu_threads": 8,
             "extra_args": ["--/app/extensions/registryEnabled=false"],

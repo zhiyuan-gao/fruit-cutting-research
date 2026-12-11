@@ -9,10 +9,15 @@ from pxr import Usd, UsdGeom
 
 def audit(folder):
     stage = Usd.Stage.Open(str(folder / "scene.usdc"))
+    with np.load(folder / "trajectory.npz") as source:
+        fruit = str(source.get("fruit", "cucumber")).capitalize()
     meshes = {
-        name: (UsdGeom.Mesh.Get(stage, "/World/Cucumber/" + name), width)
+        name: (UsdGeom.Mesh.Get(stage, f"/World/{fruit}/" + name), width)
         for name, width in [("ActiveSkin", 3), ("CutFlesh", 4)]
     }
+    split = UsdGeom.Mesh.Get(stage, f"/World/{fruit}/SplitSkin")
+    if split:
+        meshes["SplitSkin"] = (split, 4)
     with np.load(folder / "trajectory.npz") as run:
         edges, broken = run["edges"], run["break_tick"]
         rest, labels, positions = run["rest"], run["sample_pieces"], run["particles"]
@@ -38,7 +43,7 @@ def audit(folder):
         assert np.all(np.minimum(first_touch[a], first_touch[b]) <= broken[opened])
         spacing = float(np.median(np.linalg.norm(rest[edges[:,1]] - rest[edges[:,0]], axis=1)))
         diagnostic_mm = 10 * spacing * 1000
-        names = ["intact_bond_mm", "ActiveSkin_mm", "CutFlesh_mm"]
+        names = ["intact_bond_mm", *(name + "_mm" for name in meshes)]
         previous_lips = len(meshes["CutFlesh"][0].GetFaceVertexIndicesAttr().Get(times[0]*1000)) // 4
         rows = []
         for t, p, components in zip(times, positions, labels, strict=True):
@@ -50,6 +55,9 @@ def audit(folder):
             row = dict(time_s=float(t), intact_bond_mm=float(lengths.max()),
                        components=int(np.unique(components).size))
             for name, (mesh, width) in meshes.items():
+                if name == "SplitSkin" and mesh.GetVisibilityAttr().Get(t*1000) == "invisible":
+                    row["SplitSkin_mm"] = 0.0
+                    continue
                 faces = np.asarray(mesh.GetFaceVertexIndicesAttr().Get(t*1000)).reshape(-1,width)
                 if name == "CutFlesh":
                     assert len(faces) == previous_lips + 2 * np.sum(~intact)
