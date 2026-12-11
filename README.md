@@ -11,6 +11,19 @@
 
 NVIDIA 对完整 Isaac Sim 要求带 RT Core 的 GPU。H800 属于 Hopper 计算卡。服务器模式使用单独的 Kit 进程，只加载 PhysX 和张量扩展，不启动 RTX。CPU 机械臂积分、切削反力和关节力矩继续参与同一刀的计算。H800 上的这条组合路径需要在目标服务器实测。多张 H800 可以各算一颗果实。[Isaac Sim 6.1 硬件要求](https://docs.isaacsim.omniverse.nvidia.com/6.1.0/installation/requirements.html) · [NVIDIA 的 Hopper 功能表](https://docs.omniverse.nvidia.com/simready/latest/common/technical-requirements.html)
 
+## 单包部署到 H800
+
+收到 `fruit-peeling-h800-<提交号>.tar.gz` 后，在服务器的数据盘新目录中执行下列命令。把第一行的文件名换成实际包名。包内已有本提交的代码、三套测速输入、23 个正式采集输入包，以及 Franka 和厨房场景资产。项目输入可离线使用；计算节点的 NVIDIA 驱动和下文的两个 Python 环境是运行前提。
+
+```bash
+pkg='fruit-peeling-h800-<提交号>.tar.gz'
+tar -xzf "$pkg"
+cd "${pkg%.tar.gz}"
+sha256sum --quiet -c SHA256SUMS
+```
+
+校验成功后，按下一节安装或指定 Python 环境，再运行「H800 正式采集前的测速」。确认服务器配置后，从「先试一张卡，再发任务」生成正式采集清单。解包目录可直接作为工作目录使用。
+
 ## 安装和输入
 
 两台机器使用本分支的同一提交，并从各自的仓库根目录执行命令。Linux 上需要 NVIDIA 驱动、curl、uv。本地录像还需要 FFmpeg、ffprobe 和 Noto CJK 字体。Taichi 使用 Python 3.11，Isaac 使用 Python 3.12。已有相应环境时可直接设置下面的两个可执行文件路径。
