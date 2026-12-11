@@ -1,58 +1,270 @@
 """Protect throughput rankings and the comparison of cut outcomes."""
 
+import argparse
+import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
 
 import numpy as np
 
-from .run import choose_backend, load_memory_need, replay_differences, summarize
+from .run import load_memory_need, replay_differences, summarize
+from .full import differing_bonds, full_stroke
+from . import review
+from unittest.mock import patch
+from scripts.peel_pipeline.common import read, save
 
 
 class BenchTests(unittest.TestCase):
-    def test_load_uses_faster_coupled_backend_for_the_same_gpu_and_fixture(self):
-        target = dict(
-            uuid="GPU-local", fixture_sha256="avocado", driver="1", versions={}
-        )
-        for warp, taichi, winner in [
-            (4, 2, "warp"),
-            (2, 4, "taichi"),
-            (3, 3, "taichi"),
+    def test_no_load_backend_is_inferred(self):
+        for module, args in [
+            ("run", ["load", "unused-input", "unused-out", "--gpu", "0"]),
+            ("review", ["load", "unused-out", "--gpu", "0"]),
         ]:
-            trials = [
-                dict(
-                    backend=backend + "-coupled",
-                    count=1,
-                    status="ok",
-                    aggregate_sim_s_per_wall_s=rate,
-                )
-                for backend, rates in [
-                    ("warp", [warp, warp, 90]),
-                    ("taichi", [taichi] * 3),
-                ]
-                for rate in rates
-            ]
-            report = dict(
-                target, mode="compare", complete=True, repeats=3, trials=trials
+            proc = subprocess.run(
+                [sys.executable, "-m", "scripts.peel_bench." + module, *args],
+                capture_output=True,
+                text=True,
             )
-            self.assertEqual(choose_backend(report, target)["backend"], winner)
-        for override in [
-            {"mode": "replay"},
-            {"mode": "transfer"},
-            {"complete": False},
-            {"fixture_sha256": "cucumber"},
-            {"uuid": "GPU-other"},
-            {"repeats": 4},
-            {"trials": [dict(trials[0], status="failed"), *trials[1:]]},
-            {
-                "trials": [
-                    dict(trials[0], aggregate_sim_s_per_wall_s=float("nan")),
-                    *trials[1:],
-                ]
-            },
-        ]:
-            with self.subTest(override=override), self.assertRaises(ValueError):
-                choose_backend(report | override, target)
+            self.assertEqual(proc.returncode, 2)
+            self.assertIn("error:", proc.stderr)
+
+    def test_review_runs_remaining_work_after_failure_and_preserves_partial_metrics(
+        self,
+    ):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            jobs = []
+
+            def fake(command, cwd):
+                mode, fixture, out = command[3:6]
+                jobs.append((mode, Path(fixture).name))
+                out = Path(out)
+                out.mkdir()
+                if len(jobs) == 1:
+                    return subprocess.CompletedProcess(command, 1)
+                info = dict(
+                    contact_span_mm=221.0,
+                    natural_strip_mm=210.0,
+                    attempts=2,
+                    flags=["test flag"],
+                )
+                row = dict(
+                    backend="warp-full",
+                    directory="trial",
+                    count=1,
+                    status="review",
+                    wall_s=3100.123,
+                    worker_metrics=[info],
+                )
+                save(
+                    out / "report.json",
+                    dict(
+                        mode=mode,
+                        model="avocado/fruit-001",
+                        levels=[1],
+                        repeats=1,
+                        trials=[row] if mode == "full" else [],
+                        all_trials_ok=False,
+                    ),
+                )
+                return subprocess.CompletedProcess(command, 0)
+
+            with patch.object(review.subprocess, "run", side_effect=fake):
+                self.assertEqual(
+                    review.run(argparse.Namespace(action="test", gpu="0", output=root)),
+                    1,
+                )
+            self.assertEqual(
+                [x[0] for x in jobs], ["compare", "compare", "full", "full"]
+            )
+            report = (root / "summary.md").read_text()
+            for item in [
+                "待复核",
+                "test flag",
+                "221.0",
+                "210.0",
+                "3100.1",
+                "compare-cucumber",
+            ]:
+                self.assertIn(item, report)
+            self.assertIn(
+                "compare-cucumber", read(root / "summary.json")["stage_errors"]
+            )
+            self.assertFalse(any(root.glob("load-*")))
+
+    def test_full_worker_retains_metrics_on_acceptance_and_quality_rejection(self):
+        from types import SimpleNamespace
+        import os
+        import time
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            save(root / "bundle.json", {"model": "avocado/fruit-001"})
+
+            def simulate(case):
+                save(
+                    case / "result.json",
+                    dict(
+                        mpm_backend=os.environ["PEEL_MPM_BACKEND"],
+                        valid_sim_s=0.004,
+                        solver_s=0.1,
+                        cut_bonds=3,
+                        min_J=0.6,
+                    ),
+                )
+                save(case / "clock-history.json", {"attempts": [{}]})
+                save(
+                    case / "stroke-summary.json",
+                    dict(
+                        longest_connected_removed_rind_mm=51,
+                        longest_strip_detached_naturally=True,
+                        motor_saturation_fraction=0,
+                    ),
+                )
+                np.savez(
+                    case / "controls.npz",
+                    wrenches=[[3.0, 4, 0, 0, 0, 0], [0.0, 0, 0, 0, 0, 0]],
+                    active_edge_pulp_contacts=[1, 1],
+                    executed_trace=[[0.0, 0, 0, 0.2], [0.002, 0, 0, 0.15]],
+                )
+
+            for accepted in (False, True):
+
+                def check(case, *, check_restart):
+                    self.assertFalse(check_restart)
+                    save(
+                        case / "physics-validation.json",
+                        {"longest_natural_strip_axial_span_mm": 50},
+                    )
+                    save(
+                        case / "physics-audit.json",
+                        dict(
+                            accepted=accepted,
+                            review_flags=[] if accepted else ["test"],
+                            quality_warnings=[],
+                        ),
+                    )
+                    if not accepted:
+                        raise RuntimeError("test")
+
+                out = root / str(accepted)
+                out.mkdir()
+                window = SimpleNamespace(
+                    begin=lambda: None, end=lambda: None, start=time.monotonic()
+                )
+                with (
+                    patch.dict(
+                        sys.modules,
+                        {
+                            "run": SimpleNamespace(
+                                simulate=simulate, check_physics=check
+                            )
+                        },
+                    ),
+                    patch.dict(os.environ),
+                    patch.object(sys, "path", sys.path.copy()),
+                    patch(
+                        "scripts.peel_bench.full.materialize",
+                        side_effect=lambda *a: (out / "stroke-001/data").mkdir(
+                            parents=True
+                        ),
+                    ),
+                    patch("scripts.peel_bench.full.traceback.print_exc"),
+                ):
+                    full_stroke("warp", root, out, window)
+                m = read(out / "metrics.json")
+                self.assertEqual(m["status"], "ok" if accepted else "review")
+                self.assertAlmostEqual(m["contact_span_mm"], 50)
+                self.assertEqual(
+                    (
+                        m["mpm_backend"],
+                        m["force_peak_N"],
+                        m["natural_strip_mm"],
+                        m["broken_bonds"],
+                    ),
+                    ("warp", 5, 50, 3),
+                )
+
+    def test_full_compares_bond_identity_even_if_counts_match(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            dirs = [Path(tmp) / s for s in ("warp", "taichi")]
+            for d, ticks in zip(dirs, [[0, 7, 9], [4, 0, 11]]):
+                case = d / "worker-1/stroke-001/data"
+                case.mkdir(parents=True)
+                np.savez(case / "rollout.npz", break_tick=ticks)
+            self.assertEqual(differing_bonds(*dirs), 2)
+
+    def test_resume_only_repeats_failed_full_backend(self):
+        from types import SimpleNamespace
+        from . import run as bench
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            save(root / "bundle.json", {"model": "avocado/fruit-001"})
+            args = argparse.Namespace(
+                mode="full",
+                fixture=root,
+                output=root / "full",
+                gpu="0",
+                warmup=5,
+                steps=None,
+                levels=[1],
+                repeats=1,
+                reserve_gpu_mib=0,
+                reserve_ram_mib=0,
+                resume=True,
+                backend=None,
+                comparison=None,
+            )
+            calls = []
+
+            def measure(args, folder, backend, count, gpu):
+                calls.append(backend)
+                case = folder / "worker-1/stroke-001/data"
+                case.mkdir(parents=True)
+                failed = len(calls) == 1
+                if not failed:
+                    np.savez(case / "rollout.npz", break_tick=[1, 0])
+                return dict(
+                    directory=folder.name,
+                    backend=backend,
+                    count=count,
+                    status="failed" if failed else "ok",
+                    baseline_gpu_MiB=0,
+                    peak_device_used_MiB=None,
+                    peak_process_tree_RSS_MiB=100,
+                    wall_s=10,
+                )
+
+            def gpu_values(gpu, fields):
+                return (
+                    ["GPU-for-test", "H800", "1", "80000", "9.0", "Default"]
+                    if fields.startswith("uuid")
+                    else ["80000"]
+                )
+
+            with (
+                patch.object(bench, "measure", side_effect=measure),
+                patch.object(bench, "gpu_values", side_effect=gpu_values),
+                patch.object(bench.subprocess, "check_output", return_value=""),
+                patch.dict(
+                    sys.modules,
+                    {"prepare": SimpleNamespace(install_scene_assets=lambda: None)},
+                ),
+                patch.object(sys, "path", sys.path.copy()),
+            ):
+                self.assertFalse(bench.run(args))
+                self.assertTrue(bench.run(args))
+                self.assertTrue(bench.run(args))
+            self.assertEqual(calls, ["warp-full", "taichi-full", "warp-full"])
+            report = read(args.output / "report.json")
+            self.assertEqual(len(report["previous_trials"]), 1)
+            self.assertEqual(
+                report["output_differences"], [{"differing_bond_states": 0}]
+            )
+            self.assertNotIn("selection", report)
 
     def test_load_budget_covers_history_and_grows_with_target_gpu_samples(self):
         short = dict(

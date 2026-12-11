@@ -176,6 +176,8 @@ if __name__ == "__main__":
         choices=(
             "warp",
             "taichi",
+            "warp-full",
+            "taichi-full",
             "warp-coupled",
             "taichi-coupled",
             "warp-transfer",
@@ -195,6 +197,15 @@ if __name__ == "__main__":
             args.fixture,
             args.out,
             Window(args.out, args.warmup + 1, args.warmup + args.steps),
+        )
+    elif args.backend.endswith("-full"):
+        from .full import full_stroke
+
+        full_stroke(
+            args.backend.removesuffix("-full"),
+            args.fixture,
+            args.out,
+            Window(args.out, 0, 0),
         )
     elif args.backend.endswith("-coupled"):
         load(

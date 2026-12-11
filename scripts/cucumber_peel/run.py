@@ -22,12 +22,12 @@ def deferred():
     return os.environ.get("PEEL_DEFER_RENDER") == "1"
 
 
-def check_physics(case):
+def check_physics(case, *, check_restart=True):
     from verify_single import verify
     subprocess.run([sys.executable, HERE / "stage.py", case], cwd=ROOT, check=True)
     subprocess.run([sys.executable, ROOT / "scripts/peeling/check_franka_cut_opening_replay.py",
                     case, case / "opening-audit.json"], cwd=ROOT, check=True)
-    verify(case, physics_only=True)
+    verify(case, physics_only=True, check_restart=check_restart)
 
 
 def render(case, diagnostic=False):

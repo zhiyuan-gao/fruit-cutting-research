@@ -63,7 +63,7 @@ def shared_nodes_of_intact_bonds(edges, broken, original, actual):
     return checked
 
 
-def verify(case, *, physics_only=False):
+def verify(case, *, physics_only=False, check_restart=True):
     cfg = read(case, "config.json")
     result = read(case, "result.json")
     video = None if physics_only else read(case, "video-check.json")
@@ -180,7 +180,9 @@ def verify(case, *, physics_only=False):
     )
     physics_file = (case / "result.json").resolve().with_name("physx-version.json")
     physics_version = json.loads(physics_file.read_text())["isaac_sim"] if physics_file.exists() else None
-    report["software"] = dict(material_taichi=version("taichi"), robot_isaac_physx=physics_version)
+    backend = result.get("mpm_backend", "taichi")
+    report["software"] = {f"material_{backend}": version("warp-lang" if backend == "warp" else backend),
+                          "robot_isaac_physx": physics_version}
     if not physics_only:
         renderer, rgbd = read(case, "renderer.json"), read(case, "rgbd-renderer.json")
         assert renderer["isaac_sim"].startswith("6.1.")
@@ -189,7 +191,7 @@ def verify(case, *, physics_only=False):
         assert renderer["frames"] == video["frames"]
         assert rgbd["isaac_sim"] == renderer["isaac_sim"] and rgbd["frames"] == read(case, "training.json")["camera_frames"]
         report["software"]["isaac_rtx_renderer"] = renderer["isaac_sim"]
-    if cfg["stroke_id"] == 1 and not (case / "clock-restart-check.json").exists():
+    if check_restart and cfg["stroke_id"] == 1 and not (case / "clock-restart-check.json").exists():
         from check_clock_restart import check
 
         check(case)
