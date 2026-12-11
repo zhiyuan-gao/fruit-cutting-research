@@ -151,6 +151,7 @@ def summarize(root):
                                 if wall is not None and 4 % count == 0
                                 else "—",
                             ]
+                            cells.insert(-1, r.get("uuid", "—"))
                         (short_rows if mode == "compare" else load_rows).append(cells)
     notes.extend(f"{stage} · {msg}" for stage, msg in errors.items())
     save(root / "summary.json", dict(stages=reports, stage_errors=errors))
@@ -230,7 +231,14 @@ def summarize(root):
     if load_rows:
         table(
             "单卡并发测试",
-            [*rates[:4], "本组实测墙钟 s", "4 份短任务估算墙钟 s", *rates[4:]],
+            [
+                *rates[:4],
+                "本组实测墙钟 s",
+                "4 份短任务估算墙钟 s",
+                *rates[4:-1],
+                "GPU UUID",
+                rates[-1],
+            ],
             load_rows,
         )
         lines += [
@@ -280,29 +288,45 @@ def run(args):
     }
     if not load_targets:
         load_targets = dict.fromkeys(BUNDLES, BACKENDS)
-    for fruit, backends in load_targets.items():
-        for backend in backends:
-            options = ["--backend", backend]
-            if args.action == "load":
-                for option in ("steps", "repeats"):
-                    value = getattr(args, option, None)
-                    if value is not None:
-                        options.extend(["--" + option, str(value)])
-            jobs.append(
-                (
-                    "load",
-                    ROOT / "bench-inputs" / fruit,
-                    f"load-{fruit}-{backend}",
-                    options,
-                )
-            )
-    errors_file = root / "stage-errors.json"
-    errors = read(errors_file) if errors_file.is_file() else {}
     gpus = getattr(args, "gpus", None) or [args.gpu]
     if len(gpus) > 1:
         gpus = [gpu_values(gpu, "uuid")[0] for gpu in gpus]
         if len(set(gpus)) != len(gpus):
             raise ValueError("Each selected GPU must be a distinct physical device")
+
+    targets = [
+        (fruit, backend)
+        for fruit, backends in load_targets.items()
+        for backend in backends
+    ]
+    extra_cards = max(0, len(gpus) - len(targets))
+    separate_jobs = []
+    for index, (fruit, backend) in enumerate(targets):
+        fixture = ROOT / "bench-inputs" / fruit
+        name = f"load-{fruit}-{backend}"
+        options = ["--backend", backend]
+        for option in ("steps", "repeats"):
+            value = getattr(args, option, None)
+            if value is not None:
+                options.extend(["--" + option, str(value)])
+        split = index < extra_cards
+        report = root / name / "report.json"
+        separate_name = name + "-4p"
+        if (split and report.is_file() and 4 in read(report)["levels"]) or (
+            not split and (root / separate_name).exists()
+        ):
+            raise ValueError(
+                f"{name} 使用了不同的分卡方式。请沿用原来的卡列表和组合，或为新布局选择新目录。"
+            )
+        if split:
+            separate_jobs.append(
+                ("load", fixture, separate_name, [*options, "--levels", "4"])
+            )
+            options.extend(["--levels", "1", "2"])
+        jobs.append(("load", fixture, name, options))
+    jobs.extend(separate_jobs)
+    errors_file = root / "stage-errors.json"
+    errors = read(errors_file) if errors_file.is_file() else {}
 
     def run_job(job, gpu):
         mode, fixture, name, extra = job

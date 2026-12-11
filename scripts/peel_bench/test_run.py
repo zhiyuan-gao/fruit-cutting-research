@@ -142,6 +142,58 @@ class BenchTests(unittest.TestCase):
                 (root / "summary.md").read_text(),
             )
 
+    def test_eight_card_load_splits_levels_without_duplicating_trials(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            barrier = threading.Barrier(8)
+            assignments = {}
+
+            def fake(command, cwd):
+                out = Path(command[5])
+                gpu = command[command.index("--gpu") + 1]
+                levels = list(map(int, command[command.index("--levels") + 1 :]))
+                backend = command[command.index("--backend") + 1]
+                fruit = Path(command[4]).name
+                assignments[gpu] = (fruit, backend, levels)
+                barrier.wait(timeout=5)
+                out.mkdir()
+                save(
+                    out / "report.json",
+                    dict(
+                        mode="load",
+                        uuid=gpu,
+                        levels=levels,
+                        repeats=3,
+                        selection={"backend": backend},
+                        all_trials_ok=True,
+                        trials=[],
+                    ),
+                )
+                return subprocess.CompletedProcess(command, 0)
+
+            args = argparse.Namespace(
+                action="load", output=root, gpus=list(map(str, range(8)))
+            )
+            with (
+                patch.object(
+                    review, "gpu_values", side_effect=lambda g, _: ["GPU-" + g]
+                ),
+                patch.object(review.subprocess, "run", side_effect=fake),
+            ):
+                self.assertEqual(review.run(args), 0)
+            combos = [
+                ("cucumber", "warp"),
+                ("cucumber", "taichi"),
+                ("avocado", "warp"),
+                ("avocado", "taichi"),
+            ]
+            for i, combo in enumerate(combos):
+                self.assertEqual(assignments[f"GPU-{i}"], (*combo, [1, 2]))
+                self.assertEqual(assignments[f"GPU-{i + 4}"], (*combo, [4]))
+            stages = read(root / "summary.json")["stages"].values()
+            self.assertEqual(sum(r["repeats"] * len(r["levels"]) for r in stages), 36)
+            self.assertIn("GPU-7", (root / "summary.md").read_text())
+
     def test_review_runs_remaining_work_after_failure_and_preserves_partial_metrics(
         self,
     ):

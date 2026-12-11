@@ -624,11 +624,11 @@ if __name__ == "__main__":
         or (args.timeout is not None and args.timeout <= 0)
         or (args.steps is not None and args.steps < 1)
         or args.levels != sorted(set(args.levels))
-        or args.levels[0] != 1
+        or args.levels[0] < 1
         or min(args.reserve_gpu_mib, args.reserve_ram_mib) < 0
         or (args.mode != "load" and args.levels != [1])
     ):
         p.error(
-            "Expected positive repetitions, warmup and timed intervals, and increasing levels starting with 1"
+            "Expected positive repetitions, warmup and timed intervals, and increasing positive worker counts"
         )
     sys.exit(0 if run(args) else 1)

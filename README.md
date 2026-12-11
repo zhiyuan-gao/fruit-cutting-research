@@ -57,32 +57,49 @@ export PEEL_BENCH_GPU=0
 CUDA_VISIBLE_DEVICES="$PEEL_BENCH_GPU" "$SIM_PY" -m scripts.peel_pipeline.smoke bundles/avocado/fruit-001 "$PEEL_ROOT/peel-tests/h800-first"
 ```
 
-下面一条命令在同一张 H800 上依次完成短测、完整第一刀和并发测试，每个阶段结束后更新中文汇总。黄瓜和牛油果都测 Warp、Taichi，整套测试自动运行。
+### 4 卡或 8 卡怎样跑
+
+在项目目录运行。完整测试包含短测、完整第一刀和并发测试。按可用卡数和要跑的范围，选下面一条命令。
+
+**4 卡，完整测试**
+```bash
+"$SIM_PY" -m scripts.peel_bench.review test "$PEEL_ROOT/peel-tests/test-4gpu" --gpus 0 1 2 3
+```
+
+**4 卡，只测并发**
 
 ```bash
-bench_dir=$(mktemp -d "$PEEL_ROOT/peel-tests/bench-XXXXXXXX")
-echo "$bench_dir"
-"$SIM_PY" -m scripts.peel_bench.review test "$bench_dir" --gpu "$PEEL_BENCH_GPU"
-cat "$bench_dir/summary.md"
+"$SIM_PY" -m scripts.peel_bench.review load "$PEEL_ROOT/peel-tests/load-4gpu" --gpus 0 1 2 3
 ```
+
+**8 卡，完整测试**
+
+```bash
+"$SIM_PY" -m scripts.peel_bench.review test "$PEEL_ROOT/peel-tests/test-8gpu" --gpus 0 1 2 3 4 5 6 7
+```
+
+**8 卡，只测并发**
+
+```bash
+"$SIM_PY" -m scripts.peel_bench.review load "$PEEL_ROOT/peel-tests/load-8gpu" --gpus 0 1 2 3 4 5 6 7
+```
+
+| 阶段 | 4 卡 | 8 卡 |
+| --- | --- | --- |
+| 短测、完整第一刀 | 每个阶段用前两张卡，一张测黄瓜，一张测牛油果，每张卡依次跑两个后端 | 同左 |
+| 并发 | 卡 0、1、2、3 分别负责黄瓜 Warp、黄瓜 Taichi、牛油果 Warp、牛油果 Taichi。每卡依次测 1、2、4 进程 | 卡 0–3 各测对应组合的 1、2 进程。同时，卡 4–7 各测同一顺序下对应组合的 4 进程。每组 4 个进程都在同一卡上 |
+
+上表按示例卡号排列。两种布局的并发测试都测 36 轮，每档 3 次。在命令指定的目录里打开 `summary.md` 查看每档的墙钟耗时和卡的 UUID。多卡同测时的耗时包括共享 CPU 和磁盘造成的等待。中断后用同一命令继续。只用一张卡时可改用 `--gpu 0` 和单独的输出目录。
+
+### 测试内容和结果
 
 | 阶段 | 运行内容 | 主要看什么 |
 | --- | --- | --- |
 | 0.2 秒短测 | 从原黄瓜和牛油果已有的第 4 秒带载存档开始，每种果实 Warp、Taichi 各跑 3 次，轮换先后。计时前预热 5 个控制区间。 | 预热后每墙钟秒推进的仿真秒数、成功轮数、显存峰值。 |
 | 完整第一刀 | 黄瓜用正式模型 C01，牛油果用 fruit-001。每个后端从同一份未削过的模型和刀路开始，各跑一次直到出刀并保存。允许正式求解器在原刀路上调节与重试。 | 从启动到保存、到验收结束各用了多少秒，实际刀刃接触跨度、自然脱落皮条长度、清理后皮条长度、断开连接总数及两版差异、刀具反力峰值和 RMS。每刀保存三路七关节力矩、原始结果和日志。 |
-| 单卡并发 | 黄瓜和牛油果各测 Warp、Taichi，每个组合在同一卡上依次测 1、2、4 进程。每个进程从同一带载存档预热后推进 0.2 秒。每档重复 3 次，共 36 轮。 | 每组从启动到全部退出的实测墙钟时间，完成相同 4 份短任务的估算墙钟时间，以及整卡显存峰值。 |
+| 单卡并发 | 黄瓜和牛油果各测 Warp、Taichi，每个组合测 1、2、4 进程。每个进程从同一带载存档预热后推进 0.2 秒。 | 每组从启动到全部退出的实测墙钟时间，完成相同 4 份短任务的估算墙钟时间，以及整卡显存峰值。 |
 
 `summary.json` 保存各阶段原始指标、GPU UUID 和路径。某一版完整第一刀失败或需要复核时，报告保留原因，两种后端都会进入并发测试。用相同的卡、顺序和测试组合重跑同一目录会复用成功轮次。已有的 1、2 进程报告也可接着补测 4 进程。
-
-**只测并发**时，下面的命令会新建一次测试目录。如果要接着已有结果测，直接使用之前的 `bench_dir`。已有的短测报告可提供显存参考。
-
-```bash
-bench_dir=$(mktemp -d "$PEEL_ROOT/peel-tests/load-XXXXXXXX")
-"$SIM_PY" -m scripts.peel_bench.review load "$bench_dir" --gpus 0 1 2 3
-cat "$bench_dir/summary.md"
-```
-
-上例用四张空闲卡同时测黄瓜 Warp、黄瓜 Taichi、牛油果 Warp、牛油果 Taichi。每个组合的 1、2、4 进程都留在分给它的那张卡上。两张卡可用 `--gpus 0 1` 分两批测，一张卡用 `--gpu 0`。整套 `test` 命令也接受 `--gpus`。多卡同测会共享服务器的 CPU 和磁盘，报告的墙钟时间包含这种竞争。
 
 可用 `--cucumber warp` 等参数单独补测某个组合。根据本机既往采集峰值，初始按黄瓜每进程 7 GiB、牛油果 8 GiB 预算，并为整卡预留 1 GiB。显存不足会记录原因并跳过该档。同规格另一张卡或驱动小版本变化会在引用短测结果时注明。单项显存采样缺失会标注，物理及计时结果仍保留。
 
