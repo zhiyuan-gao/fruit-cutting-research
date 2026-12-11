@@ -13,16 +13,34 @@ NVIDIA 对完整 Isaac Sim 要求带 RT Core 的 GPU。H800 属于 Hopper 计算
 
 ## 单包部署到 H800
 
-收到 `fruit-peeling-h800-<提交号>.tar.gz` 后，在服务器的数据盘新目录中执行下列命令。把第一行的文件名换成实际包名。包内已有本提交的代码、三套测速输入、23 个正式采集输入包，以及 Franka 和厨房场景资产。项目输入可离线使用；计算节点的 NVIDIA 驱动和下文的两个 Python 环境是运行前提。
+建议把压缩包上传并解压到服务器的 **`/data/$USER/fruit-peeling/`**。例如服务器账号是 `zgao` 时，目录是 `/data/zgao/fruit-peeling/`。请选择登录节点和 H800 计算节点都能访问、作业结束后仍会保留的数据盘。如果集群给你分配了其他可写目录，把下面的 `PEEL_ROOT` 设成实际路径，后面的命令都沿用它。
+
+**先在服务器终端建立上传目录**
+
+```bash
+export PEEL_ROOT="/data/$USER/fruit-peeling"
+mkdir -p "$PEEL_ROOT"
+echo "$PEEL_ROOT"
+```
+
+把本机的 `fruit-peeling-h800-<提交号>.tar.gz` 上传到刚打印的目录，保留文件名。然后在服务器上执行以下命令，将第一行的占位文件名换成刚上传的包名。
 
 ```bash
 pkg='fruit-peeling-h800-<提交号>.tar.gz'
-tar -xzf "$pkg"
-cd "${pkg%.tar.gz}"
+tar -xzf "$PEEL_ROOT/$pkg" -C "$PEEL_ROOT"
+cd "$PEEL_ROOT/${pkg%.tar.gz}"
 sha256sum --quiet -c SHA256SUMS
+mkdir -p "$PEEL_ROOT/peel-tests" "$PEEL_ROOT/peel-runs"
 ```
 
-校验成功后，按下一节安装或指定 Python 环境，再运行「H800 正式采集前的测速」。确认服务器配置后，从「先试一张卡，再发任务」生成正式采集清单。解包目录可直接作为工作目录使用。
+| 用途 | 服务器上的位置 |
+| --- | --- |
+| 上传和解压 | `$PEEL_ROOT/` |
+| 执行安装、测速和采集命令的工作目录 | `$PEEL_ROOT/fruit-peeling-h800-<提交号>/`，进入后能看到 `README.md`、`scripts/`、`bench-inputs/` 和 `bundles/` |
+| 断点恢复测试和 H800 测速报告 | `$PEEL_ROOT/peel-tests/` |
+| 正式采集数据、检查点和进度 | `$PEEL_ROOT/peel-runs/` |
+
+在新的终端或调度作业中，重新设置同一个 `PEEL_ROOT`，进入上表的工作目录，再设置下一节中的两个 Python 路径。资源包包含三套测速输入、23 个采集输入包、Franka 和厨房场景。项目输入可离线使用，计算节点需要 NVIDIA 驱动和两个 Python 环境。
 
 ## 安装和输入
 
@@ -37,7 +55,7 @@ export SIM_PY="$PWD/.venv/bin/python"
 export MPM_RENDER_PYTHON="$PWD/.venv-isaac/bin/python"
 ```
 
-复制独立的 `bundles/` 到服务器或挂载的数据盘。每个包包含对应的水果 USDZ、粒子初态、刀具、首刀计划、支撑面和逐文件 SHA-256。Git 中只放代码、标定、设备示例和 23 个源模型的清单。首次准备时从锁定的公开地址取 Franka 与厨房资产并校验。隔离网络可从同一提交已准备好的机器复制整个 `.cache/franka/`。[模型清单](configs/peel-pipeline/collection-targets.json) · [场景来源及校验和](configs/cucumber-peel/assets.lock.json)
+单包部署后 `bundles/` 已在工作目录中。单独部署 Git 代码时，把 `bundles/` 复制到该目录。每个包包含对应的水果 USDZ、粒子初态、刀具、首刀计划、支撑面和逐文件 SHA-256。Git 中只放代码、标定、设备示例和 23 个源模型的清单。首次准备时从锁定的公开地址取 Franka 与厨房资产并校验。隔离网络可从同一提交已准备好的机器复制整个 `.cache/franka/`。[模型清单](configs/peel-pipeline/collection-targets.json) · [场景来源及校验和](configs/cucumber-peel/assets.lock.json)
 
 如需重建包，`--assets` 指向含 `cucumber/` 和 `avocado/` 的资产库，`--research-outputs` 指向含 `food2sim-comparison/` 的原始模型目录。标定随分支提供。输入准备使用 CUDA 上的 Warp 查询表面距离，切削动力学使用 Taichi。
 
@@ -52,18 +70,18 @@ export MPM_RENDER_PYTHON="$PWD/.venv-isaac/bin/python"
 
 ```bash
 nvidia-smi --query-gpu=index,name,uuid --format=csv
-CUDA_VISIBLE_DEVICES=0 "$SIM_PY" -m scripts.peel_pipeline.smoke bundles/avocado/fruit-001 /data/peel-tests/h800-first
+CUDA_VISIBLE_DEVICES=0 "$SIM_PY" -m scripts.peel_pipeline.smoke bundles/avocado/fruit-001 "$PEEL_ROOT/peel-tests/h800-first"
 ```
 
-复制 `configs/peel-pipeline/devices.example.json` 为 `devices.json`，在 `gpus` 数组中为每张计算卡填写实际 UUID。以下命令使用 `/data/peel-runs` 作为所有果实的父目录。首次生成两份清单，此后重用同一清单和输出目录。两个命令依次使用同一组卡，同一品类内部按果实并行。
+复制 `configs/peel-pipeline/devices.example.json` 为 `devices.json`，在 `gpus` 数组中为每张计算卡填写实际 UUID。以下命令使用 `$PEEL_ROOT/peel-runs` 作为所有果实的父目录。首次生成两份清单，此后重用同一清单和输出目录。两个命令依次使用同一组卡，同一品类内部按果实并行。
 
 ```bash
 "$SIM_PY" -m scripts.peel_pipeline.cohort plan cucumber bundles devices.json cucumber-jobs.json
 "$SIM_PY" -m scripts.peel_pipeline.cohort plan avocado bundles devices.json avocado-jobs.json
-"$SIM_PY" -m scripts.peel_pipeline.collect run cucumber-jobs.json /data/peel-runs --defer-render --prepare-only
-"$SIM_PY" -m scripts.peel_pipeline.collect run avocado-jobs.json /data/peel-runs --defer-render --prepare-only
-"$SIM_PY" -m scripts.peel_pipeline.collect run cucumber-jobs.json /data/peel-runs --defer-render
-"$SIM_PY" -m scripts.peel_pipeline.collect run avocado-jobs.json /data/peel-runs --defer-render
+"$SIM_PY" -m scripts.peel_pipeline.collect run cucumber-jobs.json "$PEEL_ROOT/peel-runs" --defer-render --prepare-only
+"$SIM_PY" -m scripts.peel_pipeline.collect run avocado-jobs.json "$PEEL_ROOT/peel-runs" --defer-render --prepare-only
+"$SIM_PY" -m scripts.peel_pipeline.collect run cucumber-jobs.json "$PEEL_ROOT/peel-runs" --defer-render
+"$SIM_PY" -m scripts.peel_pipeline.collect run avocado-jobs.json "$PEEL_ROOT/peel-runs" --defer-render
 ```
 
 `--prepare-only` 解包并核对输入，不推进削皮动作。先试跑单颗时，复制对应清单，只在 `jobs` 数组保留那颗的原条目。之后运行完整清单，已完成的果实会自动跳过。有受支持 RTX 的机器也能一站式采集，在设备配置填写 `kit_index` 后省略 `--defer-render`。
@@ -73,29 +91,32 @@ CUDA_VISIBLE_DEVICES=0 "$SIM_PY" -m scripts.peel_pipeline.smoke bundles/avocado/
 | 黄瓜 | 8 个模型，2.0 mm 粒子间距 |
 | 牛油果 | 15 个模型，1.6 mm 粒子间距，首刀检查果核间隙 |
 | 完成条件 | 全周表面向内 12 mm 的材料层，按原定中段 80% 去皮面积结束，每颗刀数可变 |
-| 进度与错误 | `/data/peel-runs/.status/<任务>.json`、每颗的 `worker.log`、`physics-collection.json` 和每刀 `clock-history.json` |
+| 进度与错误 | `$PEEL_ROOT/peel-runs/.status/<任务>.json`、每颗的 `worker.log`、`physics-collection.json` 和每刀 `clock-history.json` |
 | 失败和恢复 | 单果失败会记录原因，队列继续处理其他果实，最后以非零退出码汇总。修正后重跑原命令。硬中断可重做未完整保存的尝试，主动暂停会先写有效的控制区间检查点。 |
 | 数据量 | 历史完整黄瓜与牛油果各有一颗、各用 9 刀。按每颗 9 刀预算为 72 刀黄瓜和 135 刀牛油果。人工目标是分别选 50 刀和 100 刀。 |
 
 主动暂停和续跑的示例。暂停作用于指定果实，其他卡继续工作。若要让整批停下来，应同时停止领取剩余任务，或为正在执行的各果实分别请求暂停后关闭调度端。
 
 ```bash
-"$SIM_PY" scripts/cucumber_peel/pause_collection.py /data/peel-runs/avocado-fruit-001
-"$SIM_PY" -m scripts.peel_pipeline.collect run avocado-jobs.json /data/peel-runs --defer-render --resume
+"$SIM_PY" scripts/cucumber_peel/pause_collection.py "$PEEL_ROOT/peel-runs/avocado-fruit-001"
+"$SIM_PY" -m scripts.peel_pipeline.collect run avocado-jobs.json "$PEEL_ROOT/peel-runs" --defer-render --resume
 ```
 
 ## H800 正式采集前的测速
 
 H800 属于 Hopper，CUDA 计算能力为 9.0。本分支使用 Warp 1.18.0，PyPI 默认 CUDA 13 构建要求 R580 系列或更新驱动、计算能力至少 7.5。测试只在分配到的计算卡上启动 CUDA，采集机械臂用 CPU PhysX。服务器无需 RTX 相机。[Warp 1.18 安装要求](https://nvidia.github.io/warp/v1.18/user_guide/faq.html) · [NVIDIA 显卡架构表](https://docs.omniverse.nvidia.com/simready/latest/common/technical-requirements.html)
 
-把本地准备好的整个 `bench-inputs/` 目录复制到服务器，保留隐藏文件。该目录独立于正式采集的 `bundles/`，工具在开跑前校验 SHA-256。先在调度系统申请一张空闲的完整 H800，进入计算节点，用 `nvidia-smi -L` 找到已分配卡的 UUID，按前文设置两个 Python 环境。下面每条命令使用新的输出目录。
+单包部署后 `bench-inputs/` 已在工作目录中。单独部署 Git 代码时，复制整个 `bench-inputs/`，保留隐藏文件。该目录独立于正式采集的 `bundles/`，工具在开跑前校验 SHA-256。先在调度系统申请一张空闲的完整 H800，进入计算节点，用 `nvidia-smi -L` 找到已分配卡的 UUID，按前文设置两个 Python 环境。下面每条命令使用新的输出目录。
 
 ```bash
 export PEEL_BENCH_GPU=GPU-替换为已分配卡的UUID
-"$SIM_PY" -m scripts.peel_bench.run replay bench-inputs/replay runs/replay --gpu "$PEEL_BENCH_GPU"
+mkdir -p "$PEEL_ROOT/peel-tests"
+bench_dir=$(mktemp -d "$PEEL_ROOT/peel-tests/bench-XXXXXXXX")
+echo "$bench_dir"
+"$SIM_PY" -m scripts.peel_bench.run replay bench-inputs/replay "$bench_dir/replay" --gpu "$PEEL_BENCH_GPU"
 for fruit in cucumber avocado; do
-    "$SIM_PY" -m scripts.peel_bench.run transfer "bench-inputs/$fruit" "runs/transfer-$fruit" --gpu "$PEEL_BENCH_GPU"
-    "$SIM_PY" -m scripts.peel_bench.run load "bench-inputs/$fruit" "runs/load-$fruit" --gpu "$PEEL_BENCH_GPU" --levels 1 2
+    "$SIM_PY" -m scripts.peel_bench.run transfer "bench-inputs/$fruit" "$bench_dir/transfer-$fruit" --gpu "$PEEL_BENCH_GPU"
+    "$SIM_PY" -m scripts.peel_bench.run load "bench-inputs/$fruit" "$bench_dir/load-$fruit" --gpu "$PEEL_BENCH_GPU" --levels 1 2
 done
 ```
 
@@ -125,7 +146,8 @@ done
 
 ```bash
 mkdir -p /data/local-peel/avocado-fruit-001
-rsync -a server:/data/peel-runs/avocado-fruit-001/ /data/local-peel/avocado-fruit-001/
+REMOTE_PEEL_ROOT=/data/你的服务器用户名/fruit-peeling  # 填写服务器上实际使用的 PEEL_ROOT
+rsync -a "server:$REMOTE_PEEL_ROOT/peel-runs/avocado-fruit-001/" /data/local-peel/avocado-fruit-001/
 "$SIM_PY" -m scripts.peel_pipeline.render /data/local-peel/avocado-fruit-001
 ```
 
