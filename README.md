@@ -82,7 +82,7 @@ export PEEL_BENCH_GPU=GPU-替换为已分配卡的UUID
 "$SIM_PY" -m scripts.peel_bench.run replay bench-inputs/replay runs/replay --gpu "$PEEL_BENCH_GPU"
 for fruit in cucumber avocado; do
     "$SIM_PY" -m scripts.peel_bench.run transfer "bench-inputs/$fruit" "runs/transfer-$fruit" --gpu "$PEEL_BENCH_GPU"
-    "$SIM_PY" -m scripts.peel_bench.run load "bench-inputs/$fruit" "runs/load-$fruit" --gpu "$PEEL_BENCH_GPU" --levels 1 2 3 4 6 8
+    "$SIM_PY" -m scripts.peel_bench.run load "bench-inputs/$fruit" "runs/load-$fruit" --gpu "$PEEL_BENCH_GPU" --levels 1 2
 done
 ```
 
@@ -94,7 +94,9 @@ done
 
 默认每档重复 3 次，以中位数比较。后端对比交替调整先后次序。批量采集关注 `median_sim_s_per_wall_s`，即整张卡每过 1 秒墙钟时间，所有进程合计推进多少仿真秒。每次测量还记录每个进程的计时、包含初始化及落盘的整轮墙钟时间、整卡显存使用量的采样峰值，以及进程树的 RSS 总量。原始 GPU 记录在各轮的 `gpu.csv` 中。单卡已运行其他 CUDA 进程时工具会退出。独占进程模式会跳过多进程档位。
 
-`load` 默认从第 4 秒的实际削皮状态开始，预热 5 个控制区间，计时 100 个区间（0.2 秒动作）。可以用 `--steps 250` 复查总吞吐接近的相邻档位。这里测到的是已有一刀在该时段的并发能力，部署前还应在较晚的切口状态或整刀上复核峰值。单卡多进程受 CPU 配额、主机内存、显存和存档开销共同影响。测试会根据单进程的实测内存预估下一档是否装得下，默认留出 1024 MiB 显存和 2048 MiB 主机内存，参数为 `--reserve-gpu-mib` 和 `--reserve-ram-mib`。跳过的档位单独记在 `report.json` 中。任一进程失败或超时，工具结束该轮子进程并保留此前成功的结果。当前正式调度器仍按每卡一颗工作，测速结果用于随后决定部署配置。
+`load` 默认从第 4 秒的实际削皮状态开始，预热 5 个控制区间，计时 100 个区间（0.2 秒动作）。可以用 `--steps 250` 复查总吞吐接近的相邻档位。这里测到的是已有一刀在该时段的并发能力，部署前还应在较晚的切口状态或整刀上复核峰值。单卡多进程受 CPU 配额、主机内存、显存和存档开销共同影响。默认只测单卡 1、2 个进程。本机 RTX 5090 的带载短测中，双进程的总吞吐比单进程低约 4%。可以等 H800 的实测结果再决定是否追加 3 个进程。
+
+完整采集的物理进程树显存记录包含了短测未覆盖的阶段。黄瓜已保留刀次最高 5433 MiB，计入失败重试后最高 6681 MiB。牛油果最高 7961 MiB。测试预算向上取整，黄瓜每进程至少按 7 GiB、牛油果按 8 GiB 估算。如果目标卡已完成的测试测出更高的单进程开销，后续采用更高值。每轮启动前查询实际空闲显存，另外预留 1 GiB。因此双进程起测至少需要黄瓜 15 GiB、牛油果 17 GiB 空闲显存。主机内存也另留 2 GiB。可用 `--reserve-gpu-mib` 和 `--reserve-ram-mib` 调整预留量。跳过的档位单独记在 `report.json` 中。任一进程失败或超时，工具结束该轮子进程并保留此前成功的结果。当前正式调度器仍按每卡一颗工作，测速结果用于随后决定部署配置。
 
 若需从历史工作目录重建测试输入，可使用以下命令。后两项接收一刀已验收数据的 `data/` 目录。重新选择 `--step` 可检查同一刀后段的负载，所选步必须有检查点和对应粒子帧。
 

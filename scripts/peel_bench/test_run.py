@@ -6,10 +6,30 @@ from pathlib import Path
 
 import numpy as np
 
-from .run import replay_differences, summarize
+from .run import load_memory_need, replay_differences, summarize
 
 
 class BenchTests(unittest.TestCase):
+    def test_load_budget_covers_history_and_grows_with_target_gpu_samples(self):
+        short = dict(
+            count=1,
+            baseline_gpu_MiB=800,
+            peak_device_used_MiB=2500,
+            peak_process_tree_RSS_MiB=2400,
+        )
+        self.assertEqual(load_memory_need("cucumber", 1, []), (7168, 0))
+        self.assertEqual(load_memory_need("cucumber", 2, [short]), (14336, 4800))
+        self.assertEqual(load_memory_need("avocado", 2, [short]), (16384, 4800))
+        expensive = dict(
+            count=2,
+            baseline_gpu_MiB=800,
+            peak_device_used_MiB=18800,
+            peak_process_tree_RSS_MiB=6000,
+        )
+        self.assertEqual(
+            load_memory_need("avocado", 2, [short, expensive]), (18000, 6000)
+        )
+
     def test_only_complete_repeated_levels_rank_by_total_throughput(self):
         def row(n, rate):
             return dict(

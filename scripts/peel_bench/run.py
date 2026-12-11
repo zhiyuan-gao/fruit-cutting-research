@@ -20,6 +20,23 @@ from scripts.peel_pipeline.common import ROOT, read, save, sha
 from .inputs import verify
 
 
+# Maximum process-tree VRAM in the archived RTX 5090 collections, including
+# retries: 6680.74 MiB (cucumber), 7960.74 MiB (avocado), rounded up to GiB.
+COLLECTION_BUDGET_MIB = {"cucumber": 7 * 1024, "avocado": 8 * 1024}
+
+
+def load_memory_need(fruit, count, trials):
+    gpu_per_worker = COLLECTION_BUDGET_MIB[fruit]
+    ram_per_worker = 0.0
+    for row in trials:
+        gpu_growth = row["peak_device_used_MiB"] - row["baseline_gpu_MiB"]
+        gpu_per_worker = max(gpu_per_worker, gpu_growth / row["count"])
+        ram_per_worker = max(
+            ram_per_worker, row["peak_process_tree_RSS_MiB"] / row["count"]
+        )
+    return count * gpu_per_worker, count * ram_per_worker
+
+
 def gpu_values(gpu, fields):
     cmd = [
         "nvidia-smi",
@@ -254,7 +271,7 @@ def summarize(rows, repeats):
 
 
 def run(args):
-    verify(
+    fixture = verify(
         args.fixture,
         "paired-direct-replay" if args.mode == "replay" else "coupled-load",
     )
@@ -279,6 +296,11 @@ def run(args):
         levels=args.levels,
         trials=[],
     )
+    if args.mode == "load":
+        report["fruit"] = fixture["fruit"]
+        report["historical_worker_budget_MiB"] = COLLECTION_BUDGET_MIB[fixture["fruit"]]
+        report["reserve_gpu_MiB"] = args.reserve_gpu_mib
+        report["reserve_ram_MiB"] = args.reserve_ram_mib
     status = dest / "report.json"
 
     def record():
@@ -321,30 +343,33 @@ def run(args):
                     stop_reason=f"GPU compute mode: {compute_mode}",
                 )
                 break
-            if args.mode == "load" and count > 1:
-                base = [r for r in report["trials"] if r["count"] == 1]
-                device_need = count * max(
-                    r["peak_device_used_MiB"] - r["baseline_gpu_MiB"] for r in base
-                )
-                ram_need = count * max(r["peak_process_tree_RSS_MiB"] for r in base)
-                (free,) = gpu_values(gpu, "memory.free")
-                host_free = available_ram()
-                if (
-                    device_need + args.reserve_gpu_mib > int(free)
-                    or ram_need + args.reserve_ram_mib > host_free
-                ):
-                    report["memory_projection_MiB"] = dict(
-                        device_need=device_need,
-                        device_free=int(free),
-                        host_need=ram_need,
-                        host_available=host_free,
-                    )
-                    report["stopped_before_count"] = count
-                    report["stop_reason"] = (
-                        "Projected VRAM or host RAM exceeds available memory with configured reserves"
-                    )
-                    break
             for i in range(args.repeats):
+                if args.mode == "load":
+                    device_need, ram_need = load_memory_need(
+                        fixture["fruit"], count, report["trials"]
+                    )
+                    (free,) = gpu_values(gpu, "memory.free")
+                    host_free = available_ram()
+                    if (
+                        device_need + args.reserve_gpu_mib > int(free)
+                        or ram_need + args.reserve_ram_mib > host_free
+                    ):
+                        report.update(
+                            memory_projection_MiB=dict(
+                                device_need=device_need,
+                                device_free=int(free),
+                                host_need=ram_need,
+                                host_available=host_free,
+                            ),
+                            stopped_before_count=count,
+                            stopped_before_repeat=i + 1,
+                            stop_reason="Projected VRAM or host RAM exceeds available memory with configured reserves",
+                        )
+                        record()
+                        print(
+                            f"Skipped {count} workers, repeat {i + 1}: {report['stop_reason']}. {status}"
+                        )
+                        return
                 order = (
                     (["warp", "taichi"] if i % 2 == 0 else ["taichi", "warp"])
                     if args.mode != "load"
@@ -406,7 +431,12 @@ if __name__ == "__main__":
         type=int,
         help="Timed 2 ms intervals after warmup. Default: full replay, 100 load intervals or 2000 transfer kernel launches.",
     )
-    p.add_argument("--levels", type=int, nargs="+")
+    p.add_argument(
+        "--levels",
+        type=int,
+        nargs="+",
+        help="Worker counts (default: 1 and 2 for load, 1 for paired tests)",
+    )
     p.add_argument("--repeats", type=int, default=3)
     p.add_argument(
         "--timeout",
@@ -418,7 +448,7 @@ if __name__ == "__main__":
     p.add_argument("--reserve-ram-mib", type=int, default=2048)
     args = p.parse_args()
     args.fixture = args.fixture.resolve()
-    args.levels = args.levels or ([1] if args.mode != "load" else [1, 2, 4, 8])
+    args.levels = args.levels or ([1] if args.mode != "load" else [1, 2])
     if args.mode == "transfer" and args.steps is None:
         args.steps = 2000
     if args.mode == "load" and args.steps is None:
