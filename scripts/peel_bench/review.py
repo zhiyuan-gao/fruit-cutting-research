@@ -397,7 +397,7 @@ if __name__ == "__main__":
             sub.add_argument(
                 "--steps",
                 type=int,
-                help="Timed 2 ms intervals per worker (default 100)",
+                help="Timed 2 ms intervals per worker (default 500, or 1 s)",
             )
             sub.add_argument(
                 "--repeats", type=int, help="Trials per load level (default 3)"

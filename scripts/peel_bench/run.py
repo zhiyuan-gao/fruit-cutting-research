@@ -583,7 +583,7 @@ if __name__ == "__main__":
     p.add_argument(
         "--steps",
         type=int,
-        help="Timed 2 ms intervals after warmup. Default: full replay, 100 coupled compare/load intervals or 2000 transfer kernel launches.",
+        help="Timed work after warmup. Defaults: 100 control intervals for compare (0.2 s), 500 for load (1 s), full replay, or 2000 transfer kernel launches.",
     )
     p.add_argument(
         "--levels",
@@ -617,7 +617,7 @@ if __name__ == "__main__":
     if args.comparison is not None and args.mode != "load":
         p.error("--comparison applies only to load")
     if args.mode in ("load", "compare") and args.steps is None:
-        args.steps = 100
+        args.steps = 500 if args.mode == "load" else 100
     if (
         args.warmup < 1
         or args.repeats < 1
