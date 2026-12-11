@@ -356,19 +356,25 @@ def run(args):
             "uuid",
             "warmup",
             "timed_steps",
-            "levels",
             "repeats",
         ):
             if previous.get(key) != report.get(key):
                 raise ValueError(
                     f"Different {key} in existing run. Use a new output directory"
                 )
+        same_levels = previous["levels"] == args.levels
+        if not same_levels and not (
+            args.mode == "load" and set(previous["levels"]).issubset(args.levels)
+        ):
+            raise ValueError(
+                "Different levels in existing run. Use a new output directory"
+            )
         if (
             args.mode == "load"
             and previous.get("selection", {}).get("backend") != args.backend
         ):
             raise ValueError("This output already contains a different backend")
-        if previous.get("all_trials_ok"):
+        if same_levels and previous.get("all_trials_ok"):
             print(f"Already completed: {status}")
             return True
         previous_rows = {r["trial"]: r for r in previous["trials"] if "trial" in r}
@@ -583,7 +589,7 @@ if __name__ == "__main__":
         "--levels",
         type=int,
         nargs="+",
-        help="Worker counts (default: 1 and 2 for load, 1 for paired tests)",
+        help="Worker counts (default: 1, 2 and 4 for load, 1 for paired tests)",
     )
     p.add_argument("--repeats", type=int)
     p.add_argument(
@@ -605,7 +611,7 @@ if __name__ == "__main__":
     if args.timeout is None and args.mode != "full":
         args.timeout = 3600
     args.fixture = args.fixture.resolve()
-    args.levels = args.levels or ([1] if args.mode != "load" else [1, 2])
+    args.levels = args.levels or ([1] if args.mode != "load" else [1, 2, 4])
     if args.mode == "transfer" and args.steps is None:
         args.steps = 2000
     if args.comparison is not None and args.mode != "load":

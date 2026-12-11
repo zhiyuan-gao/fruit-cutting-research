@@ -1,12 +1,16 @@
 """Benchmark both MPM backends on H800 and summarize stroke quality and throughput."""
 
 import argparse
+from concurrent.futures import ThreadPoolExecutor, as_completed
+from itertools import groupby
+from operator import itemgetter
 from pathlib import Path
 import statistics
 import subprocess
 import sys
 
 from scripts.peel_pipeline.common import ROOT, read, save
+from .run import gpu_values
 
 BUNDLES = {"cucumber": "german-class-i-C01", "avocado": "fruit-001"}
 BACKENDS = ("warp", "taichi")
@@ -136,13 +140,24 @@ def summarize(root):
                             number(peak, 0),
                             f"[报告]({folder.name}/report.json)",
                         ]
+                        if mode == "load":
+                            walls = [
+                                t["wall_s"] for t in ok if t.get("wall_s") is not None
+                            ]
+                            wall = statistics.median(walls) if walls else None
+                            cells[4:4] = [
+                                number(wall, 1),
+                                number(wall * (4 // count), 1)
+                                if wall is not None and 4 % count == 0
+                                else "—",
+                            ]
                         (short_rows if mode == "compare" else load_rows).append(cells)
     notes.extend(f"{stage} · {msg}" for stage, msg in errors.items())
     save(root / "summary.json", dict(stages=reports, stage_errors=errors))
     lines = [
         "# 削皮后端测试汇总",
         "",
-        "并发测试按果实、后端和单卡进程数列出各档的合计吞吐。完整原始测量保存在同目录的 `summary.json`。",
+        "每组进程在同一张卡上运行。完整原始测量保存在同目录的 `summary.json`。",
     ]
 
     machines = sorted(
@@ -213,7 +228,15 @@ def summarize(root):
             "总耗时包括启动、重试、写盘和物理验收。接触跨度按刀刃与果肉实际接触的轴向距离计算。反力 RMS 为全刀三维合力模长的均方根。",
         ]
     if load_rows:
-        table("单卡并发测试", rates, load_rows)
+        table(
+            "单卡并发测试",
+            [*rates[:4], "本组实测墙钟 s", "4 份短任务估算墙钟 s", *rates[4:]],
+            load_rows,
+        )
+        lines += [
+            "",
+            "本组墙钟取成功轮次的中位数，从启动计至所有进程退出，含预热和写盘。4 份短任务按此耗时乘以所需轮数估算。",
+        ]
     if notes:
         lines.extend(
             [
@@ -259,7 +282,7 @@ def run(args):
         load_targets = dict.fromkeys(BUNDLES, BACKENDS)
     for fruit, backends in load_targets.items():
         for backend in backends:
-            options = ["--backend", backend, "--levels", "1", "2"]
+            options = ["--backend", backend]
             if args.action == "load":
                 for option in ("steps", "repeats"):
                     value = getattr(args, option, None)
@@ -275,8 +298,14 @@ def run(args):
             )
     errors_file = root / "stage-errors.json"
     errors = read(errors_file) if errors_file.is_file() else {}
-    failed = False
-    for mode, fixture, name, extra in jobs:
+    gpus = getattr(args, "gpus", None) or [args.gpu]
+    if len(gpus) > 1:
+        gpus = [gpu_values(gpu, "uuid")[0] for gpu in gpus]
+        if len(set(gpus)) != len(gpus):
+            raise ValueError("Each selected GPU must be a distinct physical device")
+
+    def run_job(job, gpu):
+        mode, fixture, name, extra = job
         path = root / name
         if mode == "load":
             # The preceding short comparison may have been produced in this invocation.
@@ -291,24 +320,38 @@ def run(args):
             str(fixture),
             str(path),
             "--gpu",
-            args.gpu,
+            gpu,
             "--resume",
             *extra,
         ]
-        proc = subprocess.run(command, cwd=ROOT)
-        if proc.returncode:
-            errors[name] = f"测试进程退出码 {proc.returncode}，详见终端及该目录报告"
-        else:
-            errors.pop(name, None)
-        save(errors_file, errors)
-        print(summarize(root), flush=True)
-        report = path / "report.json"
-        if (
-            proc.returncode
-            or not report.is_file()
-            or not read(report).get("all_trials_ok")
-        ):
-            failed = True
+        return subprocess.run(command, cwd=ROOT).returncode
+
+    failed = False
+    with ThreadPoolExecutor(max_workers=len(gpus)) as pool:
+        for _, stage in groupby(jobs, key=itemgetter(0)):
+            pending = list(stage)
+            for offset in range(0, len(pending), len(gpus)):
+                batch = pending[offset : offset + len(gpus)]
+                running = {
+                    pool.submit(run_job, job, gpu): job[2]
+                    for job, gpu in zip(batch, gpus)
+                }
+                for future in as_completed(running):
+                    name = running[future]
+                    code = future.result()
+                    if code:
+                        errors[name] = f"测试进程退出码 {code}，详见终端及该目录报告"
+                    else:
+                        errors.pop(name, None)
+                    save(errors_file, errors)
+                    print(summarize(root), flush=True)
+                    report = root / name / "report.json"
+                    if (
+                        code
+                        or not report.is_file()
+                        or not read(report).get("all_trials_ok")
+                    ):
+                        failed = True
     return int(failed)
 
 
@@ -319,7 +362,13 @@ if __name__ == "__main__":
         sub = commands.add_parser(name)
         sub.add_argument("output", type=Path)
         if name != "summary":
-            sub.add_argument("--gpu", required=True)
+            devices = sub.add_mutually_exclusive_group(required=True)
+            devices.add_argument("--gpu", help="Single physical GPU index or UUID")
+            devices.add_argument(
+                "--gpus",
+                nargs="+",
+                help="Space-separated GPU indices or UUIDs, one independent test group per card",
+            )
         if name == "load":
             sub.add_argument(
                 "--steps",

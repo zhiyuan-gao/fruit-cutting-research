@@ -4,6 +4,7 @@ import argparse
 import subprocess
 import sys
 import tempfile
+import threading
 import unittest
 from pathlib import Path
 
@@ -66,13 +67,6 @@ class BenchTests(unittest.TestCase):
                 )
                 self.assertTrue(
                     all(
-                        c[c.index("--levels") + 1 : c.index("--levels") + 3]
-                        == ["1", "2"]
-                        for c in commands
-                    )
-                )
-                self.assertTrue(
-                    all(
                         "--comparison" not in c
                         and "--steps" not in c
                         and "--repeats" not in c
@@ -88,6 +82,65 @@ class BenchTests(unittest.TestCase):
                 self.assertEqual(Path(command[5]).name, "load-avocado-warp")
                 self.assertEqual(command[command.index("--steps") + 1], "4")
                 self.assertEqual(command[command.index("--repeats") + 1], "1")
+
+    def test_multi_gpu_groups_overlap_and_report_elapsed_time(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            barrier = threading.Barrier(2)
+            assignments = {}
+
+            def fake(command, cwd):
+                out = Path(command[5])
+                gpu = command[command.index("--gpu") + 1]
+                backend = command[command.index("--backend") + 1]
+                assignments[out.name] = gpu
+                barrier.wait(timeout=5)
+                out.mkdir()
+                save(
+                    out / "report.json",
+                    dict(
+                        mode="load",
+                        uuid=gpu,
+                        levels=[1, 2, 4],
+                        repeats=1,
+                        selection={"backend": backend},
+                        all_trials_ok=True,
+                        trials=[
+                            dict(
+                                backend=backend + "-coupled",
+                                count=n,
+                                directory=str(n),
+                                status="ok",
+                                wall_s=n + 2,
+                                aggregate_sim_s_per_wall_s=0.1,
+                            )
+                            for n in (1, 2, 4)
+                        ],
+                    ),
+                )
+                return subprocess.CompletedProcess(command, 0)
+
+            args = argparse.Namespace(action="load", output=root, gpus=["0", "1"])
+            with (
+                patch.object(
+                    review, "gpu_values", side_effect=lambda g, _: ["GPU-" + g]
+                ),
+                patch.object(review.subprocess, "run", side_effect=fake),
+            ):
+                self.assertEqual(review.run(args), 0)
+            self.assertEqual(
+                assignments,
+                {
+                    "load-cucumber-warp": "GPU-0",
+                    "load-cucumber-taichi": "GPU-1",
+                    "load-avocado-warp": "GPU-0",
+                    "load-avocado-taichi": "GPU-1",
+                },
+            )
+            self.assertIn(
+                "| 黄瓜 | warp | 4 | 1/1 | 6.0 | 6.0 |",
+                (root / "summary.md").read_text(),
+            )
 
     def test_review_runs_remaining_work_after_failure_and_preserves_partial_metrics(
         self,
