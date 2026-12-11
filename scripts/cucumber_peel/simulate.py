@@ -16,7 +16,7 @@ from recovery import BoundedRecovery
 from peeling_env.flesh_entry import FleshEntry
 
 
-def run(case, parent=None, resume_step=0, factor=1, stop_step=None):
+def run(case, parent=None, resume_step=0, factor=1, stop_step=None, *, benchmark_window=None):
     from restore import REGULAR_CHECKPOINT_INTERVALS, load_state, finer_inputs, prefix_steps
 
     cfg = json.loads((case / "config.json").read_text())
@@ -233,6 +233,9 @@ def run(case, parent=None, resume_step=0, factor=1, stop_step=None):
     start = time.monotonic()
     checkpoint_wall = 0.0
     for i in range(resume_step + 1, min(stop_step or n, n) + 1):
+        if benchmark_window is not None and i == benchmark_window.first:
+            sim.sync()
+            benchmark_window.begin()
         path_time = times[i]
         usage = 0.0
         if controlled:
@@ -394,6 +397,9 @@ def run(case, parent=None, resume_step=0, factor=1, stop_step=None):
             label_frames.append(sim.labels.copy())
         p0, r0 = p1, r1
         steps = i
+        if benchmark_window is not None and i == benchmark_window.last:
+            sim.sync()
+            benchmark_window.end()
         deadline_pause = requested()
         if os.environ.get("PEEL_SAVE_EXIT_STATE") and (
             deadline_pause

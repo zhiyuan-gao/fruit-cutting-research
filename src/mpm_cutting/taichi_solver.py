@@ -346,6 +346,17 @@ class TaichiPeel:
                 self.gv[i]=v;self.gd[i]=dv
 
     @ti.func
+    def blended_velocity(self, particle, velocity):
+        pic = zero()
+        delta = zero()
+        for b in ti.static(range(27)):
+            node = 3 * self.index[particle, b] + self.side[particle]
+            weight = self.weight[particle, b]
+            pic += weight * self.gv[node]
+            delta += weight * self.gd[node]
+        return (1. - self.pic) * (velocity + delta) + self.pic * pic
+
+    @ti.func
     def gather(self,i):
         step=self.counter[None];k=step%self.substeps
         vpic=zero();grad=ti.Matrix.zero(ti.f32,3,3)
@@ -451,11 +462,7 @@ class TaichiPeel:
         for n in range(self.nodes):self.update_grid(n)
         for n in range(self.nodes*3):self.mom[n]=zero()
         for i in range(self.count):
-            vpic=zero();delta=zero()
-            for b in ti.static(range(27)):
-                node=3*self.index[i,b]+self.side[i];w=self.weight[i,b]
-                vpic+=w*self.gv[node];delta+=w*self.gd[node]
-            self.v[i]=(1.-self.pic)*(self.v[i]+delta)+self.pic*vpic
+            self.v[i] = self.blended_velocity(i, self.v[i])
         for t in range(self.cells*32):self.scatter(t,True)
         for i in range(self.nodes*3):
             start=i//3*3; remap=zero()

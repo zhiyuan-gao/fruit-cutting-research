@@ -71,6 +71,39 @@ CUDA_VISIBLE_DEVICES=0 "$SIM_PY" -m scripts.peel_pipeline.smoke bundles/avocado/
 "$SIM_PY" -m scripts.peel_pipeline.collect run avocado-jobs.json /data/peel-runs --defer-render --resume
 ```
 
+## H800 正式采集前的测速
+
+H800 属于 Hopper，CUDA 计算能力为 9.0。本分支使用 Warp 1.18.0，PyPI 默认 CUDA 13 构建要求 R580 系列或更新驱动、计算能力至少 7.5。测试只在分配到的计算卡上启动 CUDA，采集机械臂用 CPU PhysX。服务器无需 RTX 相机。[Warp 1.18 安装要求](https://nvidia.github.io/warp/v1.18/user_guide/faq.html) · [NVIDIA 显卡架构表](https://docs.omniverse.nvidia.com/simready/latest/common/technical-requirements.html)
+
+把本地准备好的整个 `bench-inputs/` 目录复制到服务器，保留隐藏文件。该目录独立于正式采集的 `bundles/`，工具在开跑前校验 SHA-256。先在调度系统申请一张空闲的完整 H800，进入计算节点，用 `nvidia-smi -L` 找到已分配卡的 UUID，按前文设置两个 Python 环境。下面每条命令使用新的输出目录。
+
+```bash
+export PEEL_BENCH_GPU=GPU-替换为已分配卡的UUID
+"$SIM_PY" -m scripts.peel_bench.run replay bench-inputs/replay runs/replay --gpu "$PEEL_BENCH_GPU"
+for fruit in cucumber avocado; do
+    "$SIM_PY" -m scripts.peel_bench.run transfer "bench-inputs/$fruit" "runs/transfer-$fruit" --gpu "$PEEL_BENCH_GPU"
+    "$SIM_PY" -m scripts.peel_bench.run load "bench-inputs/$fruit" "runs/load-$fruit" --gpu "$PEEL_BENCH_GPU" --levels 1 2 3 4 6 8
+done
+```
+
+| 测试 | 实际运行的内容 | 如何读结果 |
+| --- | --- | --- |
+| `replay` | 旧黄瓜单刀，用当时配对的 Warp 和 Taichi 直接登记求解器，从相同初态重放同一段 3.284 秒的刀路。两者各推进 821,000 个 MPM 子步。 | 比较两种历史实现的整刀物理速度。报告包括刀具反力、断开的连接和最终粒子位置差异。当前整圈模型新增了切口两侧独立传力、支撑面接触和机械臂反馈，历史整刀倍率不能直接套用。 |
+| `transfer` | 从当前黄瓜或牛油果正在削皮的存档取出速度和切开的网格，单独测由周围 27 个网格节点更新每个粒子速度的计算。Taichi 使用采集求解器中的同一函数，Warp 使用等价实现。两者结果都与 NumPy 双精度参考核对。 | `median_updates_per_wall_s` 越高，此项更新越快。其他 MPM 步骤、机械臂及 I/O 各有自己的开销。 |
+| `load` | 从同一带载存档启动多个独立的 Taichi MPM + CPU PhysX 进程，每个都有独立的果实、机械臂、控制器和输出。预热后一起计时，实际推进粒子，写检查点并校验三路七关节力矩。 | `best_measured_process_count` 是所有重复均成功的档位里，总吞吐最高的进程数。`largest_completed_count` 是成功测过的最高档位。两者分别对黄瓜与牛油果计算。 |
+
+默认每档重复 3 次，以中位数比较。后端对比交替调整先后次序。批量采集关注 `median_sim_s_per_wall_s`，即整张卡每过 1 秒墙钟时间，所有进程合计推进多少仿真秒。每次测量还记录每个进程的计时、包含初始化及落盘的整轮墙钟时间、整卡显存使用量的采样峰值，以及进程树的 RSS 总量。原始 GPU 记录在各轮的 `gpu.csv` 中。单卡已运行其他 CUDA 进程时工具会退出。独占进程模式会跳过多进程档位。
+
+`load` 默认从第 4 秒的实际削皮状态开始，预热 5 个控制区间，计时 100 个区间（0.2 秒动作）。可以用 `--steps 250` 复查总吞吐接近的相邻档位。这里测到的是已有一刀在该时段的并发能力，部署前还应在较晚的切口状态或整刀上复核峰值。单卡多进程受 CPU 配额、主机内存、显存和存档开销共同影响。测试会根据单进程的实测内存预估下一档是否装得下，默认留出 1024 MiB 显存和 2048 MiB 主机内存，参数为 `--reserve-gpu-mib` 和 `--reserve-ram-mib`。跳过的档位单独记在 `report.json` 中。任一进程失败或超时，工具结束该轮子进程并保留此前成功的结果。当前正式调度器仍按每卡一颗工作，测速结果用于随后决定部署配置。
+
+若需从历史工作目录重建测试输入，可使用以下命令。后两项接收一刀已验收数据的 `data/` 目录。重新选择 `--step` 可检查同一刀后段的负载，所选步必须有检查点和对应粒子帧。
+
+```bash
+"$SIM_PY" -m scripts.peel_bench.inputs replay /path/to/fruit-cutting-research bench-inputs/replay
+"$SIM_PY" -m scripts.peel_bench.inputs load /path/to/cucumber/stroke-001/data bench-inputs/cucumber --step 2000
+"$SIM_PY" -m scripts.peel_bench.inputs load /path/to/avocado/stroke-001/data bench-inputs/avocado --step 2000
+```
+
 ## 搬回本地并渲染
 
 等一颗的 `physics-collection.json` 中 `reached` 为 `true` 后，复制整个果实目录。保留相对符号链接及其指向的检查点、前序尝试和模型。`rsync -a` 应复制目录内容到本地数据盘，而不是只复制最终的 NPZ 或 USD。首次部署可先用一刀已通过物理验收的存档验证本地渲染。数据在两台机器可以放在不同绝对路径。

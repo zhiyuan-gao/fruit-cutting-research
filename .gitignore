@@ -7,3 +7,4 @@ bundles/
 outputs/
 *.usdz
 model-sources/
+bench-inputs/
