@@ -57,7 +57,7 @@ export PEEL_BENCH_GPU=0
 CUDA_VISIBLE_DEVICES="$PEEL_BENCH_GPU" "$SIM_PY" -m scripts.peel_pipeline.smoke bundles/avocado/fruit-001 "$PEEL_ROOT/peel-tests/h800-first"
 ```
 
-先跑短测和完整第一刀。下面一条命令依次测两种果实，每次都用同一张 H800。它每完成一个阶段就更新中文汇总表，最后停下来等人工查看。
+下面一条命令在同一张 H800 上依次完成短测、完整第一刀和并发测试，每个阶段结束后更新中文汇总。黄瓜和牛油果都测 Warp、Taichi，整套测试自动运行。
 
 ```bash
 bench_dir=$(mktemp -d "$PEEL_ROOT/peel-tests/bench-XXXXXXXX")
@@ -70,20 +70,19 @@ cat "$bench_dir/summary.md"
 | --- | --- | --- |
 | 0.2 秒短测 | 从原黄瓜和牛油果已有的第 4 秒带载存档开始，每种果实 Warp、Taichi 各跑 3 次，轮换先后。计时前预热 5 个控制区间。 | 预热后每墙钟秒推进的仿真秒数、成功轮数、显存峰值。 |
 | 完整第一刀 | 黄瓜用正式模型 C01，牛油果用 fruit-001。每个后端从同一份未削过的模型和刀路开始，各跑一次直到出刀并保存。允许正式求解器在原刀路上调节与重试。 | 从启动到保存、到验收结束各用了多少秒，实际刀刃接触跨度、自然脱落皮条长度、清理后皮条长度、断开连接总数及两版差异、刀具反力峰值和 RMS。每刀保存三路七关节力矩、原始结果和日志。 |
+| 单卡并发 | 黄瓜和牛油果各测 Warp 1 进程、Warp 2 进程、Taichi 1 进程、Taichi 2 进程。每档独立运行，从同一带载存档预热后，每个进程推进 0.2 秒，每档重复 3 次。 | 8 档共 24 轮。在 `summary.md` 的“单卡并发测试”表按果实对比成功轮数、合计吞吐和整卡显存峰值。 |
 
-`summary.md` 供人工决策，`summary.json` 保留各阶段原始指标和路径。先看整刀是否通过物理验收，再结合自然脱落长度、力和总耗时为**每种果实单独选后端**。某一版失败或需要复核时，报告保留原因，另一版继续测。默认整刀没有一小时超时，会一直算到求解器结束。用同一个 `bench_dir` 重跑上面的 `test` 会复用已保存的成功轮次和待复核的整刀，重试失败或被中断的轮次。
+`summary.json` 保存各阶段原始指标和路径。某一版完整第一刀失败或需要复核时，报告保留原因，两种后端都会进入并发测试。只有同一后端的双进程会在同一张卡上同时运行。用同一个 `bench_dir` 重跑会复用已保存的成功轮次和待复核的整刀，重试失败或被中断的轮次。
 
-看过汇总后，在终端输入你的选择，运行并发测试。每个档位从同一带载存档出发，每个进程推进 0.2 秒、每档重复 3 次。
+**只测并发**时，下面的命令会新建一次测试目录。如果要接着已有结果测，直接使用之前的 `bench_dir`。已有的短测报告可提供显存参考。
 
 ```bash
-read -rp '黄瓜后端（warp 或 taichi）: ' CUCUMBER_BACKEND
-read -rp '牛油果后端（warp 或 taichi）: ' AVOCADO_BACKEND
-"$SIM_PY" -m scripts.peel_bench.review load "$bench_dir" --gpu "$PEEL_BENCH_GPU" \
-    --cucumber "$CUCUMBER_BACKEND" --avocado "$AVOCADO_BACKEND"
+bench_dir=$(mktemp -d "$PEEL_ROOT/peel-tests/load-XXXXXXXX")
+"$SIM_PY" -m scripts.peel_bench.review load "$bench_dir" --gpu "$PEEL_BENCH_GPU"
 cat "$bench_dir/summary.md"
 ```
 
-可以只传 `--cucumber` 或 `--avocado`。并发结果会追加进同一份汇总。比较 1、2 个进程的**合计吞吐**及整卡显存峰值，只有实际重叠运行的进程才算并发。根据本机既往采集峰值，初始按黄瓜每进程 7 GiB、牛油果 8 GiB 预算，并为整卡预留 1 GiB。测试使用空闲卡；显存不足会记录原因并跳过该档。同规格另一张卡或驱动小版本变化会在引用短测结果时注明。单项显存采样缺失会标注，物理及计时结果仍保留。
+可用 `--cucumber warp` 等参数单独补测某个组合。根据本机既往采集峰值，初始按黄瓜每进程 7 GiB、牛油果 8 GiB 预算，并为整卡预留 1 GiB。测试使用空闲卡；显存不足会记录原因并跳过该档。同规格另一张卡或驱动小版本变化会在引用短测结果时注明。单项显存采样缺失会标注，物理及计时结果仍保留。
 
 如需单独重建汇总，运行 `"$SIM_PY" -m scripts.peel_bench.review summary "$bench_dir"`。单项命令也可使用 `scripts.peel_bench.run compare|full|load`；`load` 必须显式给 `--backend warp` 或 `--backend taichi`。可选的 `replay`、`transfer` 仍分别用于旧整刀回放和粒子速度更新的单项测速。
 
@@ -107,7 +106,7 @@ GPU_LIST
 "$SIM_PY" -m scripts.peel_pipeline.cohort plan avocado bundles devices.json avocado-jobs.json
 ```
 
-准备全部输入并启动采集。在同一终端依次执行。下面两条运行命令沿用人工选择的后端。若重新登录，请先重新设置这两个变量。
+准备正式采集时再根据汇总结果设置 `CUCUMBER_BACKEND` 和 `AVOCADO_BACKEND`，取值为 `warp` 或 `taichi`。这两个变量只用于下方正式采集命令。
 
 ```bash
 "$SIM_PY" -m scripts.peel_pipeline.collect run cucumber-jobs.json "$PEEL_ROOT/peel-runs" --defer-render --prepare-only

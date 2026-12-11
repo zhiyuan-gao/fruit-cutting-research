@@ -17,18 +17,77 @@ from scripts.peel_pipeline.common import read, save
 
 
 class BenchTests(unittest.TestCase):
-    def test_no_load_backend_is_inferred(self):
-        for module, args in [
-            ("run", ["load", "unused-input", "unused-out", "--gpu", "0"]),
-            ("review", ["load", "unused-out", "--gpu", "0"]),
-        ]:
-            proc = subprocess.run(
-                [sys.executable, "-m", "scripts.peel_bench." + module, *args],
-                capture_output=True,
-                text=True,
+    def test_single_benchmark_expects_one_backend(self):
+        proc = subprocess.run(
+            [
+                sys.executable,
+                "-m",
+                "scripts.peel_bench.run",
+                "load",
+                "unused-input",
+                "unused-out",
+                "--gpu",
+                "0",
+            ],
+            capture_output=True,
+            text=True,
+        )
+        self.assertEqual(proc.returncode, 2)
+        self.assertIn("review load", proc.stderr)
+
+    def test_load_only_defaults_to_both_and_can_repeat_a_single_combination(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            args = argparse.Namespace(
+                action="load",
+                gpu="0",
+                output=root,
+                cucumber=None,
+                avocado=None,
+                steps=None,
+                repeats=None,
             )
-            self.assertEqual(proc.returncode, 2)
-            self.assertIn("error:", proc.stderr)
+            # Even without any preceding short or full reports, dispatch the full matrix.
+            with patch.object(
+                review.subprocess,
+                "run",
+                return_value=subprocess.CompletedProcess([], 1),
+            ) as runner:
+                self.assertEqual(review.run(args), 1)
+                commands = [call.args[0] for call in runner.call_args_list]
+                self.assertEqual(
+                    [(Path(c[4]).name, c[c.index("--backend") + 1]) for c in commands],
+                    [
+                        ("cucumber", "warp"),
+                        ("cucumber", "taichi"),
+                        ("avocado", "warp"),
+                        ("avocado", "taichi"),
+                    ],
+                )
+                self.assertTrue(
+                    all(
+                        c[c.index("--levels") + 1 : c.index("--levels") + 3]
+                        == ["1", "2"]
+                        for c in commands
+                    )
+                )
+                self.assertTrue(
+                    all(
+                        "--comparison" not in c
+                        and "--steps" not in c
+                        and "--repeats" not in c
+                        for c in commands
+                    )
+                )
+                runner.reset_mock()
+                args.avocado = "warp"
+                args.steps, args.repeats = 4, 1
+                review.run(args)
+                command = runner.call_args.args[0]
+                self.assertEqual(runner.call_count, 1)
+                self.assertEqual(Path(command[5]).name, "load-avocado-warp")
+                self.assertEqual(command[command.index("--steps") + 1], "4")
+                self.assertEqual(command[command.index("--repeats") + 1], "1")
 
     def test_review_runs_remaining_work_after_failure_and_preserves_partial_metrics(
         self,
@@ -39,7 +98,7 @@ class BenchTests(unittest.TestCase):
 
             def fake(command, cwd):
                 mode, fixture, out = command[3:6]
-                jobs.append((mode, Path(fixture).name))
+                jobs.append(command)
                 out = Path(out)
                 out.mkdir()
                 if len(jobs) == 1:
@@ -58,12 +117,17 @@ class BenchTests(unittest.TestCase):
                     wall_s=3100.123,
                     worker_metrics=[info],
                 )
+                load = {}
+                if mode == "load":
+                    backend = command[command.index("--backend") + 1]
+                    load["selection"] = {"backend": backend}
                 save(
                     out / "report.json",
                     dict(
+                        **load,
                         mode=mode,
                         model="avocado/fruit-001",
-                        levels=[1],
+                        levels=[1, 2] if mode == "load" else [1],
                         repeats=1,
                         trials=[row] if mode == "full" else [],
                         all_trials_ok=False,
@@ -77,7 +141,8 @@ class BenchTests(unittest.TestCase):
                     1,
                 )
             self.assertEqual(
-                [x[0] for x in jobs], ["compare", "compare", "full", "full"]
+                [c[3] for c in jobs],
+                ["compare", "compare", "full", "full", "load", "load", "load", "load"],
             )
             report = (root / "summary.md").read_text()
             for item in [
@@ -92,7 +157,28 @@ class BenchTests(unittest.TestCase):
             self.assertIn(
                 "compare-cucumber", read(root / "summary.json")["stage_errors"]
             )
-            self.assertFalse(any(root.glob("load-*")))
+            self.assertEqual(
+                [Path(c[5]).name for c in jobs[4:]],
+                [
+                    "load-cucumber-warp",
+                    "load-cucumber-taichi",
+                    "load-avocado-warp",
+                    "load-avocado-taichi",
+                ],
+            )
+            self.assertTrue(all("--comparison" not in c for c in jobs[4:6]))
+            self.assertTrue(
+                all(
+                    c[c.index("--comparison") + 1]
+                    == str(root / "compare-avocado/report.json")
+                    for c in jobs[6:]
+                )
+            )
+            self.assertIn("单卡并发测试", report)
+            for fruit in ("黄瓜", "牛油果"):
+                for backend in ("warp", "taichi"):
+                    for n in (1, 2):
+                        self.assertIn(f"| {fruit} | {backend} | {n} |", report)
 
     def test_full_worker_retains_metrics_on_acceptance_and_quality_rejection(self):
         from types import SimpleNamespace

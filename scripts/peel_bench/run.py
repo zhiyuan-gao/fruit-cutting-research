@@ -322,7 +322,7 @@ def run(args):
     if args.mode == "full":
         report["model"] = model
     if args.mode == "load":
-        report["selection"] = {"source": "human", "backend": args.backend}
+        report["selection"] = {"source": "benchmark_argument", "backend": args.backend}
     reference_trials = []
     if args.mode == "load" and args.comparison:
         evidence = read(args.comparison)
@@ -564,7 +564,9 @@ if __name__ == "__main__":
         help="Coupled compare report for this GPU and fruit (load only)",
     )
     p.add_argument(
-        "--backend", choices=("taichi", "warp"), help="Human decision for load"
+        "--backend",
+        choices=("taichi", "warp"),
+        help="Material backend for this single load benchmark",
     )
     p.add_argument(
         "--resume",
@@ -594,7 +596,7 @@ if __name__ == "__main__":
     args = p.parse_args()
     if (args.mode == "load") != (args.backend is not None):
         p.error(
-            "load requires an explicit --backend warp or --backend taichi after human review"
+            "For one load benchmark specify --backend warp or --backend taichi; use scripts.peel_bench.review load to run both"
         )
     if args.mode == "full" and args.steps is not None:
         p.error("full runs an entire first stroke from rest")

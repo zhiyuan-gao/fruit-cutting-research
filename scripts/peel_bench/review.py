@@ -1,4 +1,4 @@
-"""Run H800 benchmark stages and collect their evidence for a human decision."""
+"""Benchmark both MPM backends on H800 and summarize stroke quality and throughput."""
 
 import argparse
 from pathlib import Path
@@ -9,6 +9,7 @@ import sys
 from scripts.peel_pipeline.common import ROOT, read, save
 
 BUNDLES = {"cucumber": "german-class-i-C01", "avocado": "fruit-001"}
+BACKENDS = ("warp", "taichi")
 LABEL = {
     "cucumber": "黄瓜",
     "avocado": "牛油果",
@@ -23,6 +24,16 @@ def number(value, digits=2):
 
 
 def summarize(root):
+    errors = (
+        read(root / "stage-errors.json")
+        if (root / "stage-errors.json").is_file()
+        else {}
+    )
+    include_strokes = any(
+        (root / f"{mode}-{fruit}").exists() or f"{mode}-{fruit}" in errors
+        for mode in ("compare", "full")
+        for fruit in BUNDLES
+    )
     reports = {}
     notes = []
     short_rows, stroke_rows, quality_rows, load_rows = [], [], [], []
@@ -34,7 +45,7 @@ def summarize(root):
         ]:
             path = folder / "report.json"
             if not path.is_file():
-                if not folder.name.startswith("load-"):
+                if include_strokes and not folder.name.startswith("load-"):
                     notes.append(f"{folder.name} 暂无报告")
                 continue
             r = read(path)
@@ -91,9 +102,7 @@ def summarize(root):
                     )
             if mode in ("compare", "load"):
                 for backend in (
-                    ("warp", "taichi")
-                    if mode == "compare"
-                    else [r["selection"]["backend"]]
+                    BACKENDS if mode == "compare" else [r["selection"]["backend"]]
                 ):
                     for count in r["levels"]:
                         rows = [
@@ -128,17 +137,12 @@ def summarize(root):
                             f"[报告]({folder.name}/report.json)",
                         ]
                         (short_rows if mode == "compare" else load_rows).append(cells)
-    errors = (
-        read(root / "stage-errors.json")
-        if (root / "stage-errors.json").is_file()
-        else {}
-    )
     notes.extend(f"{stage} · {msg}" for stage, msg in errors.items())
     save(root / "summary.json", dict(stages=reports, stage_errors=errors))
     lines = [
         "# 削皮后端测试汇总",
         "",
-        "后端和并发数由实验者按果实分别选择。完整原始测量保存在同目录的 `summary.json`。",
+        "并发测试按果实、后端和单卡进程数列出各档的合计吞吐。完整原始测量保存在同目录的 `summary.json`。",
     ]
 
     machines = sorted(
@@ -172,43 +176,44 @@ def summarize(root):
         "卡显存峰值 MiB",
         "详情",
     ]
-    table("短窗口", rates, short_rows)
-    table(
-        "从完整果实开始的第一刀",
-        [
-            "果实",
-            "模型",
-            "后端",
-            "物理验收",
-            "进程总耗时 s",
-            "到保存物理结果 s",
-            "卡显存峰值 MiB",
-            "求解尝试数",
-            "详情",
-        ],
-        stroke_rows,
-    )
-    table(
-        "整刀削皮效果与受力",
-        [
-            "果实",
-            "后端",
-            "刀刃接触跨度 mm",
-            "最长自然脱落皮条 mm",
-            "含清理的最长皮条 mm",
-            "断开连接数",
-            "反力峰值 N",
-            "反力 RMS N",
-            "力矩饱和区间比例",
-        ],
-        quality_rows,
-    )
-    lines += [
-        "",
-        "总耗时包括启动、重试、写盘和物理验收。接触跨度按刀刃与果肉实际接触的轴向距离计算。反力 RMS 为全刀三维合力模长的均方根。",
-    ]
+    if include_strokes:
+        table("短窗口", rates, short_rows)
+        table(
+            "从完整果实开始的第一刀",
+            [
+                "果实",
+                "模型",
+                "后端",
+                "物理验收",
+                "进程总耗时 s",
+                "到保存物理结果 s",
+                "卡显存峰值 MiB",
+                "求解尝试数",
+                "详情",
+            ],
+            stroke_rows,
+        )
+        table(
+            "整刀削皮效果与受力",
+            [
+                "果实",
+                "后端",
+                "刀刃接触跨度 mm",
+                "最长自然脱落皮条 mm",
+                "含清理的最长皮条 mm",
+                "断开连接数",
+                "反力峰值 N",
+                "反力 RMS N",
+                "力矩饱和区间比例",
+            ],
+            quality_rows,
+        )
+        lines += [
+            "",
+            "总耗时包括启动、重试、写盘和物理验收。接触跨度按刀刃与果肉实际接触的轴向距离计算。反力 RMS 为全刀三维合力模长的均方根。",
+        ]
     if load_rows:
-        table("人工指定后端后的并发测试", rates, load_rows)
+        table("单卡并发测试", rates, load_rows)
     if notes:
         lines.extend(
             [
@@ -245,27 +250,39 @@ def run(args):
                         [],
                     )
                 )
-    else:
-        for fruit in BUNDLES:
-            backend = getattr(args, fruit)
-            if backend:
-                options = ["--backend", backend, "--levels", "1", "2"]
-                comparison = root / f"compare-{fruit}/report.json"
-                if comparison.is_file():
-                    options += ["--comparison", str(comparison)]
-                jobs.append(
-                    (
-                        "load",
-                        ROOT / "bench-inputs" / fruit,
-                        f"load-{fruit}-{backend}",
-                        options,
-                    )
+    # Existing per-fruit overrides still support repeating a single combination.
+    overrides = {fruit: getattr(args, fruit, None) for fruit in BUNDLES}
+    load_targets = {
+        fruit: (backend,) for fruit, backend in overrides.items() if backend
+    }
+    if not load_targets:
+        load_targets = dict.fromkeys(BUNDLES, BACKENDS)
+    for fruit, backends in load_targets.items():
+        for backend in backends:
+            options = ["--backend", backend, "--levels", "1", "2"]
+            if args.action == "load":
+                for option in ("steps", "repeats"):
+                    value = getattr(args, option, None)
+                    if value is not None:
+                        options.extend(["--" + option, str(value)])
+            jobs.append(
+                (
+                    "load",
+                    ROOT / "bench-inputs" / fruit,
+                    f"load-{fruit}-{backend}",
+                    options,
                 )
+            )
     errors_file = root / "stage-errors.json"
     errors = read(errors_file) if errors_file.is_file() else {}
     failed = False
     for mode, fixture, name, extra in jobs:
         path = root / name
+        if mode == "load":
+            # The preceding short comparison may have been produced in this invocation.
+            comparison = root / f"compare-{fixture.name}/report.json"
+            if comparison.is_file():
+                extra = [*extra, "--comparison", str(comparison)]
         command = [
             sys.executable,
             "-m",
@@ -304,9 +321,15 @@ if __name__ == "__main__":
         if name != "summary":
             sub.add_argument("--gpu", required=True)
         if name == "load":
+            sub.add_argument(
+                "--steps",
+                type=int,
+                help="Timed 2 ms intervals per worker (default 100)",
+            )
+            sub.add_argument(
+                "--repeats", type=int, help="Trials per load level (default 3)"
+            )
             for fruit in BUNDLES:
                 sub.add_argument("--" + fruit, choices=("warp", "taichi"))
     args = p.parse_args()
-    if args.action == "load" and not (args.cucumber or args.avocado):
-        p.error("Specify the human choice with --cucumber or --avocado")
     sys.exit(run(args))
