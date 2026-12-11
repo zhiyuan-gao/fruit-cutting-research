@@ -33,13 +33,13 @@ def settled_material(case, intervals=12):
             )
         return dest / "material-end.npz"
 
-    from mpm_cutting.taichi_solver import TaichiPeel
+    from mpm_cutting.backend import solver
 
     start = time.monotonic()
     with tempfile.TemporaryDirectory(dir=case) as tmp:
         stage = Path(tmp) / "transition"
         stage.mkdir()
-        sim = TaichiPeel(
+        sim = solver(result.get("mpm_backend", "taichi"))(
             case,
             case,
             intervals,

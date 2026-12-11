@@ -111,7 +111,7 @@ def replay(backend, fixture, out, warmup, steps):
     )
 
 
-def load(fixture, out, warmup, steps):
+def load(backend, fixture, out, warmup, steps):
     sys.path[:0] = [str(ROOT / "scripts/cucumber_peel"), str(ROOT / "src")]
     from simulate import run
 
@@ -121,8 +121,10 @@ def load(fixture, out, warmup, steps):
     cfg = read(case / "config.json")
     stop = start + warmup + steps
     window = Window(out, start + warmup + 1, stop)
-    run(case, parent, start, 1, stop, benchmark_window=window)
+    run(case, parent, start, 1, stop, benchmark_window=window, mpm_backend=backend)
     result = read(case / "result.json")
+    if result["mpm_backend"] != backend:
+        raise ValueError("Material solver differs from the requested backend")
     if result["status"] != "checkpoint" or result["completed_intervals"] != stop:
         raise ValueError(f"Did not complete the measurement: {result}")
     with np.load(case / "joint-torques.npz") as z:
@@ -132,17 +134,31 @@ def load(fixture, out, warmup, steps):
                 or not np.isfinite(z[key][window.first - 1 :]).all()
             ):
                 raise ValueError(f"Invalid torque data: {key}")
-    with np.load(case / "controls.npz") as z:
-        force = np.linalg.norm(z["wrenches"][window.first - 1 : stop, :3], axis=1)
-    if not np.isfinite(force).all() or force.max() <= 0:
-        raise ValueError("The timed segment never contacted the fruit")
+    with np.load(case / "controls.npz") as controls:
+        wrench = controls["wrenches"][window.first - 1 : stop]
+    force = np.linalg.norm(wrench[:, :3], axis=1)
+    if not np.isfinite(wrench).all() or force.max() <= 0:
+        raise ValueError("Invalid tool reaction during loaded measurement")
+    with np.load(case / "rollout.npz") as rollout:
+        min_j = float(rollout["trace"][window.first - 1 : stop, -1].min())
+    with np.load(case / f"state-{stop}.npz") as state:
+        position = state["x"]
+        if not np.isfinite(position).all() or not (np.isfinite(min_j) and min_j > 0):
+            raise ValueError("Invalid particle positions or volume during measurement")
+        np.savez_compressed(
+            out / "physics.npz",
+            position=position,
+            broken=state["broken"] > 0,
+            wrench=wrench,
+        )
     save(
         out / "metrics.json",
         dict(
+            mpm_backend=backend,
             intervals=steps,
             simulated_s=steps * cfg["control_s"],
             particles=result["particles"],
-            min_J=result["min_J"],
+            min_J=min_j,
             substeps=steps * cfg["substeps_per_interval"],
             force_peak_N=float(force.max()),
         ),
@@ -157,7 +173,14 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument(
         "backend",
-        choices=("warp", "taichi", "coupled", "warp-transfer", "taichi-transfer"),
+        choices=(
+            "warp",
+            "taichi",
+            "warp-coupled",
+            "taichi-coupled",
+            "warp-transfer",
+            "taichi-transfer",
+        ),
     )
     p.add_argument("fixture", type=Path)
     p.add_argument("out", type=Path)
@@ -173,7 +196,13 @@ if __name__ == "__main__":
             args.out,
             Window(args.out, args.warmup + 1, args.warmup + args.steps),
         )
-    elif args.backend == "coupled":
-        load(args.fixture, args.out, args.warmup, args.steps)
+    elif args.backend.endswith("-coupled"):
+        load(
+            args.backend.removesuffix("-coupled"),
+            args.fixture,
+            args.out,
+            args.warmup,
+            args.steps,
+        )
     else:
         replay(args.backend, args.fixture, args.out, args.warmup, args.steps)

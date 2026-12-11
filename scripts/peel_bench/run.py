@@ -270,6 +270,36 @@ def summarize(rows, repeats):
     return summary
 
 
+def choose_backend(report, target):
+    """Choose from completed, single-worker measurements on this fruit and GPU."""
+    if report.get("mode") != "compare" or not report.get("complete"):
+        raise ValueError("load requires a completed coupled compare report")
+    for key in ("fixture_sha256", "uuid", "driver", "versions"):
+        if report[key] != target[key]:
+            raise ValueError(f"Comparison differs from this load run: {key}")
+    names = ("taichi", "warp")
+    rates = {}
+    for name in names:
+        trials = [
+            r
+            for r in report["trials"]
+            if r["backend"] == f"{name}-coupled" and r["count"] == 1
+        ]
+        if (
+            len(trials) != report["repeats"]
+            or not trials
+            or any(r["status"] != "ok" for r in trials)
+        ):
+            raise ValueError(f"Incomplete single-process trials for {name}")
+        values = [r["aggregate_sim_s_per_wall_s"] for r in trials]
+        if not all(np.isfinite(v) and v > 0 for v in values):
+            raise ValueError(f"Invalid throughput for {name}")
+        rates[name] = statistics.median(values)
+    # Equal measured rates retain the existing default collector.
+    winner = max(names, key=rates.get)
+    return dict(backend=winner, median_sim_s_per_wall_s=rates)
+
+
 def run(args):
     fixture = verify(
         args.fixture,
@@ -279,7 +309,8 @@ def run(args):
         args.gpu, "uuid,name,driver_version,memory.total,compute_cap,compute_mode"
     )
     dest = args.output.resolve()
-    dest.mkdir(parents=True, exist_ok=False)
+    if dest.exists():
+        raise FileExistsError(dest)
     report = dict(
         mode=args.mode,
         gpu=name,
@@ -296,11 +327,40 @@ def run(args):
         levels=args.levels,
         trials=[],
     )
-    if args.mode == "load":
+    if args.mode in ("compare", "load"):
         report["fruit"] = fixture["fruit"]
         report["historical_worker_budget_MiB"] = COLLECTION_BUDGET_MIB[fixture["fruit"]]
         report["reserve_gpu_MiB"] = args.reserve_gpu_mib
         report["reserve_ram_MiB"] = args.reserve_ram_mib
+    if args.mode == "load":
+        comparison = args.comparison
+        if comparison is None:
+            comparison = dest.parent / f"compare-{fixture['fruit']}" / "report.json"
+            if not comparison.exists():
+                run(
+                    argparse.Namespace(
+                        **(
+                            vars(args)
+                            | dict(mode="compare", output=comparison.parent, levels=[1])
+                        )
+                    )
+                )
+        comparison = comparison.resolve()
+        evidence = read(comparison)
+        report["selection"] = dict(
+            **choose_backend(evidence, report),
+            report_sha256=sha(comparison),
+            comparison_report=os.path.relpath(comparison, dest),
+        )
+        # Start with the selected backend's measured one-process memory as well as the historical floor.
+        reference_trials = [
+            r
+            for r in evidence["trials"]
+            if r["backend"] == report["selection"]["backend"] + "-coupled"
+        ]
+    else:
+        reference_trials = []
+    dest.mkdir(parents=True, exist_ok=False)
     status = dest / "report.json"
 
     def record():
@@ -328,7 +388,7 @@ def run(args):
         ).strip()
         if shared:
             raise RuntimeError(f"GPU already has compute processes: {shared}")
-        if args.mode == "load":
+        if args.mode in ("compare", "load"):
             sys.path.insert(0, str(ROOT / "scripts/cucumber_peel"))
             from prepare import install_scene_assets
 
@@ -344,9 +404,9 @@ def run(args):
                 )
                 break
             for i in range(args.repeats):
-                if args.mode == "load":
+                if args.mode in ("compare", "load"):
                     device_need, ram_need = load_memory_need(
-                        fixture["fruit"], count, report["trials"]
+                        fixture["fruit"], count, reference_trials + report["trials"]
                     )
                     (free,) = gpu_values(gpu, "memory.free")
                     host_free = available_ram()
@@ -373,10 +433,12 @@ def run(args):
                 order = (
                     (["warp", "taichi"] if i % 2 == 0 else ["taichi", "warp"])
                     if args.mode != "load"
-                    else ["coupled"]
+                    else [report["selection"]["backend"]]
                 )
                 if args.mode == "transfer":
                     order = [b + "-transfer" for b in order]
+                if args.mode in ("load", "compare"):
+                    order = [b + "-coupled" for b in order]
                 pair = {}
                 for backend in order:
                     folder = dest / f"{count}x-{backend}-{i + 1}"
@@ -406,18 +468,24 @@ def run(args):
                         dict(max_velocity_difference_m_s=float(np.abs(a - b).max()))
                     )
                     record()
-                if args.mode == "replay":
+                if args.mode in ("replay", "compare"):
+                    suffix = "-coupled" if args.mode == "compare" else ""
                     report.setdefault("output_differences", []).append(
-                        replay_differences(pair["warp"], pair["taichi"])
+                        replay_differences(
+                            pair["warp" + suffix], pair["taichi" + suffix]
+                        )
                     )
                     record()
+        report["complete"] = "stopped_before_count" not in report
+        if args.mode == "compare" and report["complete"]:
+            report["selection"] = choose_backend(report, report)
         record()
     print(status)
 
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("mode", choices=("load", "replay", "transfer"))
+    p.add_argument("mode", choices=("load", "compare", "replay", "transfer"))
     p.add_argument("fixture", type=Path)
     p.add_argument("output", type=Path)
     p.add_argument(
@@ -425,11 +493,16 @@ if __name__ == "__main__":
         required=True,
         help="Physical UUID or nvidia-smi index of the allocated GPU",
     )
+    p.add_argument(
+        "--comparison",
+        type=Path,
+        help="Coupled compare report for this GPU and fruit (load only)",
+    )
     p.add_argument("--warmup", type=int, default=5)
     p.add_argument(
         "--steps",
         type=int,
-        help="Timed 2 ms intervals after warmup. Default: full replay, 100 load intervals or 2000 transfer kernel launches.",
+        help="Timed 2 ms intervals after warmup. Default: full replay, 100 coupled compare/load intervals or 2000 transfer kernel launches.",
     )
     p.add_argument(
         "--levels",
@@ -451,7 +524,9 @@ if __name__ == "__main__":
     args.levels = args.levels or ([1] if args.mode != "load" else [1, 2])
     if args.mode == "transfer" and args.steps is None:
         args.steps = 2000
-    if args.mode == "load" and args.steps is None:
+    if args.comparison is not None and args.mode != "load":
+        p.error("--comparison applies only to load")
+    if args.mode in ("load", "compare") and args.steps is None:
         args.steps = 100
     if (
         args.warmup < 1

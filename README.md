@@ -6,7 +6,7 @@
 
 | 机器 | 工作 | 产物 |
 | --- | --- | --- |
-| H800 服务器 | Taichi 在 GPU 上计算材料。Isaac Sim 6.1 的 PhysX 在 CPU 上算机械臂，每 2 ms 交换一次刀具运动和受力。服务器用 USD 在 CPU 上检查切口几何、材料交接和关节记录。 | 每刀的粒子、切口、实际及目标轨迹、关节力矩、检查点与物理验收记录 |
+| H800 服务器 | 材料在 GPU 上计算，可用 Taichi 或 Warp。Isaac Sim 6.1 的 PhysX 在 CPU 上算机械臂，每 2 ms 交换一次刀具运动和受力。服务器用 USD 在 CPU 上检查切口几何、材料交接和关节记录。 | 每刀的粒子、切口、实际及目标轨迹、关节力矩、检查点与物理验收记录 |
 | 有受支持 RTX 显卡的本机 | 读取已经完成的物理状态，用 Isaac Sim 6.1 渲染，再按时间戳对齐观测与专家动作。 | 固定与腕部 RGB-D、相机标定、视频、每刀训练数据和筛选表 |
 
 NVIDIA 对完整 Isaac Sim 要求带 RT Core 的 GPU。H800 属于 Hopper 计算卡。服务器模式使用单独的 Kit 进程，只加载 PhysX 和张量扩展，不启动 RTX。CPU 机械臂积分、切削反力和关节力矩继续参与同一刀的计算。本机已验证这套流程，H800 实测的命令见下文。[Isaac Sim 6.1 硬件要求](https://docs.isaacsim.omniverse.nvidia.com/6.1.0/installation/requirements.html) · [NVIDIA 的 Hopper 功能表](https://docs.omniverse.nvidia.com/simready/latest/common/technical-requirements.html)
@@ -34,7 +34,7 @@ mkdir -p "$PEEL_ROOT/peel-tests" "$PEEL_ROOT/peel-runs"
 
 ## 安装和输入
 
-两台机器使用本分支的同一提交，并从各自的仓库根目录执行命令。Linux 上需要 NVIDIA 驱动、curl、uv。本地录像还需要 FFmpeg、ffprobe 和 Noto CJK 字体。Taichi 使用 Python 3.11，Isaac 使用 Python 3.12。已有相应环境时可直接设置下面的两个可执行文件路径。
+两台机器使用本分支的同一提交，并从各自的仓库根目录执行命令。Linux 上需要 NVIDIA 驱动、curl、uv。本地录像还需要 FFmpeg、ffprobe 和 Noto CJK 字体。Taichi 和 Warp 使用 Python 3.11，Isaac 使用 Python 3.12。已有相应环境时可直接设置下面的两个可执行文件路径。
 
 ```bash
 uv venv --python 3.11 .venv
@@ -57,26 +57,30 @@ export PEEL_BENCH_GPU=0
 CUDA_VISIBLE_DEVICES="$PEEL_BENCH_GPU" "$SIM_PY" -m scripts.peel_pipeline.smoke bundles/avocado/fruit-001 "$PEEL_ROOT/peel-tests/h800-first"
 ```
 
-在同一张卡上比较 Warp 与 Taichi，再分别测试黄瓜和牛油果的单卡 1、2 进程吞吐。每档重复 3 次。
+黄瓜和牛油果各自选后端。在同一张空闲 H800 上，从同一个第 4 秒带载存档分别用 Warp、Taichi 推进 0.2 秒，包含粒子切削、机械臂和力反馈。每个后端测三次，交替先后顺序。按单进程预热后吞吐的中位数选较快者，随后所有并发档位都实际运行该后端。两个果实可以选出不同结果。
 
 ```bash
-mkdir -p "$PEEL_ROOT/peel-tests"
 bench_dir=$(mktemp -d "$PEEL_ROOT/peel-tests/bench-XXXXXXXX")
 echo "$bench_dir"
-"$SIM_PY" -m scripts.peel_bench.run replay bench-inputs/replay "$bench_dir/replay" --gpu "$PEEL_BENCH_GPU"
 for fruit in cucumber avocado; do
-    "$SIM_PY" -m scripts.peel_bench.run transfer "bench-inputs/$fruit" "$bench_dir/transfer-$fruit" --gpu "$PEEL_BENCH_GPU"
-    "$SIM_PY" -m scripts.peel_bench.run load "bench-inputs/$fruit" "$bench_dir/load-$fruit" --gpu "$PEEL_BENCH_GPU" --levels 1 2
+    "$SIM_PY" -m scripts.peel_bench.run compare "bench-inputs/$fruit" "$bench_dir/compare-$fruit" --gpu "$PEEL_BENCH_GPU" || break
+    "$SIM_PY" -m scripts.peel_bench.run load "bench-inputs/$fruit" "$bench_dir/load-$fruit" --gpu "$PEEL_BENCH_GPU" --comparison "$bench_dir/compare-$fruit/report.json" --levels 1 2 || break
 done
 ```
 
-| 测试 | 实际运行的内容 | 如何读结果 |
-| --- | --- | --- |
-| `replay` | 旧黄瓜单刀，用当时配对的 Warp 和 Taichi 直接登记求解器，从相同初态重放同一段 3.284 秒的刀路。两者各推进 821,000 个 MPM 子步。 | 比较两种历史实现的整刀物理速度。报告包括刀具反力、断开的连接和最终粒子位置差异。当前整圈模型新增了切口两侧独立传力、支撑面接触和机械臂反馈，历史整刀倍率不能直接套用。 |
-| `transfer` | 从当前黄瓜或牛油果正在削皮的存档取出速度和切开的网格，单独测由周围 27 个网格节点更新每个粒子速度的计算。Taichi 使用采集求解器中的同一函数，Warp 使用等价实现。两者结果都与 NumPy 双精度参考核对。 | `median_updates_per_wall_s` 越高，此项更新越快。其他 MPM 步骤、机械臂及 I/O 各有自己的开销。 |
-| `load` | 从同一带载存档启动多个独立的 Taichi MPM + CPU PhysX 进程，每个都有独立的果实、机械臂、控制器和输出。预热后一起计时，实际推进粒子，写检查点并校验三路七关节力矩。 | `best_measured_process_count` 是所有重复均成功的档位里，总吞吐最高的进程数。`largest_completed_count` 是成功测过的最高档位。两者分别对黄瓜与牛油果计算。 |
+| 报告 | 怎么看 |
+| --- | --- |
+| `compare-<fruit>/report.json` | `selection.backend` 是被选中的后端，`selection.median_sim_s_per_wall_s` 给出两者每秒墙钟推进的仿真秒数，越大越快。两者各跑同一套带载流程，`output_differences` 记录粒子位置、断开的连接和刀具反力差异。 |
+| `load-<fruit>/report.json` | `selection` 引用测速报告。每个进程独立运行所选 MPM 后端和 CPU PhysX，写检查点并校验三路七关节力矩。`best_measured_process_count` 给出合计吞吐最高的并发数，`trials` 给出耗时与显存峰值。 |
 
-在 `$bench_dir/load-cucumber/report.json` 和 `$bench_dir/load-avocado/report.json` 中看 `best_measured_process_count`。它给出合计吞吐最高的进程数。`trials` 里有每轮耗时和显存峰值。并发短测从已削到第 4 秒的存档开始，每个进程再推进 0.2 秒的动作。
+`load` 省略 `--comparison` 时，会在输出目录的同级查找 `compare-<fruit>/report.json`，找不到就先运行双后端带载比较。程序核对存档、GPU、驱动和库版本，只有两边都完成测速才能选出后端。并发档位也使用前序实测的峰值估算显存。计时窗口包含预热后的物理与控制，启动和末尾写盘另计入每轮总耗时。
+
+另有两项可选诊断。`replay` 重放旧黄瓜的整刀，`transfer` 只测从网格更新粒子速度的一步。可用它们分析差异，决定并发测试用哪个后端的依据是当前果实的 `compare`。
+
+```bash
+"$SIM_PY" -m scripts.peel_bench.run replay bench-inputs/replay "$bench_dir/replay" --gpu "$PEEL_BENCH_GPU"
+"$SIM_PY" -m scripts.peel_bench.run transfer bench-inputs/avocado "$bench_dir/transfer-avocado" --gpu "$PEEL_BENCH_GPU"
+```
 
 本机 RTX 5090 上，双进程的总吞吐比单进程低约 4%，所以 H800 首轮只测 1、2 个进程。根据此前完整采集的显存峰值，测试按黄瓜每进程 7 GiB、牛油果 8 GiB 做预算，额外预留 1 GiB。双进程起测分别需要至少 15 GiB 和 17 GiB 空闲显存。
 
@@ -100,7 +104,7 @@ GPU_LIST
 "$SIM_PY" -m scripts.peel_pipeline.cohort plan avocado bundles devices.json avocado-jobs.json
 ```
 
-准备全部输入并启动采集。在同一终端依次执行。
+准备全部输入并启动采集。在同一终端依次执行。下列正式采集命令默认使用 Taichi。如需指定后端，可在对应的采集命令前加 `PEEL_MPM_BACKEND=warp` 或 `PEEL_MPM_BACKEND=taichi`。
 
 ```bash
 "$SIM_PY" -m scripts.peel_pipeline.collect run cucumber-jobs.json "$PEEL_ROOT/peel-runs" --defer-render --prepare-only
@@ -158,7 +162,7 @@ rsync -a "server:$REMOTE_PEEL_ROOT/peel-runs/avocado-fruit-001/" /data/local-pee
 
 ## 从源模型重建输入（可选）
 
-如需重建包，`--assets` 指向含 `cucumber/` 和 `avocado/` 的资产库，`--research-outputs` 指向含 `food2sim-comparison/` 的原始模型目录。标定随分支提供。输入准备使用 CUDA 上的 Warp 查询表面距离，切削动力学使用 Taichi。
+如需重建包，`--assets` 指向含 `cucumber/` 和 `avocado/` 的资产库，`--research-outputs` 指向含 `food2sim-comparison/` 的原始模型目录。标定随分支提供。输入准备使用 CUDA 上的 Warp 查询表面距离，切削动力学支持 Taichi 和 Warp。
 
 ```bash
 "$SIM_PY" -m scripts.peel_pipeline.cohort build-inputs cucumber bundles --assets /data/peeling-assets

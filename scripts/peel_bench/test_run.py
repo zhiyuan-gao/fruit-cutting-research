@@ -6,10 +6,54 @@ from pathlib import Path
 
 import numpy as np
 
-from .run import load_memory_need, replay_differences, summarize
+from .run import choose_backend, load_memory_need, replay_differences, summarize
 
 
 class BenchTests(unittest.TestCase):
+    def test_load_uses_faster_coupled_backend_for_the_same_gpu_and_fixture(self):
+        target = dict(
+            uuid="GPU-local", fixture_sha256="avocado", driver="1", versions={}
+        )
+        for warp, taichi, winner in [
+            (4, 2, "warp"),
+            (2, 4, "taichi"),
+            (3, 3, "taichi"),
+        ]:
+            trials = [
+                dict(
+                    backend=backend + "-coupled",
+                    count=1,
+                    status="ok",
+                    aggregate_sim_s_per_wall_s=rate,
+                )
+                for backend, rates in [
+                    ("warp", [warp, warp, 90]),
+                    ("taichi", [taichi] * 3),
+                ]
+                for rate in rates
+            ]
+            report = dict(
+                target, mode="compare", complete=True, repeats=3, trials=trials
+            )
+            self.assertEqual(choose_backend(report, target)["backend"], winner)
+        for override in [
+            {"mode": "replay"},
+            {"mode": "transfer"},
+            {"complete": False},
+            {"fixture_sha256": "cucumber"},
+            {"uuid": "GPU-other"},
+            {"repeats": 4},
+            {"trials": [dict(trials[0], status="failed"), *trials[1:]]},
+            {
+                "trials": [
+                    dict(trials[0], aggregate_sim_s_per_wall_s=float("nan")),
+                    *trials[1:],
+                ]
+            },
+        ]:
+            with self.subTest(override=override), self.assertRaises(ValueError):
+                choose_backend(report | override, target)
+
     def test_load_budget_covers_history_and_grows_with_target_gpu_samples(self):
         short = dict(
             count=1,

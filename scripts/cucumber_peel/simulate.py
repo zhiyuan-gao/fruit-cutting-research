@@ -11,12 +11,12 @@ from scipy.sparse.csgraph import connected_components
 from pause_collection import requested
 from arm import Arm
 from continuation import start_material, end_material
-from mpm_cutting.taichi_solver import TaichiPeel
+from mpm_cutting.backend import solver
 from recovery import BoundedRecovery
 from peeling_env.flesh_entry import FleshEntry
 
 
-def run(case, parent=None, resume_step=0, factor=1, stop_step=None, *, benchmark_window=None):
+def run(case, parent=None, resume_step=0, factor=1, stop_step=None, *, benchmark_window=None, mpm_backend=None):
     from restore import REGULAR_CHECKPOINT_INTERVALS, load_state, finer_inputs, prefix_steps
 
     cfg = json.loads((case / "config.json").read_text())
@@ -49,7 +49,8 @@ def run(case, parent=None, resume_step=0, factor=1, stop_step=None, *, benchmark
             raise ValueError("Missing support heights for the selected lower stand")
         with np.load(support_map) as surface, np.load(case.parent / "reference.npz") as reference:
             np.testing.assert_array_equal(surface["solver_origin_world_m"], reference["origin"])
-    sim = TaichiPeel(
+    mpm_backend = mpm_backend or os.environ.get("PEEL_MPM_BACKEND", "taichi")
+    sim = solver(mpm_backend)(
         case,
         finer_inputs(case, factor),
         n,
@@ -59,6 +60,9 @@ def run(case, parent=None, resume_step=0, factor=1, stop_step=None, *, benchmark
         compensated_advection=cfg.get("compensated_advection", False),
     )
     from contact_counts import DeviceCounts, host_counts
+
+    if mpm_backend == "warp":
+        from mpm_cutting.warp_solver import DeviceCounts
 
     mode = cfg.get("contact_observation", "cached")
     if mode not in ("original", "cached", "gpu", "compare"):
@@ -594,6 +598,7 @@ def run(case, parent=None, resume_step=0, factor=1, stop_step=None, *, benchmark
             trace=np.c_[times[1 : steps + 1], np.asarray(wrenches).reshape(-1, 6), js],
         )
     result = dict(
+        mpm_backend=mpm_backend,
         status="complete" if complete else ("paused" if deadline_pause and not failure else ("checkpoint" if pause else "partial")),
         failure=failure,
         failure_kind=failure_kind,
